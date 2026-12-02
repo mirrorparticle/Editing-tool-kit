@@ -1,0 +1,14 @@
+# media stays out of git (owner's disk is small; GitHub isn't a media store)
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.aep
+*.aep.bak
+*.prproj
+*.png
+*.jpg
+!references/**/*.jpg
+node_modules/
+__pycache__/
+*.zip

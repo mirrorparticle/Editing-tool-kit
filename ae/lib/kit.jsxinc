@@ -1,0 +1,345 @@
+/*  story-studio After Effects kit (ExtendScript, ES3)
+    Shared helpers used by every builder script.  #include this file.
+
+    STYLE SYSTEM
+    - comp "00 STYLE (edit me)" holds the whole visual language:
+        layer "PALETTE"      : Color Controls  (BG, Surface, Text, Muted, Accent, Accent 2,
+                                                Positive, Negative, Highlight)
+        layer "FONT DISPLAY" : a text layer; whatever font you set on it is used for headlines
+        layer "FONT BODY"    : same, for labels / small text
+    - Every shape fill/stroke and every text layer built with this kit reads its colour (and
+      text reads its font) from STYLE through an expression. Change STYLE -> everything updates.
+
+    HARD-WON RULES (see docs/TROUBLESHOOTING.md)
+    - Slider Controls are clamped to +/-1,000,000  -> big numbers live in an "EDIT:" text layer.
+    - Max font size 1296 -> txt() caps at 1200 and scales the layer instead.
+    - A null's opacity does NOT reach its children -> animate children, or use scale on the null.
+    - ES3 only: no let/const, arrow functions, template strings, forEach/map/indexOf.
+*/
+
+var KIT = {};
+
+KIT.STYLE_NAME = "00 STYLE (edit me)";
+KIT.BG_NAME = "00 BG (shared)";
+KIT.DOT = "●";
+
+KIT.DEFAULT_PALETTE = [
+    ["BG", "07090F"], ["Surface", "141B2B"], ["Text", "F5F7FA"], ["Muted", "8A93A6"],
+    ["Accent", "FF8A1F"], ["Accent 2", "2F7BFF"], ["Positive", "1FE0A8"],
+    ["Negative", "FF3B4E"], ["Highlight", "FFC83D"]
+];
+KIT.FONTS = { DISPLAY: "Impact", BODY: "Arial-Black", DOTS: "ArialMT" };
+
+KIT.rgb = function (h) {
+    return [parseInt(h.substr(0, 2), 16) / 255, parseInt(h.substr(2, 2), 16) / 255, parseInt(h.substr(4, 2), 16) / 255];
+};
+KIT.hexOf = function (role) {
+    for (var i = 0; i < KIT.DEFAULT_PALETTE.length; i++) if (KIT.DEFAULT_PALETTE[i][0] == role) return KIT.DEFAULT_PALETTE[i][1];
+    return "FFFFFF";
+};
+KIT.P = function (l) { return l.property("ADBE Transform Group"); };
+KIT.setExpr = function (prop, e) { try { prop.expression = e; return true; } catch (err) { return false; } };
+
+/* ---------------- keyframes ---------------- */
+KIT.easeAll = function (prop) {
+    try {
+        var n = 1, t = prop.propertyValueType;
+        if (t != PropertyValueType.TwoD_SPATIAL && t != PropertyValueType.ThreeD_SPATIAL && prop.value instanceof Array) n = prop.value.length;
+        var e = [];
+        for (var j = 0; j < n; j++) e.push(new KeyframeEase(0, 80));
+        for (var k = 1; k <= prop.numKeys; k++) prop.setTemporalEaseAtKey(k, e, e);
+    } catch (err) {}
+};
+KIT.K = function (prop, times, vals, linear) {
+    for (var i = 0; i < times.length; i++) prop.setValueAtTime(Math.max(0, times[i]), vals[i]);
+    if (!linear) KIT.easeAll(prop);
+    return prop;
+};
+/* pop in with overshoot (works on nulls too: hidden with scale 0 before t) */
+KIT.pop = function (l, t, from) {
+    var s = KIT.P(l).property("ADBE Scale"), v = s.value, o = from || 0;
+    if (t > 0.03) KIT.K(s, [t - 0.03, t, t + 0.18, t + 0.3], [[0, 0, v[2]], [o, o, v[2]], [v[0] * 1.1, v[1] * 1.1, v[2]], v]);
+    else KIT.K(s, [t, t + 0.18, t + 0.3], [[o, o, v[2]], [v[0] * 1.1, v[1] * 1.1, v[2]], v]);
+    if (!l.nullLayer) KIT.K(KIT.P(l).property("ADBE Opacity"), [t, t + 0.08], [0, 100]);
+};
+KIT.fadeIn = function (l, t, d) { KIT.K(KIT.P(l).property("ADBE Opacity"), [t, t + (d || 0.25)], [0, 100]); };
+KIT.rise = function (l, t, dist) {
+    var p = KIT.P(l).property("ADBE Position"), v = p.value, d = dist || 80;
+    var from = v.length == 3 ? [v[0], v[1] + d, v[2]] : [v[0], v[1] + d];
+    KIT.K(p, [t, t + 0.4], [from, v]);
+    if (!l.nullLayer) KIT.fadeIn(l, t, 0.2);
+};
+KIT.slideX = function (l, t, dist) {
+    var p = KIT.P(l).property("ADBE Position"), v = p.value;
+    var from = v.length == 3 ? [v[0] + dist, v[1], v[2]] : [v[0] + dist, v[1]];
+    KIT.K(p, [t, t + 0.45], [from, v]);
+    if (!l.nullLayer) KIT.fadeIn(l, t, 0.2);
+};
+/* Every layer fades out over the last 0.3 s of the comp, wherever the comp ends.
+   -> change Composition Settings > Duration and the out-animation follows. */
+KIT.addOuts = function (comp) {
+    for (var i = 1; i <= comp.numLayers; i++) {
+        var l = comp.layer(i);
+        if (l.nullLayer || l.guideLayer || l.name.indexOf("BG (") === 0) continue;
+        if (l instanceof CameraLayer || l instanceof LightLayer) continue;
+        var op = KIT.P(l).property("ADBE Opacity");
+        if (op.expressionEnabled && op.expression !== "") continue;
+        KIT.setExpr(op, 'var o=thisComp.duration-0.3; value*(1-ease(time,o,o+0.3,0,1))');
+    }
+};
+
+/* ---------------- style-linked expressions ---------------- */
+KIT.colorExpr = function (role) {
+    return 'comp("' + KIT.STYLE_NAME + '").layer("PALETTE").effect("' + role + '")("Color")';
+};
+KIT.textStyleExpr = function (role, fontRole, valueExpr) {
+    // valueExpr: optional JS string producing the text (for counters etc.)
+    return 'var S=comp("' + KIT.STYLE_NAME + '");' +
+        'var c=S.layer("PALETTE").effect("' + role + '")("Color");' +
+        'var f=S.layer("FONT ' + (fontRole || "DISPLAY") + '").text.sourceText.style.font;' +
+        'var st=text.sourceText.style.setFillColor([c[0],c[1],c[2]]).setFont(f);' +
+        (valueExpr ? valueExpr + 'st.setText(String(__v));' : 'st;');
+};
+
+/* ---------------- layers ---------------- */
+KIT.txt = function (comp, name, str, o) {
+    o = o || {};
+    var l = o.box ? comp.layers.addBoxText(o.box, str) : comp.layers.addText(str);
+    l.name = name;
+    var sp = l.property("ADBE Text Properties").property("ADBE Text Document");
+    var d = sp.value;
+    d.resetCharStyle();
+    var fontRole = o.fontRole || "DISPLAY";
+    d.font = o.fontName || KIT.FONTS[fontRole] || KIT.FONTS.DISPLAY;
+    var fsz = o.size || 100, boost = 1;
+    if (fsz > 1200) { boost = fsz / 1200; fsz = 1200; }
+    d.fontSize = fsz;
+    d.applyFill = true;
+    d.fillColor = KIT.rgb(KIT.hexOf(o.role || "Text"));
+    d.applyStroke = false;
+    d.justification = o.just || ParagraphJustification.CENTER_JUSTIFY;
+    if (o.tracking) d.tracking = o.tracking;
+    if (o.leading) { d.autoLeading = false; d.leading = o.leading; }
+    sp.setValue(d);
+    if (!o.noStyle && fontRole != "DOTS") KIT.setExpr(sp, KIT.textStyleExpr(o.role || "Text", fontRole, o.valueExpr));
+    else if (o.valueExpr) KIT.setExpr(sp, o.valueExpr + 'String(__v)');
+    KIT.P(l).property("ADBE Position").setValue(o.pos || [comp.width / 2, comp.height / 2]);
+    if (boost != 1) KIT.P(l).property("ADBE Scale").setValue([100 * boost, 100 * boost, 100]);
+    return l;
+};
+/* hidden "EDIT:" text layer = a user-editable value (any length, no slider limits) */
+KIT.editField = function (comp, label, value) {
+    var l = comp.layers.addText(String(value));
+    l.name = "EDIT: " + label;
+    l.guideLayer = true;
+    KIT.P(l).property("ADBE Position").setValue([40, 60 + comp.numLayers * 4]);
+    KIT.P(l).property("ADBE Opacity").setValue(0);
+    l.comment = "Type a new value here. Guide layer: never renders.";
+    return l;
+};
+KIT.fieldExpr = function (label) { return 'thisComp.layer("EDIT: ' + label + '").text.sourceText.value'; };
+
+KIT.shapeLayer = function (comp, name) { var l = comp.layers.addShape(); l.name = name; return l; };
+KIT.group = function (l, gname) {
+    var g = l.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group");
+    g.name = gname || "Shape";
+    return g.property("ADBE Vectors Group");
+};
+KIT.fill = function (contents, role) {
+    var f = contents.addProperty("ADBE Vector Graphic - Fill");
+    var c = f.property("ADBE Vector Fill Color");
+    c.setValue(KIT.rgb(KIT.hexOf(role)));
+    KIT.setExpr(c, KIT.colorExpr(role));
+    return f;
+};
+KIT.stroke = function (contents, role, w) {
+    var s = contents.addProperty("ADBE Vector Graphic - Stroke");
+    var c = s.property("ADBE Vector Stroke Color");
+    c.setValue(KIT.rgb(KIT.hexOf(role)));
+    KIT.setExpr(c, KIT.colorExpr(role));
+    s.property("ADBE Vector Stroke Width").setValue(w || 8);
+    return s;
+};
+/* rect: o.left = anchor on the left edge (for bars), o.round, o.fill (role), o.stroke (role) */
+KIT.rect = function (comp, name, w, h, pos, o) {
+    o = o || {};
+    var l = KIT.shapeLayer(comp, name);
+    var c = KIT.group(l, "Box");
+    var r = c.addProperty("ADBE Vector Shape - Rect");
+    r.property("ADBE Vector Rect Size").setValue([w, h]);
+    r.property("ADBE Vector Rect Roundness").setValue(o.round || 0);
+    if (o.left) r.property("ADBE Vector Rect Position").setValue([w / 2, 0]);
+    if (o.fill) KIT.fill(c, o.fill);
+    if (o.stroke) KIT.stroke(c, o.stroke, o.strokeW);
+    KIT.P(l).property("ADBE Position").setValue(pos);
+    return l;
+};
+KIT.rectSize = function (l) {
+    return l.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Shape - Rect").property("ADBE Vector Rect Size");
+};
+KIT.ellipse = function (comp, name, d, pos, o) {
+    o = o || {};
+    var l = KIT.shapeLayer(comp, name);
+    var c = KIT.group(l, "Ellipse");
+    c.addProperty("ADBE Vector Shape - Ellipse").property("ADBE Vector Ellipse Size").setValue([d, d]);
+    if (o.fill) KIT.fill(c, o.fill);
+    if (o.stroke) KIT.stroke(c, o.stroke, o.strokeW);
+    KIT.P(l).property("ADBE Position").setValue(pos);
+    return l;
+};
+/* ring with Trim Paths: returns the layer; trim end via KIT.trimEnd(l) */
+KIT.ring = function (comp, name, r, width, role, pos, trim) {
+    var l = KIT.shapeLayer(comp, name);
+    var c = KIT.group(l, "Ring");
+    c.addProperty("ADBE Vector Shape - Ellipse").property("ADBE Vector Ellipse Size").setValue([r * 2, r * 2]);
+    var s = KIT.stroke(c, role, width);
+    try { s.property("ADBE Vector Stroke Line Cap").setValue(2); } catch (e) {}
+    if (trim) c.addProperty("ADBE Vector Filter - Trim").property("ADBE Vector Trim End").setValue(0);
+    KIT.P(l).property("ADBE Position").setValue(pos);
+    KIT.P(l).property("ADBE Rotate Z").setValue(0);
+    return l;
+};
+KIT.trimEnd = function (l) {
+    return l.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Filter - Trim").property("ADBE Vector Trim End");
+};
+KIT.slider = function (l, name, v) {
+    var fx = l.property("ADBE Effect Parade").addProperty("ADBE Slider Control");
+    fx.name = name;
+    fx.property(1).setValue(v || 0);
+    return fx.property(1);
+};
+KIT.checkbox = function (l, name, v) {
+    var fx = l.property("ADBE Effect Parade").addProperty("ADBE Checkbox Control");
+    fx.name = name;
+    fx.property(1).setValue(v ? 1 : 0);
+    return fx.property(1);
+};
+KIT.nul = function (comp, name, pos, three) {
+    var n = comp.layers.addNull();
+    n.name = name;
+    if (three) n.threeDLayer = true;
+    KIT.P(n).property("ADBE Position").setValue(pos || [comp.width / 2, comp.height / 2]);
+    return n;
+};
+KIT.parentAll = function (arr, p) { for (var i = 0; i < arr.length; i++) arr[i].parent = p; };
+
+/* box that auto-fits a text layer (expression), returns [text, box, null] grouped under a null */
+KIT.tag = function (comp, name, str, pos, o) {
+    o = o || {};
+    var t = KIT.txt(comp, name + " TEXT", str, { size: o.size || 80, role: o.textRole || "BG", fontRole: o.fontRole || "DISPLAY", pos: pos });
+    var bx = KIT.rect(comp, name + " BOX", 400, 120, pos, { round: o.round || 18, fill: o.outline ? null : (o.boxRole || "Accent"), stroke: o.outline ? (o.boxRole || "Accent") : null, strokeW: 10 });
+    KIT.setExpr(KIT.rectSize(bx), 'var r=thisComp.layer("' + name + ' TEXT").sourceRectAtTime(time,false);[r.width+' + (o.padX || 70) + ',r.height+' + (o.padY || 34) + ']');
+    KIT.setExpr(KIT.P(bx).property("ADBE Position"), 'var L=thisComp.layer("' + name + ' TEXT");var r=L.sourceRectAtTime(time,false);L.toComp([r.left+r.width/2,r.top+r.height/2])');
+    bx.moveAfter(t);
+    var n = KIT.nul(comp, name, pos);
+    KIT.parentAll([t], n);
+    KIT.setExpr(KIT.P(bx).property("ADBE Scale"), 'thisComp.layer("' + name + '").transform.scale');
+    KIT.setExpr(KIT.P(bx).property("ADBE Rotate Z"), 'thisComp.layer("' + name + '").transform.rotation');
+    if (o.rot) KIT.P(n).property("ADBE Rotate Z").setValue(o.rot);
+    return n;
+};
+
+/* Indian / international number formatting used in counter expressions */
+KIT.FMT = 'function __fmt(x,ind){var s=String(Math.round(Math.abs(x)));var neg=x<0?"-":"";' +
+    'if(ind){if(s.length>3){var a=s.slice(-3),b=s.slice(0,-3);b=b.replace(/\\B(?=(\\d{2})+(?!\\d))/g,",");s=b+","+a;}}' +
+    'else{s=s.replace(/\\B(?=(\\d{3})+(?!\\d))/g,",");}return neg+s;}';
+
+/* fake-extruded 3D word: FRONT layer + depth copies under a 3D null (comp needs a camera) */
+KIT.word3D = function (comp, name, str, size, role, pos, depth) {
+    depth = depth || 10;
+    var n = KIT.nul(comp, name + " (3D CTRL)", [pos[0], pos[1], 0], true);
+    var front = KIT.txt(comp, name + " FRONT", str, { size: size, role: role, pos: [pos[0], pos[1]] });
+    front.threeDLayer = true;
+    var made = [front];
+    for (var i = 1; i <= depth; i++) {
+        var b = KIT.txt(comp, name + " depth " + i, str, { size: size, role: role, pos: [pos[0], pos[1]], noStyle: true });
+        b.threeDLayer = true;
+        var k = (0.42 - 0.22 * i / depth).toFixed(3);
+        KIT.setExpr(b.property("ADBE Text Properties").property("ADBE Text Document"),
+            'var S=comp("' + KIT.STYLE_NAME + '");var c=S.layer("PALETTE").effect("' + role + '")("Color");' +
+            'var f=S.layer("FONT DISPLAY").text.sourceText.style.font;' +
+            'var F=thisComp.layer("' + name + ' FRONT").text.sourceText;' +
+            'text.sourceText.style.setFillColor([c[0]*' + k + ',c[1]*' + k + ',c[2]*' + k + ']).setFont(f).setText(String(F.value))');
+        b.moveAfter(made[made.length - 1]);
+        KIT.P(b).property("ADBE Position").setValue([pos[0] + i * 0.8, pos[1] + i * 0.8, i * 4]);
+        made.push(b);
+    }
+    KIT.parentAll(made, n);
+    return n;
+};
+KIT.hideUntil = function (n, t) {
+    var s = KIT.P(n).property("ADBE Scale");
+    if (t > 0.02) KIT.K(s, [t - 0.02, t], [[0, 0, 0], [100, 100, 100]], true);
+};
+KIT.zIn = function (n, t1, t2, zFrom) {
+    var p = KIT.P(n).property("ADBE Position"), v = p.value;
+    KIT.K(p, [t1, t2], [[v[0], v[1], zFrom], [v[0], v[1], 0]]);
+};
+
+/* ---------------- project setup ---------------- */
+KIT.findComp = function (name) {
+    for (var i = 1; i <= app.project.numItems; i++) {
+        var it = app.project.item(i);
+        if (it instanceof CompItem && it.name == name) return it;
+    }
+    return null;
+};
+KIT.folder = function (name) {
+    for (var i = 1; i <= app.project.numItems; i++) {
+        var it = app.project.item(i);
+        if (it instanceof FolderItem && it.name == name) return it;
+    }
+    return app.project.items.addFolder(name);
+};
+/* Creates (or reuses) the STYLE comp and the shared BG comp. W/H = canvas size. */
+KIT.setupStyle = function (W, H) {
+    var fShared = KIT.folder("_Style");
+    var S = KIT.findComp(KIT.STYLE_NAME);
+    if (!S) {
+        S = app.project.items.addComp(KIT.STYLE_NAME, W, H, 1, 10, 30);
+        S.parentFolder = fShared;
+        S.comment = "Edit the PALETTE colours and the fonts of FONT DISPLAY / FONT BODY. Every template follows.";
+        var pal = S.layers.addNull();
+        pal.name = "PALETTE";
+        for (var i = 0; i < KIT.DEFAULT_PALETTE.length; i++) {
+            var fx = pal.property("ADBE Effect Parade").addProperty("ADBE Color Control");
+            fx.name = KIT.DEFAULT_PALETTE[i][0];
+            fx.property(1).setValue(KIT.rgb(KIT.DEFAULT_PALETTE[i][1]));
+        }
+        var roles = ["DISPLAY", "BODY"];
+        for (var j = 0; j < roles.length; j++) {
+            var t = S.layers.addText(roles[j] == "DISPLAY" ? "HEADLINE FONT" : "LABEL FONT");
+            t.name = "FONT " + roles[j];
+            var sp = t.property("ADBE Text Properties").property("ADBE Text Document");
+            var d = sp.value;
+            d.font = KIT.FONTS[roles[j]];
+            d.fontSize = 120;
+            d.fillColor = [1, 1, 1];
+            sp.setValue(d);
+            KIT.P(t).property("ADBE Position").setValue([W / 2, H * (0.4 + j * 0.15)]);
+        }
+    }
+    var bgName = KIT.BG_NAME + " " + W + "x" + H;
+    var BG = KIT.findComp(bgName);
+    if (!BG) {
+        BG = app.project.items.addComp(bgName, W, H, 1, 600, 30);
+        BG.parentFolder = fShared;
+        var base = KIT.rect(BG, "Base colour", W * 1.2, H * 1.2, [W / 2, H / 2], { fill: "BG" });
+        try {
+            var grid = BG.layers.addSolid([0, 0, 0], "Grid", W, H, 1);
+            grid.property("ADBE Effect Parade").addProperty("ADBE Grid");
+            grid.blendingMode = BlendingMode.SCREEN;
+            KIT.P(grid).property("ADBE Opacity").setValue(7);
+        } catch (e) {}
+    }
+    return { style: S, bg: BG };
+};
+/* new template comp with the shared BG; set threeD to add a camera */
+KIT.newComp = function (name, W, H, dur, folder, BG, threeD) {
+    var c = app.project.items.addComp(name, W, H, 1, dur, 30);
+    c.parentFolder = folder;
+    var b = c.layers.add(BG);
+    b.name = "BG (turn off to show footage)";
+    if (threeD) c.layers.addCamera("Camera", [W / 2, H / 2]);
+    return c;
+};

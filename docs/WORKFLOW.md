@@ -1,0 +1,37 @@
+# Workflow
+
+## 0. Every video
+1. **Script**: `docs/STORYTELLING.md` checklist. Claude drafts or edits; owner's words stay.
+2. **Voiceover**: owner records (one take is fine; repeat a line if it goes wrong, the *last* take wins).
+3. **Clean + cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `voice_clean.wav`.
+   Never cut on Whisper timings (they drift up to 1 s after pauses).
+4. **Transcribe**: `tools/transcribe.py voice_clean.wav words.json` → fix spellings → `tools/make_srt.py`.
+5. **Beat sheet** (`projects/<id>/beats.md`): one row per beat:
+   `time | line | graphic template | values | footage idea | SFX`.
+   A beat = each number, name, place, claim, contrast, quote or question. Aim for a new visual every 2–4 s.
+6. **Graphics kit**: a project builder `projects/<id>/ae/Build <id>.jsx` that `#include`s the kit
+   and creates one comp per beat from the templates, pre-filled with values and timed to the line.
+   Check with `node tools/ae_check.js`. Owner runs it → saves `.aep` in `G:\Claude Projects\<project>\`.
+7. **Real footage list** (`projects/<id>/footage.md`): page captures we made (`tools/doc_capture.js`),
+   archive/stock picks, and suggested clips with links + timestamps for the owner to decide on.
+8. **Premiere assembly** (optional, via Filmit, ≤10 actions): sequence, V1 footage, V2 AE comps,
+   A1 voice, A2/A3 SFX, captions, markers per beat. Owner edits from there.
+9. **Commit** everything (no media). Note what changed in `LEARNINGS.md`.
+
+## Shorts (9:16, 45–90 s)
+- Hook in the first 1–2 s = the most shocking concrete fact/number (no intro).
+- New visual every 2–3 s; one big reveal per ~20 s; end on a line that loops into the first frame.
+- Captions always (phrase-level, 2–4 words, highlight the key word).
+
+## Long-form (16:9, 8–20 min): built PART BY PART
+Split the script into **parts of 1–3 minutes**, each with its own mini-arc (question → evidence → turn).
+For each part, in order:
+1. Lock the part's script + record that part's voiceover (can be one file per part).
+2. Beat sheet for the part → builder `Build <id> Part <n>.jsx` → owner reviews the comps.
+3. Footage list for the part.
+4. Only then start the next part. Keep a `projects/<id>/parts.md` status table.
+Long-form specifics:
+- Open with a cold open (the most dramatic moment of the story), then title card, then the promise.
+- Re-hook at the start of every part ("But here's what nobody tells you…").
+- Chapter cards (Title Slam template) at each part → YouTube chapters.
+- Visual density lower than Shorts: a new visual every 4–8 s; let real footage breathe.

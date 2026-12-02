@@ -1,0 +1,19 @@
+PROPORTIONAL REPRESENTATION - Short (Premiere + After Effects)
+
+1. Put this whole "PR Assets" folder inside  G:\Claude Projects\
+   so you have  G:\Claude Projects\PR Assets\Build Motion Graphics.jsx  etc.
+
+2. In After Effects:  File > Scripts > Run Script File...  > pick "Build Motion Graphics.jsx".
+   (If AE asks about allowing scripts: Edit > Preferences > Scripting & Expressions >
+    tick "Allow Scripts to Write Files and Access Network", then run it again.)
+   It builds 13 motion-graphics comps and saves:
+       G:\Claude Projects\Proportional representation.aep
+
+3. Tell Claude "done" - Claude assembles the Premiere timeline.
+
+Contents
+- Build Motion Graphics.jsx  : builds all comps (editable layers, no plugins)
+- Voiceover.wav              : your cleaned voiceover (72 s)
+- SFX\                       : whooshes, pops, booms used on the cuts
+- ambedkar.jpg               : public-domain photo of Dr. B.R. Ambedkar (Wikimedia Commons)
+- Captions.srt               : captions with timings (backup)

@@ -1,0 +1,41 @@
+# CLAUDE.md: how to work in story-studio
+
+This repo is the editing system for the owner's **storytelling channel** (politics, history and
+anything else: the brand is the *storytelling*, not one niche). Long-form (16:9) and Shorts (9:16).
+Read this file first in every session, then `LEARNINGS.md` (newest lessons win over older text).
+
+## The deal with the owner
+- **Do not deliver a finished, baked video** unless asked. Deliver **editable building blocks**:
+  After Effects motion-graphics comps built from the template library, plus cue sheets, audio, captions.
+  The owner assembles and retimes in Premiere Pro. A small voiceover change must never force a rebuild.
+- **One visual language per video** (ideally per channel): everything reads colours/fonts from
+  `00 STYLE (edit me)` (see `docs/STYLE_GUIDE.md`). Never hard-code a colour in a template.
+- The owner **does not appear on camera**. Human touch comes from real material: screen recordings of
+  real pages (`tools/doc_capture.js`), public-domain archive, licensed stock (Filmit stock), and clips the
+  owner chooses to use (we supply links + timestamps; see `docs/FOOTAGE.md` for rights).
+- **Save everything here** after every milestone (scripts, builders, cue sheets, analyses, lessons).
+  The owner's computer is low on space: big media stays out of git (`.gitignore`).
+- Long-form videos are built **part by part** (`docs/WORKFLOW.md` §Long-form).
+- After every upload: **analyse performance + retention**, compare with peers, write
+  `analytics/<video>.md`, and turn findings into `LEARNINGS.md` rules (`docs/ANALYTICS.md`).
+- Keep learning: whenever a reference video shows a graphic type we don't have, **build a new
+  template** (add to `ae/Build Template Library.jsx`, document in `ae/TEMPLATES.md`, log in `LEARNINGS.md`).
+
+## Tools you have (check what's connected each session)
+- **Filmit MCP** → drives After Effects + Premiere on the owner's PC. Free plan = **50 actions/day**:
+  batch with `pr_applyEditPlan` / `setKeyframes`; prefer one ExtendScript builder (owner runs it) over
+  dozens of small Filmit calls. Filmit cannot run raw ExtendScript and cannot save AE projects.
+- **vidIQ MCP** → YouTube search, outliers, transcripts, channel analytics, retention (see ANALYTICS).
+- **Remotion / ffmpeg / watch-video skills** in the cloud box → previews, analysis of reference videos.
+- Files reach the owner's PC only by **download** (SendUserFile → they save to `G:\Claude Projects\...`).
+
+## Before handing over ANY After Effects script
+1. `node tools/ae_check.js <script.jsx>` → must print `syntax errors: 0`.
+2. Re-read `docs/TROUBLESHOOTING.md` → AE limits (slider ±1,000,000; font ≤1296; null opacity does not
+   reach children; JS-engine expressions need `cond ? a : b`, never `if (c) a else b`).
+3. Ask the owner for a screenshot of any error dialog; it names the exact line.
+
+## Paths on the owner's PC
+- Projects: `G:\Claude Projects\` (Premiere `.prproj` + AE `.aep` side by side; assets in a subfolder).
+- AE 25.x, Premiere 25.x, Windows. Fonts guaranteed: Impact, Arial Black, Arial, Segoe UI Symbol.
+  Poppins is **not** installed (Filmit captions default to it → ask owner to install or restyle).

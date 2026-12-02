@@ -1,0 +1,43 @@
+# Style guide: the visual language (v1)
+
+Defined once in AE comp **`00 STYLE (edit me)`**; templates read it live through expressions.
+
+## Palette (roles, not colours)
+| Role | Default | Use for |
+|---|---|---|
+| BG | `#07090F` | background (shared comp `00 BG (shared) WxH`, subtle grid) |
+| Surface | `#141B2B` | cards, tracks, placeholders |
+| Text | `#F5F7FA` | headlines, numbers |
+| Muted | `#8A93A6` | labels, sources, inactive data |
+| Accent | `#FF8A1F` | **the** colour of the story's subject / winner / key number |
+| Accent 2 | `#2F7BFF` | the "other side", comparisons |
+| Positive | `#1FE0A8` | solutions, fixes, "what should be" |
+| Negative | `#FF3B4E` | losses, zero, "elect nobody", warnings |
+| Highlight | `#FFC83D` | stamps, winner tags, highlighter on documents |
+
+Rule: **one accent per frame**. Colour carries meaning; keep it the same for the whole video
+(e.g. Accent = the party/person the story follows; Negative = what's wrong; Positive = the fix).
+
+## Type
+- Headlines and numbers: **FONT DISPLAY** (Impact). ALL CAPS. 1–4 words per line.
+- Labels, sources, kicker lines: **FONT BODY** (Arial Black), tracking 60–150, ALL CAPS, Muted.
+- Every on-screen number states its **source** (small, Muted).
+- Change fonts by setting the font on the `FONT DISPLAY` / `FONT BODY` layers in STYLE.
+
+## Motion
+- In: pop with ~10% overshoot (0.3 s), or rise 80 px + fade (0.4 s). Stagger elements 0.05–0.1 s.
+- Data: always **animate from zero** (counters, bars, rings, dots) when the number is spoken.
+- Out: 0.3 s fade at the comp's end (automatic: change the comp duration, the out follows).
+- Emphasis: stamp slam (260% → 100%, rotated −6…−8°), 3D word spin-in, 2–3 frame shake on "zero".
+- Camera: slow push (100 → 110–128%) on documents and photos; never static for more than ~3 s.
+
+## Layout
+- 9:16: content block centred at 43% height; keep the top 220 px and bottom 420 px clear (platform UI).
+  Captions live just under the content block.
+- 16:9: content block centred; leave the lower third free for captions/lower thirds.
+- Templates are designed inside a ~1000 × 1000 central block so the same template works in both formats.
+
+## Sound
+- Whoosh on every scene change; pop/click on element entries; ding on a final number;
+  stamp/shutter on stamps; boom on the one big reveal per minute (not more).
+- Voice −14 LUFS; SFX 8–12 dB under the voice; music (if any) −20 to −24 dB under voice.
