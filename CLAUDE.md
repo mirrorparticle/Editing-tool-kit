@@ -21,6 +21,16 @@ Read this file first in every session, then `LEARNINGS.md` (newest lessons win o
 - Keep learning: whenever a reference video shows a graphic type we don't have, **build a new
   template** (add to `ae/Build Template Library.jsx`, document in `ae/TEMPLATES.md`, log in `LEARNINGS.md`).
 
+## Two working modes
+1. **Claude builds**: owner sends a script part / voiceover → Claude delivers the graphics kit
+   (builder .jsx), research layer, studio voice, captions, cue sheet (docs/WORKFLOW.md).
+2. **Owner builds, Claude assists**: the owner makes graphics, clips, pictures, sequences in Premiere/AE
+   and asks for effects or additions on top. Then: read first (`getCompState` / `pr_getSequenceState`),
+   never delete or overwrite the owner's layers/clips, add on new layers/tracks or a duplicate, match the
+   STYLE palette unless told otherwise, verify with a frame export, and say exactly what changed.
+   If the request needs many steps, write a small builder .jsx (owner runs it) instead of burning Filmit actions.
+   Anything reusable that comes out of it → template/kit function + LEARNINGS.md.
+
 ## House style: RESEARCH DOCUMENTARY (every video, Shorts and long-form)
 The video must feel like **a human is researching the story and finding things out**:
 - Every key claim is shown **at its real source**: browser window → URL types in → the real page/PDF
