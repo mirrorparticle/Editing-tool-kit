@@ -1,0 +1,24 @@
+{
+ "source": "https://en.wikipedia.org/wiki/2014_Indian_general_election",
+ "size": [
+  960,
+  1000
+ ],
+ "duration": 5.4,
+ "highlights": [
+  {
+   "x": 281.05,
+   "y": 420,
+   "w": 54.7,
+   "h": 32,
+   "at": 2.43
+  },
+  {
+   "x": 284.8,
+   "y": 299.40000000000003,
+   "w": 47.2,
+   "h": 32,
+   "at": 4.13
+  }
+ ]
+}

@@ -37,6 +37,16 @@ Rule: **one accent per frame**. Colour carries meaning; keep it the same for the
 - 16:9: content block centred; leave the lower third free for captions/lower thirds.
 - Templates are designed inside a ~1000 × 1000 central block so the same template works in both formats.
 
+## Research-documentary language (house style)
+- Browser window: light chrome (#EEF0F5), three traffic-light dots, rounded 22 px, soft drop shadow,
+  tilted ±1.2°, pops up from below (0.35 s). URL types into the address bar (0.6 s).
+- Inside: the REAL page or PDF (never a mock-up), recorded frame-by-frame with a visible cursor.
+- Highlighter: #FFC83D, multiply, sweeps left→right following the cursor (like a person dragging).
+- Hand-drawn circle: Negative colour, 7 px round-cap stroke, slightly open loop, draws in 0.45 s right
+  when the highlighter finishes. Optional handwritten note (Segoe Print) for asides.
+- Rhythm: evidence (research window) → explanation (STYLE graphic) → evidence…
+- The URL bar *is* the citation: keep it readable for at least 1 s.
+
 ## Sound
 - Whoosh on every scene change; pop/click on element entries; ding on a final number;
   stamp/shutter on stamps; boom on the one big reveal per minute (not more).

@@ -343,3 +343,109 @@ KIT.newComp = function (name, W, H, dur, folder, BG, threeD) {
     if (threeD) c.layers.addCamera("Camera", [W / 2, H / 2]);
     return c;
 };
+
+/* ================= RESEARCH-DOCUMENTARY KIT (added 2026-12-02) =================
+   "A human is researching this": real pages / PDFs (tools/doc_capture.js) shown in a browser window,
+   URL typed into the address bar, hand-drawn circles appearing when the highlighter finishes.  */
+
+/* hand-drawn loop around a box (comp coords): draws itself from t over 0.45 s */
+KIT.handCircle = function (comp, name, cx, cy, w, h, t, role, seed) {
+    var l = KIT.shapeLayer(comp, name);
+    var c = KIT.group(l, "Loop");
+    var pg = c.addProperty("ADBE Vector Shape - Group");
+    var N = 30, s = seed || 1, pts = [], i;
+    var rx = w / 2 + 34, ry = h / 2 + 26;
+    for (i = 0; i < N; i++) {
+        var a = -1.9 + (i / (N - 1)) * Math.PI * 2.18;
+        var j = 1 + 0.045 * Math.sin(i * 1.7 + s * 3.1) + 0.03 * Math.sin(i * 0.6 + s);
+        var grow = 1 + 0.06 * (i / N);           // the loop doesn't close perfectly, like a real pen
+        pts.push([rx * j * grow * Math.cos(a), ry * j * grow * Math.sin(a)]);
+    }
+    var inT = [], outT = [];
+    for (i = 0; i < N; i++) {
+        var p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(N - 1, i + 1)];
+        var d = [(p1[0] - p0[0]) / 6, (p1[1] - p0[1]) / 6];
+        inT.push([-d[0], -d[1]]); outT.push(d);
+    }
+    var sh = new Shape();
+    sh.vertices = pts; sh.inTangents = inT; sh.outTangents = outT; sh.closed = false;
+    pg.property("ADBE Vector Shape").setValue(sh);
+    var st = KIT.stroke(c, role || "Negative", 7);
+    try { st.property("ADBE Vector Stroke Line Cap").setValue(2); } catch (e) {}
+    var tr = c.addProperty("ADBE Vector Filter - Trim");
+    KIT.K(tr.property("ADBE Vector Trim End"), [t, t + 0.45], [0, 100]);
+    KIT.P(l).property("ADBE Position").setValue([cx, cy]);
+    KIT.P(l).property("ADBE Rotate Z").setValue(-3 + (s % 3) * 2);
+    return l;
+};
+
+/* Browser window holding a capture (FootageItem or null for a placeholder).
+   o = { url, x, y (window top-left), cw, ch (content size), inOffset, scale (content zoom), t0 }
+   returns { win: null parent, origin: [x,y] of content top-left, scale } */
+KIT.browserWindow = function (comp, name, footage, o) {
+    var cw = o.cw || 960, ch = o.ch || 1000, bar = 84, x = o.x, y = o.y, t0 = o.t0 || 0;
+    var W = cw, H = ch + bar;
+    var win = KIT.nul(comp, name + " WINDOW", [x + W / 2, y + H / 2]);
+    var made = [];
+    var frame = KIT.rect(comp, name + " frame", W, H, [x + W / 2, y + H / 2], { round: 22 });
+    frame.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue([0.93, 0.94, 0.96]);
+    try {
+        var ds = frame.property("ADBE Effect Parade").addProperty("ADBE Drop Shadow");
+        ds.property("ADBE Drop Shadow-0002").setValue(55);   // opacity
+        ds.property("ADBE Drop Shadow-0004").setValue(28);   // distance
+        ds.property("ADBE Drop Shadow-0005").setValue(70);   // softness
+    } catch (e) {}
+    made.push(frame);
+    var dots = [[0.996, 0.373, 0.341], [0.996, 0.737, 0.18], [0.157, 0.784, 0.251]];
+    for (var i = 0; i < 3; i++) {
+        var d = KIT.shapeLayer(comp, name + " dot " + (i + 1));
+        var dc = KIT.group(d, "Dot");
+        dc.addProperty("ADBE Vector Shape - Ellipse").property("ADBE Vector Ellipse Size").setValue([20, 20]);
+        dc.addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue(dots[i]);
+        KIT.P(d).property("ADBE Position").setValue([x + 34 + i * 32, y + bar / 2]);
+        made.push(d);
+    }
+    var addr = KIT.rect(comp, name + " address bar", W - 170, 50, [x + 135 + (W - 170) / 2, y + bar / 2], { round: 25 });
+    addr.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue([1, 1, 1]);
+    made.push(addr);
+    var url = KIT.txt(comp, name + " URL", o.url || "example.com", { fontName: "ArialMT", size: 25, just: ParagraphJustification.LEFT_JUSTIFY, pos: [x + 160, y + bar / 2 + 9], noStyle: true });
+    var ud = url.property("ADBE Text Properties").property("ADBE Text Document"), uv = ud.value;
+    uv.fillColor = [0.2, 0.22, 0.26]; ud.setValue(uv);
+    // typewriter: URL types in
+    var an = url.property("ADBE Text Properties").property("ADBE Text Animators").addProperty("ADBE Text Animator");
+    an.name = "Typing";
+    an.property("ADBE Text Animator Properties").addProperty("ADBE Text Opacity").setValue(0);
+    var sel = an.property("ADBE Text Selectors").addProperty("ADBE Text Selector");
+    try { KIT.K(sel.property("ADBE Text Percent Start"), [t0 + 0.15, t0 + 0.75], [0, 100], true); } catch (e2) {}
+    made.push(url);
+    var org = [x, y + bar], sc = o.scale || 1;
+    var content;
+    if (footage) {
+        content = comp.layers.add(footage);
+        content.name = name + " CAPTURE (real page)";
+        content.startTime = t0 - (o.inOffset || 0);
+        content.inPoint = t0;
+    } else {
+        content = KIT.rect(comp, name + " CAPTURE: replace (Alt-drag a capture)", cw, ch, [x + cw / 2, y + bar + ch / 2], { fill: "Surface" });
+    }
+    if (footage) {
+        KIT.P(content).property("ADBE Anchor Point").setValue([0, 0]);
+        KIT.P(content).property("ADBE Position").setValue(org);
+        KIT.P(content).property("ADBE Scale").setValue([100 * sc, 100 * sc]);
+        var m = content.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+        var ms = new Shape();
+        var mw = cw / sc, mh = ch / sc;
+        ms.vertices = [[0, 0], [mw, 0], [mw, mh], [0, mh]]; ms.closed = true;
+        m.property("ADBE Mask Shape").setValue(ms);
+    }
+    made.push(content);
+    // stacking: frame at the bottom, then content, then chrome
+    content.moveBefore(frame);
+    KIT.parentAll(made, win);
+    // window pops up from below
+    KIT.K(KIT.P(win).property("ADBE Scale"), [t0, t0 + 0.3], [[86, 86, 100], [100, 100, 100]]);
+    KIT.K(KIT.P(win).property("ADBE Position"), [t0, t0 + 0.35], [[x + W / 2, y + H / 2 + 140], [x + W / 2, y + H / 2]]);
+    KIT.P(win).property("ADBE Rotate Z").setValue(o.rot || -1.2);
+    for (i = 0; i < made.length; i++) KIT.fadeIn(made[i], t0, 0.18);
+    return { win: win, origin: org, scale: sc };
+};

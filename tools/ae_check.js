@@ -9,7 +9,7 @@ function P(name){ // generic proxy
   return new Proxy(target,{
     get(t,k){ if(k==='expression') return t._e||'';
       if(k==='value') return new Proxy([100,100,100],{get(a,q){ if(q in a) return a[q]; return P(String(q)); }, set(){return true}}); if(k==='numKeys') return 2;
-      if(k==='width'||k==='height') return 1000; if(k==='numLayers'||k==='numItems') return 0;
+      if(k==='width'||k==='height') return 1000; if(k==='numLayers') return 0; if(k==='numItems') return 1;
       if(k===Symbol.toPrimitive) return ()=> 'x'; if(k==='nullLayer'||k==='guideLayer') return false;
       if(k==='name') return t._n||'n'; if(k==='propertyValueType') return 1; if(k==='expressionEnabled') return false;
       if(k==='file') return null; if(k==='project') return proj;
@@ -28,12 +28,12 @@ global.PropertyValueType={TwoD_SPATIAL:6,ThreeD_SPATIAL:7};
 global.ParagraphJustification={CENTER_JUSTIFY:1,LEFT_JUSTIFY:2,RIGHT_JUSTIFY:3};
 global.BlendingMode={SCREEN:1,MULTIPLY:2}; global.KeyframeEase=function(){};
 global.CompItem=function(){};global.FolderItem=function(){};global.CameraLayer=function(){};global.LightLayer=function(){};
-global.ImportOptions=function(){};
+global.ImportOptions=function(){}; global.Shape=function(){};
 const path=require('path');
 const target=process.argv[2]||path.join(__dirname,'..','ae','Build Template Library.jsx');
 let main=fs.readFileSync(target,'utf8');
 let lib='';
-main=main.replace(/^#include\s+"(.+)"\s*$/m,(m,inc)=>{lib=fs.readFileSync(path.join(path.dirname(target),inc),'utf8');return '';});
+main=main.replace(/^#include\s+"(.+)"\s*$/m,(m,inc)=>{let f=path.join(path.dirname(target),inc);if(!fs.existsSync(f))f=path.join(__dirname,'..','ae',inc);lib=fs.readFileSync(f,'utf8');return '';});
 (0,eval)(lib+main);
 let bad=0;
 exprs.forEach((e,i)=>{ try{ new Function('thisComp','comp','text','time','effect','content','value','ease','wiggle', e);}catch(err){bad++;console.log('BAD EXPR',err.message,'\n',e,'\n')} });

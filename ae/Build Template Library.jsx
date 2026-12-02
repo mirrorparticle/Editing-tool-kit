@@ -309,6 +309,24 @@
         KIT.addOuts(c);
     })();
 
+    /* ---------- 16 BROWSER WINDOW (research footage) ---------- */
+    (function () {
+        var c = make("16 Browser Window", 6);
+        var cw = vertical ? 960 : 1500, ch = vertical ? 1000 : 820;
+        KIT.browserWindow(c, "PAGE", null, { url: "source-site.org/page-you-are-citing", x: (W - cw) / 2, y: vertical ? 700 : 110, cw: cw, ch: ch, t0: 0.1 });
+        KIT.addOuts(c);
+    })();
+
+    /* ---------- 17 HAND-DRAWN CIRCLE (annotation over footage) ---------- */
+    (function () {
+        var c = make("17 Hand Circle", 4);
+        KIT.handCircle(c, "Hand circle", cx, cy, 420, 70, 0.4, "Negative", 2);
+        var note = KIT.txt(c, "Note", "LOOK AT THIS", { fontName: "SegoePrint-Bold", size: 60, role: "Negative", pos: [X(180), Y(-120)], noStyle: true });
+        P(note).property("ADBE Rotate Z").setValue(-6);
+        KIT.fadeIn(note, 0.8);
+        KIT.addOuts(c);
+    })();
+
     app.endUndoGroup();
 
     var f = app.project.file;
@@ -316,5 +334,5 @@
         f = File.saveDialog("Save the template library as...", "After Effects:*.aep");
         if (f) app.project.save(f);
     } else app.project.save();
-    alert("story-studio: 15 templates built in folder \"Templates " + tag + "\".\nEdit colours/fonts in \"" + KIT.STYLE_NAME + "\".");
+    alert("story-studio: 17 templates built in folder \"Templates " + tag + "\".\nEdit colours/fonts in \"" + KIT.STYLE_NAME + "\".");
 })();

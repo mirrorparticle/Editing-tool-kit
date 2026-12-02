@@ -26,6 +26,15 @@ Always run `node tools/ae_check.js <script>` before sending a script.
 - `pr_applyEditPlan` runs many `pr_*` steps in one action: use it for whole assemblies.
 - Filmit can't run ExtendScript or save an AE project: ship a builder `.jsx` for the owner to run.
 
+## Page captures (tools/doc_capture.js)
+| Symptom | Fix |
+|---|---|
+| Highlight lands one row off | lazy images load after measuring → tool now eager-loads images and re-syncs boxes every frame |
+| Passage "not found" / table gone | sticky containers removed by the declutter → only small overlays are removed now |
+| Wikipedia "Error 429 / automated" | too many captures in a row → wait, capture each page once |
+| Search engine returns 403 | they block headless browsers → type the URL in AE's browser window instead |
+| Page only fills half the window | narrow layouts → use the builder's content `scale` (e.g. 1.55, anchored top-left, masked) |
+
 ## Audio
 - Never cut on Whisper word timings (they drift up to 1 s after pauses → clipped words).
   Use `tools/cut_on_silence.py` (ffmpeg silencedetect −38 dB) with 0.3 s margins.

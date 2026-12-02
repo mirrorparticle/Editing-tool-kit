@@ -12,11 +12,15 @@
 6. **Graphics kit**: a project builder `projects/<id>/ae/Build <id>.jsx` that `#include`s the kit
    and creates one comp per beat from the templates, pre-filled with values and timed to the line.
    Check with `node tools/ae_check.js`. Owner runs it → saves `.aep` in `G:\Claude Projects\<project>\`.
-7. **Real footage list** (`projects/<id>/footage.md`): page captures we made (`tools/doc_capture.js`),
+7. **Research layer** (house style): for every key claim pick the real source → `tools/doc_capture.js`
+   (web: `--url --find [--within --scope row]`, PDF: `--pdf --page --pdf-scale`) → clips + JSON with highlight
+   boxes → `projects/<id>/ae/Build Research Layer.jsx` (browser window + hand-drawn circle per clip).
+   Keep captures few and polite (sites rate-limit automated browsing).
+8. **Real footage list** (`projects/<id>/footage.md`): page captures we made (`tools/doc_capture.js`),
    archive/stock picks, and suggested clips with links + timestamps for the owner to decide on.
-8. **Premiere assembly** (optional, via Filmit, ≤10 actions): sequence, V1 footage, V2 AE comps,
-   A1 voice, A2/A3 SFX, captions, markers per beat. Owner edits from there.
-9. **Commit** everything (no media). Note what changed in `LEARNINGS.md`.
+9. **Premiere assembly** (optional, via Filmit, ≤10 actions): sequence, V1 footage, V2 AE comps,
+   V4 research windows, A1 voice, A2/A3 SFX, captions on top, markers per beat. Owner edits from there.
+10. **Commit + push** everything (no media). Note what changed in `LEARNINGS.md`.
 
 ## Shorts (9:16, 45–90 s)
 - Hook in the first 1–2 s = the most shocking concrete fact/number (no intro).

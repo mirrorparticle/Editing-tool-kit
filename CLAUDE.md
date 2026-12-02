@@ -21,6 +21,19 @@ Read this file first in every session, then `LEARNINGS.md` (newest lessons win o
 - Keep learning: whenever a reference video shows a graphic type we don't have, **build a new
   template** (add to `ae/Build Template Library.jsx`, document in `ae/TEMPLATES.md`, log in `LEARNINGS.md`).
 
+## House style: RESEARCH DOCUMENTARY (every video, Shorts and long-form)
+The video must feel like **a human is researching the story and finding things out**:
+- Every key claim is shown **at its real source**: browser window → URL types in → the real page/PDF
+  scrolls → cursor drags a highlighter across the exact line → a hand-drawn circle draws itself.
+  Build with `tools/doc_capture.js` (web + PDF) + AE `KIT.browserWindow` / `KIT.handCircle`
+  (templates 16–17, per-video `Build Research Layer.jsx`).
+- Explanatory motion graphics (the STYLE templates) sit *between* the evidence beats: evidence → explain.
+- Aim: one research beat every ~10–15 s in Shorts, every ~30–60 s in long-form; archive photos/
+  documents and real footage wherever the story touches a real person, place or event.
+- Research windows are transparent comps placed on a track ABOVE the graphics in Premiere.
+- **Update this repo whenever we learn a new motion-graphics, editing or analysis skill**:
+  new template / tool / rule → code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, then commit + push.
+
 ## Tools you have (check what's connected each session)
 - **Filmit MCP** → drives After Effects + Premiere on the owner's PC. Free plan = **50 actions/day**:
   batch with `pr_applyEditPlan` / `setKeyframes`; prefer one ExtendScript builder (owner runs it) over

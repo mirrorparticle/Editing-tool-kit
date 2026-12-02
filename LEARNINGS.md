@@ -1,5 +1,16 @@
 # Learnings log (newest first)
 
+## 2026-12-02: research-documentary house style
+- Owner wants every video to look like a human researching: real sources on screen, cursor,
+  highlighter, hand-drawn circles, URL bar as citation → now in CLAUDE.md (house style) + STYLE_GUIDE.
+- New skill: frame-by-frame page/PDF capture with cursor + highlighter (`tools/doc_capture.js`),
+  JSON of highlight boxes → AE circles land exactly. New kit: `KIT.browserWindow`, `KIT.handCircle`;
+  templates 16–17.
+- Gotchas: lazy-loaded images shift layout (re-sync per frame), sticky containers, Wikipedia 429,
+  search engines block headless browsers (don't fake searches; type URL in AE).
+- `tools/ae_check.js` caught 2 real bugs (`if…else` expressions): run it on everything.
+- Repo moved to `mirrorparticle/Editing-tool-kit`. Rule: update + push the repo after every new skill.
+
 ## 2026-12-02: repo created after video 001 (Proportional Representation)
 **Workflow**
 - Owner wants editable AE building blocks, not baked videos. Consistent style via a STYLE comp.
