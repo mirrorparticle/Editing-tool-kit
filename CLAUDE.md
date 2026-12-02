@@ -34,6 +34,11 @@ The video must feel like **a human is researching the story and finding things o
 - **Update this repo whenever we learn a new motion-graphics, editing or analysis skill**:
   new template / tool / rule → code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, then commit + push.
 
+## Audio: ALWAYS studio quality
+Every voiceover goes through `tools/studio_voice.py` (DeepFilterNet3 neural denoise + broadcast mastering
++ exact -14 LUFS / -1 dBTP) before anything else uses it. Never deliver the raw or lightly-cleaned voice.
+Order: pick takes → `tools/cut_on_silence.py` (cut only) → `tools/studio_voice.py` → transcribe/captions.
+
 ## Tools you have (check what's connected each session)
 - **Filmit MCP** → drives After Effects + Premiere on the owner's PC. Free plan = **50 actions/day**:
   batch with `pr_applyEditPlan` / `setKeyframes`; prefer one ExtendScript builder (owner runs it) over

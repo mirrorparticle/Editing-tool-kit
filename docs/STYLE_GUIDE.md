@@ -50,4 +50,4 @@ Rule: **one accent per frame**. Colour carries meaning; keep it the same for the
 ## Sound
 - Whoosh on every scene change; pop/click on element entries; ding on a final number;
   stamp/shutter on stamps; boom on the one big reveal per minute (not more).
-- Voice −14 LUFS; SFX 8–12 dB under the voice; music (if any) −20 to −24 dB under voice.
+- Voice: always `tools/studio_voice.py` (studio chain), −14 LUFS, −1 dBTP; SFX 8–12 dB under the voice; music (if any) −20 to −24 dB under voice.

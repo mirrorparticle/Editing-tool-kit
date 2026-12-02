@@ -1,5 +1,15 @@
 # Learnings log (newest first)
 
+## 2026-12-02: studio-quality voice (rule: always)
+- New tool `tools/studio_voice.py`: DeepFilterNet3 (neural) → EQ (−2.5 dB @300 Hz, +2 dB @3.2 kHz,
+  +2.5 dB air @10 kHz) → de-esser → gentle expander → 2-stage compression → limiter → exact −14 LUFS.
+- 001 Short: speech-to-noise in pauses 32 dB (raw) → 47 dB (old ffmpeg-only cleanup) → 55 dB (studio).
+  Loudness −14.1 LUFS, peaks −1.6 dBFS, length unchanged (71.296 s) → drop-in replacement on A1.
+- Gotchas: DeepFilterNet needs a torchaudio shim (torchaudio.backend removed) and its weights from
+  raw.githubusercontent.com (github.com/.../raw is 403 here). loudnorm linear mode falls short of target
+  with peaky voices → measure, apply exact gain, true-peak limit, repeat.
+- Whisper may skip an isolated one-word line ("Zero.") — check levels before assuming audio damage.
+
 ## 2026-12-02: research layer placed in the Short
 - 4 research windows (Wikipedia BSP table, Wikipedia 2014 infobox, ADR PDF, Constituent Assembly debate)
   went on V3 over the graphics, with a pop SFX on entry and a click when the highlight starts. Verified in frames.

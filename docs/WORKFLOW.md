@@ -3,7 +3,10 @@
 ## 0. Every video
 1. **Script**: `docs/STORYTELLING.md` checklist. Claude drafts or edits; owner's words stay.
 2. **Voiceover**: owner records (one take is fine; repeat a line if it goes wrong, the *last* take wins).
-3. **Clean + cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `voice_clean.wav`.
+3. **Cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `cut.wav` (+ keep.json).
+   **Studio voice (always)**: `python3 -I tools/studio_voice.py cut.wav Voiceover_studio.wav` →
+   neural denoise, de-mud, presence, air, de-ess, gentle expander, 2-stage compression, limiter,
+   exact -14 LUFS / -1 dBTP, 48 kHz 24-bit. Timing never changes, so cuts/captions stay in sync.
    Never cut on Whisper timings (they drift up to 1 s after pauses).
 4. **Transcribe**: `tools/transcribe.py voice_clean.wav words.json` → fix spellings → `tools/make_srt.py`.
 5. **Beat sheet** (`projects/<id>/beats.md`): one row per beat:
