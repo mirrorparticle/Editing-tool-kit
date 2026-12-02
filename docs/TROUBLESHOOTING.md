@@ -10,6 +10,8 @@
 | 3D text looks tilted/skewed near the frame edge | Left-anchored 3D text + camera perspective | Keep text 2D unless it's centred in a 3D comp |
 | A Gaussian Blur glow shows a hard edge | Blur value didn't apply (try/catch hid the error) | Check the effect after building; we removed the glow from BG |
 | A glyph renders in a serif fallback | Font missing that glyph or font not applied | Stick to Impact / Arial Black; verify in a frame export |
+| A child layer ends up offset/bigger than placed | It was parented while the parent was mid-animation (AE keeps world position at `comp.time`) | Parent at rest: `KIT.parentAtRest(comp, child, parent, t)` |
+| Long URL overflows the address bar | the browser-window URL is plain text | keep URLs ≤ ~45 chars (`site › page`) or lower its font size |
 | Script stops halfway | First error aborts the run | Re-run after the fix; AE asks to save the half-built project → **Don't Save** |
 
 Always run `node tools/ae_check.js <script>` before sending a script.

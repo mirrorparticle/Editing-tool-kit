@@ -46,7 +46,7 @@
             var at = h[4] - C[4];
             var cx = bw.origin[0] + s * (h[0] + h[2] / 2), cy = bw.origin[1] + s * (h[1] + h[3] / 2);
             var circ = KIT.handCircle(comp, "Hand circle " + (k + 1), cx, cy, s * h[2], s * h[3], at, "Negative", i * 3 + k + 1);
-            circ.parent = bw.win;
+            KIT.parentAtRest(comp, circ, bw.win, 1.0);
         }
         KIT.addOuts(comp);
         made++;

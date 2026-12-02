@@ -1,5 +1,14 @@
 # Learnings log (newest first)
 
+## 2026-12-02: research layer placed in the Short
+- 4 research windows (Wikipedia BSP table, Wikipedia 2014 infobox, ADR PDF, Constituent Assembly debate)
+  went on V3 over the graphics, with a pop SFX on entry and a click when the highlight starts. Verified in frames.
+- Bug: circles were parented at t=0 while the window was mid pop-in → 140 px high, 116% too big.
+  Fixed in the project via setTransform; kit now has `KIT.parentAtRest`.
+- Premiere sequences built from an AE comp get only 3 video tracks; Filmit can't add tracks →
+  create sequences with spare tracks (ask owner once), or reserve V3 for overlays and put captions on top later.
+- Keep URLs short in the window (≤ ~45 chars).
+
 ## 2026-12-02: research-documentary house style
 - Owner wants every video to look like a human researching: real sources on screen, cursor,
   highlighter, hand-drawn circles, URL bar as citation → now in CLAUDE.md (house style) + STYLE_GUIDE.

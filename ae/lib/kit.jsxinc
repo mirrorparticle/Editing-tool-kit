@@ -348,6 +348,15 @@ KIT.newComp = function (name, W, H, dur, folder, BG, threeD) {
    "A human is researching this": real pages / PDFs (tools/doc_capture.js) shown in a browser window,
    URL typed into the address bar, hand-drawn circles appearing when the highlighter finishes.  */
 
+/* Parent a layer while the parent is AT REST. AE keeps the child's world position at comp.time,
+   so parenting at t=0 (mid pop-in: parent offset + scaled) shifts and rescales the child later. */
+KIT.parentAtRest = function (comp, child, parent, t) {
+    var keep = comp.time;
+    comp.time = t;
+    child.parent = parent;
+    comp.time = keep;
+};
+
 /* hand-drawn loop around a box (comp coords): draws itself from t over 0.45 s */
 KIT.handCircle = function (comp, name, cx, cy, w, h, t, role, seed) {
     var l = KIT.shapeLayer(comp, name);
