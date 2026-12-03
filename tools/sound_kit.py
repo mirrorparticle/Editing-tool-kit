@@ -413,3 +413,68 @@ def hiphop_beat(t0, t1, add, bpm=90, swing=0.14, energy=0.7, chords=None, keys=T
                 if T(b, s) < t1: add(sub808(r, dd, 0.42), T(b, s), 0)
             if energy > 0.6 and T(b, 14) < t1: add(glide808(r, rn, 0.35, 0.4), T(b, 14), 0)   # slide into the next chord
         b += 1
+
+# ---------- CINEMATIC TENSION kit (owner, Part 2a: "suspenseful, serious ... some tension ... cinematic") ----------
+TENSE = [("D2", "A2", "D3", "F3"), ("Bb1", "F2", "Bb2", "D3"), ("G1", "D2", "G2", "Bb2"), ("A1", "E2", "A2", "C#3")]   # i VI iv V
+DARK = [("D2", "A2", "D3", "F3"), ("Eb2", "Bb2", "Eb3", "G3"), ("D2", "A2", "D3", "F3"), ("Bb1", "F2", "Bb2", "D3")]   # Phrygian bII: unfair
+def _saws(f, tt, n=5, spread=0.16):
+    x = np.zeros(len(tt))
+    for k in range(n):
+        det = spread * (k - (n - 1) / 2) / max(1, (n - 1) / 2); ph = f * 2 ** (det / 12) * tt + rng.random()
+        x += 2 * (ph % 1) - 1
+    return x / n
+def strings(notes, d=4.0, gain=0.2, att=1.0, rel=1.2, bright=1800, trem=0.0):
+    """a slow-bowed string section (detuned saws, soft attack, gentle vibrato); trem>0 = tremolo bowing (Hz)"""
+    tt = t_(d); x = np.zeros(len(tt)); vib = 0.0025 * np.sin(2 * np.pi * 5.2 * tt) * np.minimum(1, tt / 1.0)
+    for n in notes: x += _saws(hz(n) * (1 + vib), tt)
+    x = fft_filter(x / len(notes), 60, bright)
+    a = np.minimum(1, tt / att) ** 1.5 * np.minimum(1, np.maximum(0, d - tt) / rel)
+    if trem: a *= 0.65 + 0.35 * np.sin(2 * np.pi * trem * tt)
+    return (x * a * gain).astype(np.float32)
+def spiccato(note, d=0.14, gain=0.35, bright=2200):         # a short, bouncing bow note: the ticking pulse of suspense
+    tt = t_(d); x = _saws(hz(note), tt, 3, 0.1) + 0.5 * _saws(hz(note) * 2, tt, 2, 0.1)
+    return (fft_filter(x, 70, bright) * np.minimum(1, tt / 0.006) * env_exp(d, 0.05) * gain).astype(np.float32)
+def taiko(gain=0.7, low=True):                              # deep cinematic drum
+    d = 1.1; tt = t_(d); f0 = 95 if low else 160; f = f0 * 0.55 + f0 * 0.45 * np.exp(-tt / 0.05)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.32)
+    skin = fft_filter(rng.standard_normal(len(tt)), 80, 900) * env_exp(d, 0.06) * 0.7
+    return reverb(np.tanh(1.8 * (body + skin)), 0.9, 0.3)[:int(1.6 * SR)] * gain
+def heartbeat(gain=0.5):                                    # lub-dub, felt more than heard
+    def th(g): d = 0.3; tt = t_(d); return np.sin(2 * np.pi * (45 + 25 * np.exp(-tt / 0.03)) * tt) * env_exp(d, 0.07) * g
+    x = np.zeros(int(0.6 * SR)); a = th(1.0); b = th(0.7); x[:len(a)] += a; s = int(0.26 * SR); x[s:s + len(b)] += b
+    return (np.tanh(2 * x) * gain).astype(np.float32)
+def braam(notes=("D1", "D2", "A2", "D3"), d=2.8, gain=0.6):  # the big low brass swell (stamps, the punchline)
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes: x += _saws(hz(n), tt, 4, 0.12)
+    dark, bright = fft_filter(x, 30, 260), fft_filter(x, 30, 2200)      # the "filter opens then closes" growl, click-free
+    op = np.minimum(1, tt / 0.25) * np.exp(-np.maximum(0, tt - 0.25) / 0.9); y = dark + (bright - dark) * op
+    a = np.minimum(1, tt / 0.12) * np.minimum(1, (d - tt) / 1.2)
+    y = np.tanh(2.2 * y / len(notes)) * a
+    return reverb(y, 1.2, 0.3)[:int((d + 0.8) * SR)] * gain
+def cluster(d=4.0, gain=0.06):                              # high strings rubbing a semitone: unease
+    return strings(("A5", "Bb5", "D6"), d, gain, att=1.5, rel=1.5, bright=6000, trem=7.0)
+def piano(note, d=2.6, gain=0.35):                          # a dark, plain piano note (the theme in minor)
+    tt = t_(d); f = hz(note); x = sum(np.sin(2 * np.pi * f * k * tt) * np.exp(-tt / (0.9 / k)) / k ** 1.3 for k in range(1, 7))
+    return reverb(x * np.minimum(1, tt / 0.004) * gain, 1.0, 0.35)[:int((d + 0.6) * SR)]
+def tension(t0, t1, add, bpm=100, energy=0.6, chords=TENSE, pulse=True, perc=True, drone=True, clock=False,
+            heart=False, high=None):
+    """cinematic suspense bed: a spiccato pulse (3-3-2 accents) on the chord root, a bowed drone, taikos by energy,
+    optional clock tick, heartbeat and a high string cluster. 2 bars per chord."""
+    step = 60 / bpm / 4; bar = 16 * step; nb = int(np.ceil((t1 - t0) / bar)); high = energy > 0.65 if high is None else high
+    for b in range(nb):
+        tb = t0 + b * bar; ch = chords[(b // 2) % len(chords)]; root = ch[0]; up = root[:-1] + str(int(root[-1]) + 1)
+        if drone and b % 2 == 0: add(strings(ch, min(2 * bar, t1 - tb) + 0.6, 0.16 + 0.1 * energy, att=0.6, rel=0.8), tb, 0.0)
+        if high and b % 2 == 0: add(cluster(min(2 * bar, t1 - tb) + 0.4, 0.03 + 0.03 * energy), tb, 0.3)
+        for st in range(16):
+            t = tb + st * step
+            if t >= t1: break
+            acc = st in (0, 3, 6, 10, 13)
+            if pulse and (acc or (energy > 0.55 and st % 2 == 0) or energy > 0.8):
+                n = up if (st in (6, 13) and energy > 0.5) else root
+                add(spiccato(n, 0.13, (0.3 if acc else 0.17) * (0.6 + 0.5 * energy)), t, -0.25 if st % 2 else 0.25)
+            if clock and st % 4 == 0: add(tick(0.12, st % 8 == 0), t, 0.4)
+            if heart and st == 0: add(heartbeat(0.45), t, 0.0)
+            if heart and st == 8 and energy > 0.4: add(heartbeat(0.35), t, 0.0)
+            if perc and energy > 0.45 and st == 0: add(taiko(0.42 * energy), t, 0.0)
+            if perc and energy > 0.7 and st == 10: add(taiko(0.3 * energy, False), t, -0.2)
+            if perc and energy > 0.85 and b % 2 == 1 and st >= 12: add(taiko(0.18 * energy, False), t, 0.2 * (st % 2 * 2 - 1))

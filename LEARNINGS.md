@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 2a v3: "much more suspenseful, serious ... tension ... cinematic" (it's a serious issue)
+- Rule: the music's GENRE follows the subject's weight. Serious data (the system is broken) = cinematic suspense
+  (`K.tension`: string pulse + drone + taikos + clock/heartbeat + braams), not a groove. The pulse keeps it engaging;
+  the seriousness comes from minor/Phrygian harmony, low register, and hits that land ON the numbers.
+- Pitch the genre per section BEFORE scoring when the subject turns serious (ask: playful or grave?).
+
 ## 2026-12-03: Part 2a v2: "not engaging, my VO is dull, music should cover for it, more real images"
 - Rule: when the read is calm/flat (data sections), the MUSIC carries the energy: bouncy hip-hop pocket from the first
   word, a drop after the chapter card, a hook riff in the gaps, a fill/scratch/swell INTO every section, a breakdown +

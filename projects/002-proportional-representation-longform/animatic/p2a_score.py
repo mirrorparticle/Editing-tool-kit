@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""Part 2a SCORE v2 (owner: "not engaging ... my voice is a bit dull, the music should be covering for it"):
-K.hiphop_beat (bouncy, trap hat rolls, 808 glides, switch-up every 4th bar), a hook riff in the gaps, a fill /
-scratch / swell INTO every section, a drop after the chapter card, bed ~14 dB under the voice (deeper carve).
-v1: MELLOW + MODERN groove with DJ vinyl scratches (owner, 2026-12-03: "mellow the groove a bit.
-use those scratch disc music. make it modern from the next section"). Emotion + the theme build stay.
+"""Part 2a SCORE v3: CINEMATIC SUSPENSE (owner, 2026-12-03: "I want a much suspenseful serious kind of music here
+because it's a serious issue. Some tension please, maybe cinematic.")
+(v2 hip-hop was "engaging" but too playful for the subject; v1 lo-fi was too sleepy.)
 
   python3 p2a_score.py --voice vo2a.wav --out-dir stems_2a/ --trim-head 0.366667 --end 92.0
 
-Bed = K.lofi_beat (86 BPM, lazy swing, soft kick + rim, round bass, Rhodes Dmaj9-Bm9-Gmaj9-A13; minor turn for
-"against"); the theme (D F# A E F# A B D) only in the owner's gaps; scratches ONLY in gaps / on the card.
-  beat / feeling                 music                                                   one sound ON the hit word
-  0.72 OFTEN  curious            Rhodes alone + the theme's first notes                  -
-  6.25 CARD   (pause)            a DJ scratch into the card + one Rhodes chord           (scratch, bell on landing)
-  7.78 331    investigative      the beat comes in (bass, rim, kick); scratch fills      thud on "331", stamp on "61%"
- 31.76 2024   steady             + hats                                                  soft bell on "half"
- 39.82 PARTY  building           fuller beat                                             paper tick per number, stamp
- 55.04 AGAINST unfair            the chords turn MINOR, thinner                          low thud on "against"
- 66.80 WORSE  suspense           drums out, a clock ticks; a rewind scratch in the gap   -
- 76.24 ALL    build              beat back, rising energy, a riser into "4"              sparkle on "4"
- 89.07        (pause)            the needle is ripped off: silence
- 90.52 FOUR   punchline          one sub boom + a low chord rings out alone              boom on "Four"
+Bed = K.tension (D minor, i-VI-iv-V, 100 BPM): spiccato string pulse (3-3-2), bowed drone, taikos by energy, clock,
+heartbeat, a high semitone cluster when it tightens. The THEME turns minor (D F A E F A Bb D) on a dark piano, only
+in the owner's gaps. One sound ON the hit word; nothing in his pauses except the score itself.
+  beat / feeling                 music                                                   ON the hit word
+  0.72 OFTEN  unease             drone + heartbeat + clock                               -
+  6.25 CARD   (pause)            a braam + taiko as the card lands                       (braam)
+  7.78 331    investigation      the pulse starts (energy 0.5)                           taiko on "331", braam on "61%"
+ 31.76 2024   tightening         + taikos, the high cluster                              low piano on "half"
+ 39.82 PARTY  pressure           energy 0.75                                             a low hit per number, braam on EVERY PARTY
+ 55.04 AGAINST unfair            Phrygian (Eb over D), darker, heartbeat                 taiko on "against"
+ 66.80 WORSE  dread              everything drops: drone + clock + heartbeat; pulse returns at 70.76
+ 76.24 ALL    build              energy 0.8 -> 1.0, riser, everything in                 one high piano note on "4"
+ 89.07        (pause)            hard cut to SILENCE
+ 90.52 FOUR   punchline          the biggest braam + boom, rings out alone               boom on "Four"
 """
 import os, sys, subprocess
 import numpy as np, soundfile as sf, scipy.signal as ss
@@ -62,95 +61,78 @@ SCR_SRC = np.concatenate([K.rhodes(("D4", "F#4", "A4", "C#5"), 0.5, 0.8), K.rhod
 def scratch_fill(bus, t, d=0.3, g=0.5):                   # a DJ scratch, ONLY where the owner is not talking
     if K.in_gap(t, d, GAPS): add(bus, K.scratch(SCR_SRC, d, g), t, 0.15)
 
-def hb(bus, t0, t1, **kw): K.hiphop_beat(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan), **kw)
-HOOK = [(0, "F#5"), (3, "A5"), (6, "B5"), (8, "A5"), (10, "D6"), (12, "B5"), (14, "A5")]   # the catchy riff (gaps only)
-def hook(bus, t0, t1, gain=0.6, up=0):
+def tn(bus, t0, t1, **kw): K.tension(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan), **kw)
+TSTEP = 60 / 100 / 4
+MTHEME = [(0, "D4"), (2, "F4"), (4, "A4"), (6, "E4"), (8, "F4"), (10, "A4"), (12, "Bb4"), (14, "D5")]   # the theme, in minor
+def dark_theme(bus, t0, t1, gain=0.5, up=0):
     b = 0
-    while t0 + b * 32 * STEP < t1:
-        for st, n in HOOK:
-            t = t0 + b * 32 * STEP + swing(st)
-            if t < t1 and K.in_gap(t, 0.35, GAPS): add(bus, K.bell_hook(n[:-1] + str(int(n[-1]) + up), 0.5, gain * 0.5), t, 0.3 - 0.1 * (st % 3))
+    while t0 + b * 32 * TSTEP < t1:
+        for st, n in MTHEME:
+            t = t0 + b * 32 * TSTEP + st * 2 * TSTEP
+            if t < t1 and K.in_gap(t, 0.45, GAPS): add(bus, K.piano(n[:-1] + str(int(n[-1]) + up), 2.0, gain * 0.5), t, 0.2)
         b += 1
-def transition(t_in, kind="roll"):                       # ear candy INTO a new section, inside the owner's gap
-    if kind == "roll": add(music, K.snare_roll(0.45, 0.3, 8), t_in - 0.47, 0.05)
-    elif kind == "scratch": add(music, K.scratch(SCR_SRC, 0.36, 0.55), t_in - 0.4, 0.15)
-    elif kind == "rise": add(music, K.reverse_swell(0.7, 0.3), t_in - 0.72, 0.0)
 
-# ---- 0.72 OFTEN (curious, but already moving): keys + 808 + soft kick, the theme's first notes ----
+# ---- 0.72 OFTEN: unease ----
 a = np.zeros((N, 2), np.float32)
-hb(a, 0.72, 6.25, energy=0.4, hats=False)
-melody(a, 0.72, 6.25, THEME[:4], gain=0.6, inst="rhodes")
-music += window(a, 0.7, 6.25, 0.3, 0.05)
-# ---- 6.25 CARD: scratch + chord + bell, then THE DROP on "The ADR report" ----
-add(sfx, K.scratch(SCR_SRC, 0.34, 0.8), 6.28, 0.1)
-add(music, K.rhodes(("D3", "A3", "D4", "F#4", "A4", "E5"), 1.2, 0.32), 6.58)
-add(sfx, K.bell(0.3, 1568), 6.56, 0.2)
-transition(7.78, "rise")
+tn(a, 0.72, 6.25, energy=0.3, pulse=False, perc=False, clock=True, heart=True)
+music += window(a, 0.4, 6.25, 0.4, 0.1) * 0.7
+# ---- 6.25 CARD ----
+add(sfx, K.braam(("D1", "D2", "A2"), 2.2, 0.5), 6.56); add(sfx, K.taiko(0.6), 6.56)
+add(music, K.reverse_swell(0.9, 0.25), 7.78 - 0.92)
 
-# ---- 7.78 331 / 2014: the full beat drops ----
+# ---- 7.78 331 / 2014: the investigation pulse ----
 b = np.zeros((N, 2), np.float32)
-hb(b, 7.78, 31.76, energy=0.8)
-melody(b, 7.78, 31.76, THEME, gain=0.7); hook(b, 7.78 + 16 * STEP, 31.76)
-for t in (13.80, 26.05): scratch_fill(b, t, 0.28, 0.5)
-music += window(b, 7.78, 31.76, 0.02, 0.1)
-add(sfx, K.stab(["D4", "F#4", "A4", "D5"], 0.3), 7.80)                   # the drop
-add(sfx, K.thud(0.4), 15.06)                                              # "331": the seats turn red
-add(sfx, K.thud(0.6), 28.22); add(sfx, K.stab(["D4", "F#4", "A4"], 0.35), 28.22)   # "61%": the stamp
-transition(31.76, "scratch")
+tn(b, 7.78, 31.76, energy=0.5, clock=True)
+dark_theme(b, 7.78, 31.76)
+music += window(b, 7.78, 31.76, 0.05, 0.1)
+add(sfx, K.taiko(0.7), 15.06)                                             # "331"
+add(sfx, K.braam(("D1", "A1", "D2", "F2"), 2.4, 0.6), 28.22)              # "61%": the stamp
 
-# ---- 31.76 2024 / 39.82 EVERY PARTY: brighter, busier ----
+# ---- 31.76 2024 / 39.82 EVERY PARTY: tightening ----
 c = np.zeros((N, 2), np.float32)
-hb(c, 31.76, 39.82, energy=0.82)
-hb(c, 39.82, 55.04, energy=0.95)
-melody(c, 31.76, 55.04, THEME, gain=0.7, up=0); hook(c, 39.82, 55.04, 0.65, 0)
-scratch_fill(c, 54.25, 0.3, 0.5)
-music += window(c, 31.76, 55.04, 0.02, 0.1)
-add(sfx, K.bell(0.25, 1760), 38.44, 0.2)                                  # "half"
-for t in (43.30, 45.70, 49.20): add(sfx, K.paper_tick(0.45), t, 0.2)       # 58 / 86 / 31 land
-add(sfx, K.thud(0.5), 52.60)                                              # IT'S EVERY PARTY stamp
-transition(39.82, "roll")
+tn(c, 31.76, 39.82, energy=0.62, high=True)
+tn(c, 39.82, 55.04, energy=0.76)
+dark_theme(c, 31.76, 55.04, 0.55)
+add(c, K.riser(1.0, 0.18), 38.83)
+music += window(c, 31.76, 55.04, 0.05, 0.12)
+add(sfx, K.piano("D2", 2.5, 0.5), 38.44)                                   # "half"
+for t in (43.30, 45.70, 49.20): add(sfx, K.taiko(0.35, False), t, 0.1)     # 58 / 86 / 31 land
+add(sfx, K.braam(("D1", "D2", "A2", "F3"), 2.4, 0.55), 52.60)              # IT'S EVERY PARTY
 
-# ---- 55.04 AGAINST (unfair): minor, darker, but still bouncing ----
+# ---- 55.04 AGAINST: unfair, Phrygian ----
 d = np.zeros((N, 2), np.float32)
-hb(d, 55.04, 66.8, energy=0.65, chords=K.LOFI_MINOR)
-melody(d, 55.04, 66.8, [(0, "B4"), (4, "D5"), (8, "F#5"), (12, "E5")], gain=0.6, inst="rhodes")
-music += window(d, 55.04, 66.8, 0.05, 0.2) * 0.85
-add(sfx, K.thud(0.4), 60.50)                                              # "against"
+tn(d, 55.04, 66.8, energy=0.6, chords=K.DARK, heart=True)
+music += window(d, 55.04, 66.8, 0.1, 0.25) * 0.65
+add(sfx, K.taiko(0.55), 60.50)                                            # "against"
 
-# ---- 66.80 EVEN WORSE: BREAKDOWN (keys + 808 + a clock), rewind scratch, the beat sneaks back ----
+# ---- 66.80 EVEN WORSE: dread, then the pulse creeps back ----
 e = np.zeros((N, 2), np.float32)
-hb(e, 66.8, 70.0, energy=0.28, drums=False, hats=False, chords=K.LOFI_MINOR)
-for k, t in enumerate(np.arange(66.8, 70.0, 2 * STEP)): add(e, K.tick(0.16, k % 2 == 0), t, 0.25)
-hb(e, 70.76, 76.24, energy=0.6, chords=K.LOFI_MINOR, switch=False)
-music += window(e, 66.8, 76.24, 0.1, 0.1)
-add(sfx, K.scratch(SCR_SRC[::-1].copy(), 0.5, 0.6), 70.0, -0.1)           # the rewind, in the owner's pause
-transition(76.24, "roll")
+tn(e, 66.8, 70.76, energy=0.25, chords=K.DARK, pulse=False, perc=False, clock=True, heart=True, high=True)
+tn(e, 70.76, 76.24, energy=0.58, chords=K.DARK, clock=True)
+music += window(e, 66.8, 76.24, 0.15, 0.1)
 
-# ---- 76.24 ALL -> 4: THE BUILD, the hook an octave up, everything in ----
+# ---- 76.24 ALL -> 4: the build ----
 f = np.zeros((N, 2), np.float32)
-hb(f, 76.24, 82.0, energy=0.85)
-hb(f, 82.0, 89.07, energy=1.0, switch=False)
-melody(f, 76.24, 89.07, THEME, gain=0.75, up=1, pan=0.2); hook(f, 82.0, 89.07, 0.7, 0)
-add(f, K.pad(["D3", "F#3", "A3", "E4"], 12.8, 0.18), 76.24)
-add(f, K.riser(2.6, 0.2), 79.42)
-music += window(f, 76.24, 89.07, 0.05, 0.02)
-for k, n in enumerate(["A5", "D6", "F#6"]): add(sfx, K.pluck(n, 0.5, 0.25, 1.0), 82.02 + k * 0.07, 0.3 * k)   # "4": sparkle
-add(sfx, K.needle_rip(SCR_SRC, 0.38, 0.5), 89.10, 0.1)                    # the needle is ripped off -> silence
+tn(f, 76.24, 82.0, energy=0.82, high=True)
+tn(f, 82.0, 89.07, energy=1.0, high=True, heart=True)
+dark_theme(f, 76.24, 89.07, 0.6, 1)
+add(f, K.riser(3.0, 0.22), 86.07)
+music += window(f, 76.24, 89.07, 0.05, 0.02) * 0.62
+add(sfx, K.piano("D6", 2.5, 0.35), 82.02, 0.2)                             # "4": one cold high note
 
 # ---- bus FX, silences, levels ----
-music = K.lofi(music).astype(np.float32)
 music[S(89.08):] = 0
 music = K.carve(music, MASK, depth_db=9)                                # deeper carve: the bed is more present
 fr = int(0.05 * SR); rms = np.sqrt((vx[: len(vx) // fr * fr].reshape(-1, fr) ** 2).mean(1))
 v_db = 20 * np.log10(np.sqrt((rms[rms > np.percentile(rms, 60)] ** 2).mean()))
 def rms_db(x, a, b): s_ = x[S(a):S(b)].mean(1); return 20 * np.log10(np.sqrt((s_ ** 2).mean()) + 1e-9)
-music *= 10 ** ((v_db - 14 - rms_db(music, 7.8, 31.7)) / 20)             # owner: the music must carry this part
+music *= 10 ** ((v_db - 15 - rms_db(music, 7.8, 31.7)) / 20)             # present, tense, never over the words
 peak = rms_db(music, 82.0, 89.0)
 if peak > v_db - 12: music *= 10 ** ((v_db - 12 - peak) / 20)
 # "Four.": one boom + a low chord that rings alone
-ch = K.reverb(K.rhodes(("D2", "A2", "D3", "F#3", "E4"), 2.2, 0.5), 0.7, 0.4)
+ch = K.strings(("D2", "A2", "D3", "F3", "A3"), 3.2, 0.5, att=0.05, rel=2.0)
 add(music, ch * 10 ** ((v_db - 16 - 20 * np.log10(np.sqrt((ch[:SR] ** 2).mean()) + 1e-9)) / 20), 90.52)
-add(sfx, K.boom(1.4, 0.7), 90.52)
+add(sfx, K.boom(1.4, 0.7), 90.52); add(sfx, K.braam(("D1", "D2", "A2", "D3"), 3.0, 0.7), 90.52)
 loud = max(rms_db(sfx, 28.22, 28.7), rms_db(sfx, 90.52, 91.0))
 sfx *= 10 ** ((v_db - 6 - loud) / 20)
 for nm, (a_, b_) in dict(often=(0.8, 6.2), d2014=(7.8, 31.7), party=(39.9, 55.0), against=(55.1, 66.7), worse=(66.9, 76.2), build=(82.0, 89.0)).items():

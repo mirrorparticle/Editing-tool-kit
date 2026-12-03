@@ -109,3 +109,12 @@ switch-up every 4th bar) from the FIRST word, never a bare intro.
 - Level: bed ~14 dB under the voice (not 17), with a deeper speech-band carve (`depth_db=9`), so it is present
   but the words stay clear. Peak ≤ voice −12 dB.
 - Pair it with picture energy: a real photo or capture every ~5–8 s with a slow push-in (`Photo` in p2a_content).
+
+## SERIOUS issue = CINEMATIC SUSPENSE, not a groove (owner, 2026-12-03, Part 2a v3: overrides the v2 hip-hop for it)
+"I want a much suspenseful serious kind of music here because it's a serious issue. Some tension, maybe cinematic."
+Match the music's GENRE to the subject's weight: funk/hip-hop for playful explainers; for the serious data that
+shows something is broken, use `K.tension` (D minor i-VI-iv-V, ~100 BPM): a spiccato string pulse (3-3-2 accents)
+keeps it moving (the "engaging" part), with a bowed drone, taikos that grow with the energy, a clock tick, a heartbeat,
+and a high semitone `cluster` when it tightens. Phrygian `K.DARK` (Eb over D) for "unfair". The theme turns MINOR on a
+dark `K.piano`, only in the gaps. Hits: `K.taiko` on numbers, `K.braam` on stamps and the punchline; hard cut to
+silence before the punchline. Level arc: open −17, investigation −15, pressure −13, dread −16, build −13 dB re voice.
