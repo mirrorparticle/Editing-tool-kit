@@ -64,16 +64,12 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
   stretch (in-anim → hold → auto out-anim), markers named after the beat's first words, no baked timing
   across beats (see docs/WORKFLOW.md "Retime-safe edits").
 
-## Breathing space: let statements land (owner's rule, 2026-12-03)
-- After a statement that should hit (a number, a reveal, a punchline, the end of a sentence) leave a
-  **breath of ~0.8-1.5 s** before the next line so the viewer registers it. Owner flagged 0:07 ("...next to the
-  elephant.") as too rushed.
-- **Silence must stay silent**: no ding/whoosh/page-turn inside a landing pause. One sound ON the hit word
-  (beep, boom), then quiet. Visuals keep living gently (slow ease, stop-motion jitter), never a frozen frame.
-- How: lengthen the pause, never cut the voice. Animatic: `tools/breathe.py` (inserts digital silence in the
-  middle of an existing pause, every voice sample kept) + the renderer's `--breaths` time stretch. Premiere:
-  a gap between two voice clips (one clip per sentence), so the owner can retime it. Pitch the breath points
-  with each part ("I'd add +0.8 s after X") so the owner can veto them.
+## Pauses: the owner's voiceover timing is FINAL (owner's rule, 2026-12-03, replaces "breathing space")
+- **Never add, lengthen or shorten pauses in the voiceover.** Use the voice exactly as delivered. (The owner tried
+  added pauses in Part 1a and asked for the original timing back.)
+- What stays from that experiment: **silence stays silent**. Inside the owner's own pauses no ding/whoosh/
+  page-turn; one sound ON the hit word, then quiet; the music stops on punchlines (docs/SOUND.md).
+- `tools/breathe.py` exists, but run it ONLY if the owner explicitly asks for a longer pause at a named spot.
 
 ## Sound: our own addictive rhythm (owner's rule, 2026-12-03)
 Modern, varied, rhythmic, but sparing; a groove that STOPS on punchlines; explainer FX (risers, whooshes,

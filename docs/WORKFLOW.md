@@ -4,7 +4,7 @@
 1. **Script**: `docs/STORYTELLING.md` checklist. Claude drafts or edits; owner's words stay.
 2. **Voiceover**: owner records (one take is fine; repeat a line if it goes wrong, the *last* take wins).
 3. **Voice: transcribe only** unless the owner asks for cutting/cleaning. (Optional, on request:) **Cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `cut.wav` (+ keep.json).
-   **Breathing space:** with the beat pitch, propose where a statement needs +0.8-1.5 s of silence to land (CLAUDE.md rule); no SFX inside those pauses. Animatic: `tools/breathe.py`; Premiere: a gap between sentence clips.
+   **Pauses:** never change the voiceover timing (no added/removed pauses) unless the owner asks; keep his pauses free of SFX.
    **Studio voice (only on request)**: `python3 -I tools/studio_voice.py cut.wav Voiceover_studio.wav` →
    neural denoise, de-mud, presence, air, de-ess, gentle expander, 2-stage compression, limiter,
    exact -14 LUFS / -1 dBTP, 48 kHz 24-bit. Timing never changes, so cuts/captions stay in sync.

@@ -1,5 +1,9 @@
 # Learnings log (newest first)
 
+## 2026-12-03: owner reverted the added pauses
+- "Restore the original voiceover as it was given to you; don't add extra pauses by yourself." The breathing-space
+  rule is replaced by: voice timing is final; we only keep the owner's own pauses free of SFX. breathe.py = on request only.
+
 ## 2026-12-03: desi lo-fi + the power-on hook (owner)
 - Owner: "use some desi stuff, but in lo-fi" + "the beginning should have sound design that immediately hooks".
   Added synthesized tabla/tanpura/sitar + lo-fi tape bus to sound_kit; the TV power-on (sound + picture) is now

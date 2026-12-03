@@ -26,8 +26,25 @@ VOICE, OUTD = arg("voice"), arg("out-dir", "stems"); os.makedirs(OUTD, exist_ok=
 SR = K.SR; DUR = sf.info(VOICE).duration + 0.3; N = int(DUR * SR)
 music = np.zeros((N, 2), np.float32); sfx = np.zeros((N, 2), np.float32)
 
+DESIGN_BREATHS = [(7.09, 8.03, 0.8), (10.86, 12.25, 0.3), (15.23, 15.84, 0.7)]   # timeline the cues below were written on
+BREATHS = [tuple(float(v) for v in b.split(":")) for b in (arg("breaths") or "").split(",") if b]   # owner rule: none
+def _warp(t, B):                                       # padded timeline -> original voice time
+    off = 0.0
+    for a, b, x in B:
+        if t < a + off: return t - off
+        if t < b + off + x: return a + (t - a - off) * (b - a) / (b - a + x)
+        off += x
+    return t - off
+def _unwarp(t, B):
+    off = 0.0
+    for a, b, x in B:
+        if t < a: return t + off
+        if t < b: return a + off + (t - a) * (b - a + x) / (b - a)
+        off += x
+    return t + off
+def T(t): return _unwarp(_warp(t, DESIGN_BREATHS), BREATHS)
 def add(bus, x, t, pan=0.0, gain=1.0):
-    x = np.asarray(x, np.float32); x = K.stereo(x, pan) if x.ndim == 1 else x
+    t = T(t); x = np.asarray(x, np.float32); x = K.stereo(x, pan) if x.ndim == 1 else x
     s = int(t * SR); e = min(N, s + len(x))
     if s < N: bus[s:e] += x[:e - s] * gain
 
@@ -41,25 +58,31 @@ KEHERWA = {0: "dha", 2: "ge", 4: "na", 6: "tin", 8: "na", 10: "ka", 12: "dhin", 
 MEEND = {14: "D5", 19: "D5", 27: "G4"}                 # sitar notes that slide in from a neighbour (from-note)
 def groove(bus, t0, t1, kick_=True, clap_=True, hats=True, bass=True, plk=True, pgain=0.5, tabla_=True):
     """desi lo-fi: lo-fi kick + soft snare, tabla keherwa, light hats, 808, sitar motif (with meend slides)"""
+    t0, t1 = T(t0), T(t1)
     bars = int((t1 - t0) / (32 * STEP)) + 2
     for b in range(bars):
         for st in range(32):
             t = t0 + b * 32 * STEP + swing(st)
             if t >= t1: return
-            if kick_ and st % 16 in (0, 7, 10): add(bus, K.kick(0.8), t)
-            if clap_ and st % 16 in (4, 12): add(bus, K.clap(0.32), t, 0.05)
-            if hats and st % 4 == 2: add(bus, K.hat(0.10), t, 0.35)
-            if tabla_ and st % 16 in KEHERWA: add(bus, K.tabla(KEHERWA[st % 16], "D4", 0.42), t, -0.2)
-            if tabla_ and st % 32 == 31: add(bus, K.tabla("te", "D4", 0.3), t, -0.2); add(bus, K.tabla("te", "D4", 0.25), t + STEP / 2, -0.2)
+            if kick_ and st % 16 in (0, 7, 10): _add(bus, K.kick(0.8), t)
+            if clap_ and st % 16 in (4, 12): _add(bus, K.clap(0.32), t, 0.05)
+            if hats and st % 4 == 2: _add(bus, K.hat(0.10), t, 0.35)
+            if tabla_ and st % 16 in KEHERWA: _add(bus, K.tabla(KEHERWA[st % 16], "D4", 0.42), t, -0.2)
+            if tabla_ and st % 32 == 31: _add(bus, K.tabla("te", "D4", 0.3), t, -0.2); _add(bus, K.tabla("te", "D4", 0.25), t + STEP / 2, -0.2)
         for st, n in BASS:
             t = t0 + b * 32 * STEP + swing(st)
-            if bass and t < t1: add(bus, K.sub808(n, 0.45, 0.45), t)
+            if bass and t < t1: _add(bus, K.sub808(n, 0.45, 0.45), t)
         for st, n in MOTIF:
             t = t0 + b * 32 * STEP + swing(st)
-            if plk and t < t1: add(bus, K.sitar(n, 1.0, pgain * 1.6, MEEND.get(st)), t, -0.25 + 0.5 * (st % 3) / 2)
+            if plk and t < t1: _add(bus, K.sitar(n, 1.0, pgain * 1.6, MEEND.get(st)), t, -0.25 + 0.5 * (st % 3) / 2)
 
+def _add(bus, x, t, pan=0.0, gain=1.0):                 # raw time (already mapped)
+    x = np.asarray(x, np.float32); x = K.stereo(x, pan) if x.ndim == 1 else x
+    s = int(t * SR); e = min(N, s + len(x))
+    if s < N: bus[s:e] += x[:e - s] * gain
+def S(t): return int(T(t) * SR)                         # sample index of a (design) time
 def cut(bus, t, fade=0.02):                           # hard stop: everything after t is silent
-    s = int(t * SR); f = int(fade * SR); bus[s:s + f] *= np.linspace(1, 0, f)[:, None][:len(bus[s:s + f])]; bus[s + f:] = 0
+    s = S(t); f = int(fade * SR); bus[s:s + f] *= np.linspace(1, 0, f)[:, None][:len(bus[s:s + f])]; bus[s + f:] = 0
 
 # ---- A: the TV (through a tiny speaker) ----
 tv = np.zeros((N, 2), np.float32)
@@ -82,13 +105,13 @@ add(sfx, K.beep(0.7, 1250, 0.32), 6.72)                # the EVM, alone in the s
 # ---- D: scratch back in, the pour, tape-stop ----
 d = np.zeros((N, 2), np.float32); groove(d, 8.88, 12.0, clap_=False, pgain=0.42)
 src = np.concatenate([K.stab(["D4", "F#4", "A4"], 1.0), K.stab(["A3", "D4", "F#4"], 1.0)])   # bright "ahh" stab to scratch
-add(sfx, K.scratch(src, 0.32, 1.0), 8.56)             # the record scratches back in under "That's"
-pour = d.copy(); pour[:int(8.88 * SR)] = 0; pour[int(11.16 * SR):] = 0
-seg = d[int(11.16 * SR):int(11.9 * SR)].mean(1); ts = K.tape_stop(seg, 0.62)
+_add(sfx, K.scratch(src, 0.32, 1.0), T(8.88) - 0.32)             # the record scratches back in under "That's"
+pour = d.copy(); pour[:S(8.88)] = 0; pour[S(11.16):] = 0
+seg = d[S(11.16):S(11.16) + int(0.74 * SR)].mean(1); ts = K.tape_stop(seg, 0.62)
 music += pour; add(music, ts, 11.16)
 scale = ["D5", "Eb5", "F#5", "G5", "A5", "Bb5", "C#6", "D6"]
-for k, t in enumerate(np.arange(9.35, 11.1, 0.125)):   # plinks while the dots pour (climbing)
-    add(sfx, K.pluck(scale[min(7, k // 2)], 0.35, 0.16, 0.9), t, np.sin(k) * 0.6)
+for k, t in enumerate(np.arange(T(9.35), T(11.1), 0.125)):   # plinks while the dots pour (climbing)
+    _add(sfx, K.pluck(scale[min(7, k // 2)], 0.35, 0.16, 0.9), t, np.sin(k) * 0.6)
 
 # ---- E: parliament, half-time ----
 e = np.zeros((N, 2), np.float32)
@@ -101,12 +124,12 @@ for b in range(4):
             if t + k * STEP < 15.30: add(e, K.tabla(bol, "D4", 0.35), t + k * STEP, -0.2)
 add(e, K.pad(["D3", "F#3", "A3", "C#4"], 2.2, 0.14), 13.36); add(e, K.tanpura(("A2", "D3", "D3", "D2"), 2.0, 0.3), 13.36)
 arp = ["D4", "F#4", "A4", "D5", "F#5", "A5", "D6"]
-for k, t in enumerate(np.arange(13.42, 14.6, 0.17)): add(e, K.pluck(arp[k % 7], 0.4, 0.22, 0.8), t, -0.3 + 0.1 * k)
+for k, t in enumerate(np.arange(T(13.42), T(14.6), 0.17)): _add(e, K.pluck(arp[k % 7], 0.4, 0.22, 0.8), t, -0.3 + 0.1 * k)
 cut(e, 15.30); music += e
 add(sfx, K.boom(1.8, 0.85), 15.30)                     # "0" MPs: one deep hit, then let it hang
 
 # ---- F: Not 2. Not 1. 0. ----
-for k, t in enumerate(np.arange(17.92, 20.15, 2 * STEP)): add(sfx, K.tick(0.3, k % 2 == 0), t, 0.2)  # tension clock
+for k, t in enumerate(np.arange(T(17.92), T(20.15), 2 * STEP)): _add(sfx, K.tick(0.3, k % 2 == 0), t, 0.2)  # tension clock
 add(sfx, K.stab(["D3", "F#3", "A3"], 1.1), 18.00)
 add(sfx, K.swish(0.6), 18.25, 0.6)
 add(sfx, K.stab(["C#3", "E3", "G3"], 1.1), 19.08)
@@ -118,9 +141,8 @@ for k, t in enumerate([21.1, 21.22, 21.31, 21.47, 21.58, 21.72, 21.8, 21.95]): a
 
 # ---- write stems + preview mix (voice untouched; music ducks under the voice) ----
 music = K.lofi(music).astype(np.float32)               # desi LO-FI: tape wobble, warm top, crackle
-for t_cut in (6.70, 15.30):                           # keep the hard stops hard after the tape treatment
-    s0 = int(t_cut * SR); music[s0 + int(0.02 * SR):int((t_cut + (2.0 if t_cut < 7 else 2.6)) * SR)] = 0
-music[int(11.80 * SR):int(13.34 * SR)] = 0
+for a_, b_ in ((6.72, 8.86), (15.32, 17.9), (11.80, 13.34)):   # keep the hard stops hard after the tape bus
+    music[S(a_):S(b_)] = 0
 # levels are set RELATIVE TO THE VOICE (which is never touched): music bed ~15 dB under the speech,
 # the loudest SFX hits ~6 dB under it, so the voice always leads.
 import scipy.signal as ss
@@ -128,7 +150,7 @@ vx, vsr = sf.read(VOICE); vx = vx.mean(1) if vx.ndim > 1 else vx
 if vsr != SR: vx = ss.resample_poly(vx, SR, vsr)
 fr = int(0.05 * SR); rms = np.sqrt((vx[: len(vx) // fr * fr].reshape(-1, fr) ** 2).mean(1))
 v_db = 20 * np.log10(np.sqrt((rms[rms > np.percentile(rms, 60)] ** 2).mean()))     # speech level
-def rms_db(x, a, b): seg = x[int(a * SR):int(b * SR)].mean(1); return 20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-9)
+def rms_db(x, a, b): seg = x[S(a):S(b)].mean(1); return 20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-9)
 music *= 10 ** ((v_db - 15 - rms_db(music, 3.6, 6.6)) / 20)
 loud = max(rms_db(sfx, 15.3, 15.9), rms_db(sfx, 20.18, 20.8), rms_db(sfx, 3.55, 3.9))
 sfx *= 10 ** ((v_db - 6 - loud) / 20)
