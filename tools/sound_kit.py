@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""sound_kit.py - our own synthesized sound kit: every sound is generated from maths, so it is 100 % ours
+(copyright-free, no licence, no attribution). Import it from a score script (see projects/*/animatic/*_score.py).
+
+Instruments : kick, clap, hat, sub808, pluck (Karplus-Strong), pad, stab (brass-ish chord hit), tick (clock)
+Explainer FX: riser, whoosh, swish (fast whip), reverse_swell, boom (sub drop), thud, beep, typewriter click,
+              crackle (vinyl), paper tick
+Bus FX      : scratch (varispeed back-and-forth of the music itself), needle_rip, tape_stop, tv_speaker (band-pass,
+              mono, crackle), lowpass, sidechain is done in ffmpeg against the untouched voice.
+All functions return float32 mono or stereo arrays at SR = 48000.
+"""
+import numpy as np
+
+SR = 48000
+rng = np.random.default_rng(7)
+
+def t_(d): return np.arange(int(d * SR)) / SR
+def env_exp(d, tau): return np.exp(-t_(d) / tau)
+def norm(x, peak=0.9): m = np.abs(x).max(); return x * (peak / m) if m > 0 else x
+def onepole_lp(x, fc):
+    a = np.exp(-2 * np.pi * fc / SR); y = np.empty_like(x); acc = 0.0
+    for i, v in enumerate(x): acc = (1 - a) * v + a * acc; y[i] = acc
+    return y
+def fft_filter(x, lo=None, hi=None):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); m = np.ones_like(f)
+    if lo: m *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4)
+    if hi: m *= 1 / (1 + (f / hi) ** 4)
+    return np.fft.irfft(X * m, len(x)).astype(np.float32)
+def sweep_bp(x, f0, f1, q=2.0, chunk=512):
+    """time-varying band-pass by chunked FFT (cheap, smooth enough for noise sweeps)"""
+    y = np.zeros_like(x); n = len(x); win = np.hanning(chunk * 2)
+    for s in range(0, n, chunk):
+        seg = x[s:s + chunk * 2];
+        if len(seg) < 8: break
+        fc = f0 * (f1 / f0) ** (s / max(1, n))
+        y[s:s + len(seg)] += fft_filter(seg * win[:len(seg)], fc / q, fc * q)
+    return y
+def stereo(x, pan=0.0):
+    l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4); return np.stack([x * l, x * r], 1)
+def reverb(x, size=0.35, mix=0.25):
+    ir = rng.standard_normal(int(size * SR)) * np.exp(-t_(size) / (size / 5)); ir = fft_filter(ir, 200, 7000)
+    wet = np.convolve(x, ir)[:len(x) + len(ir)]; y = np.zeros(len(wet)); y[:len(x)] = x * (1 - mix)
+    return (y + norm(wet, np.abs(x).max()) * mix).astype(np.float32)
+
+# ---------- drums ----------
+def kick(gain=1.0):
+    d = 0.45; tt = t_(d); f = 48 + 100 * np.exp(-tt / 0.03)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.16)
+    click = fft_filter(rng.standard_normal(len(tt)), 1500, 8000) * env_exp(d, 0.003) * 0.4
+    return np.tanh(1.6 * (body + click)) * gain
+def clap(gain=0.6):
+    d = 0.3; n = rng.standard_normal(int(d * SR)); e = np.zeros(len(n))
+    for k, o in enumerate((0, 0.011, 0.022)): s = int(o * SR); e[s:] += np.exp(-(np.arange(len(e) - s) / SR) / (0.006 if k < 2 else 0.09))
+    return reverb(fft_filter(n * e, 900, 3500), 0.25, 0.2)[:len(n)] * gain
+def hat(gain=0.25, open_=False):
+    d = 0.25 if open_ else 0.06; return fft_filter(rng.standard_normal(int(d * SR)), 7000, None) * env_exp(d, 0.08 if open_ else 0.015) * gain
+def tick(gain=0.3, hi=True):
+    d = 0.05; tt = t_(d); return (np.sin(2 * np.pi * (2400 if hi else 1700) * tt) * env_exp(d, 0.006) + fft_filter(rng.standard_normal(len(tt)), 3000, 9000) * env_exp(d, 0.002) * 0.5) * gain
+
+# ---------- tonal ----------
+def hz(note):  # "D4", "F#4", "Eb5"
+    names = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+    n = names[note[0]] + (1 if "#" in note else -1 if "b" in note[1:2] else 0); o = int(note[-1])
+    return 440 * 2 ** ((n + 12 * (o + 1) - 69) / 12)
+def pluck(note, d=0.9, gain=0.5, bright=0.5):
+    f = hz(note) if isinstance(note, str) else note; N = int(SR / f); buf = rng.uniform(-1, 1, N)
+    buf = onepole_lp(buf, 2000 + 6000 * bright); out = np.empty(int(d * SR)); i = 0
+    for k in range(len(out)):
+        out[k] = buf[i]; nxt = buf[(i + 1) % N]; buf[i] = 0.996 * 0.5 * (buf[i] + nxt); i = (i + 1) % N
+    return out * gain
+def sub808(note, d=0.5, gain=0.7):
+    f = hz(note); tt = t_(d); x = np.sin(2 * np.pi * f * tt) * np.minimum(1, tt / 0.005) * env_exp(d, d * 0.6)
+    return np.tanh(2.2 * x) * gain                    # saturation = harmonics audible on phone speakers
+def pad(notes, d=2.0, gain=0.18):
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes:
+        for det in (-0.12, 0.0, 0.11):
+            ph = 2 * np.pi * hz(n) * 2 ** (det / 12) * tt; x += 2 * ((ph / (2 * np.pi)) % 1) - 1
+    x = fft_filter(x, 120, 1800); a = np.minimum(1, tt / 0.4) * np.minimum(1, (d - tt) / 0.5)
+    return x / len(notes) * a * gain
+def stab(notes, gain=0.55):
+    d = 0.6; tt = t_(d); x = np.zeros(len(tt))
+    for n in notes:
+        for det in (-0.08, 0.07):
+            ph = hz(n) * 2 ** (det / 12) * tt; x += 2 * (ph % 1) - 1
+    x = x / len(notes) * env_exp(d, 0.14); x = fft_filter(x, 150, 4000)
+    return reverb(np.tanh(1.5 * x), 0.5, 0.3)[:int(0.9 * SR)] * gain
+
+# ---------- explainer FX ----------
+def riser(d=1.2, gain=0.4):
+    tt = t_(d); n = sweep_bp(rng.standard_normal(len(tt)), 400, 7000, 1.6)
+    f = 200 * (12 ** (tt / d)); tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    return norm((n + tone) * (tt / d) ** 2.2, 1) * gain
+def reverse_swell(d=0.8, gain=0.35):
+    tt = t_(d); x = fft_filter(rng.standard_normal(len(tt)), 2000, 12000) * np.exp(-tt / 0.25)
+    return norm(reverb(x, 0.6, 0.6)[:len(tt)][::-1], 1) * gain
+def whoosh(d=0.6, gain=0.35, f0=300, f1=3000):
+    tt = t_(d); x = sweep_bp(rng.standard_normal(len(tt)), f0, f1, 1.8); bell = np.sin(np.pi * tt / d) ** 2
+    return norm(x * bell, 1) * gain
+def swish(gain=0.35): return whoosh(0.22, gain, 1500, 7000)
+def boom(d=1.6, gain=0.9):
+    tt = t_(d); f = 30 + 40 * np.exp(-tt / 0.12); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.55)
+    hit = fft_filter(rng.standard_normal(len(tt)), 60, 900) * env_exp(d, 0.05) * 0.6
+    return np.tanh(2.0 * (x + hit)) * gain
+def thud(gain=0.8):
+    d = 0.7; tt = t_(d); f = 60 + 60 * np.exp(-tt / 0.02)
+    return np.tanh(2.5 * (np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.12) + fft_filter(rng.standard_normal(len(tt)), 80, 1200) * env_exp(d, 0.04))) * gain
+def beep(d=0.7, f=1250, gain=0.35):
+    tt = t_(d); return np.sin(2 * np.pi * f * tt) * np.minimum(1, tt / 0.01) * np.minimum(1, (d - tt) / 0.06) * gain
+def type_click(gain=0.25):
+    d = 0.06; tt = t_(d); return (fft_filter(rng.standard_normal(len(tt)), 1200, 6000) * env_exp(d, 0.004) + np.sin(2 * np.pi * 180 * tt) * env_exp(d, 0.01) * 0.6) * gain
+def paper_tick(gain=0.2): return fft_filter(rng.standard_normal(int(0.08 * SR)), 2500, 9000) * env_exp(0.08, 0.01) * gain
+def crackle(d, gain=0.05):
+    x = np.zeros(int(d * SR)); idx = rng.integers(0, len(x), int(d * 40)); x[idx] = rng.uniform(-1, 1, len(idx))
+    return (fft_filter(x, 1500, 9000) * 3 + fft_filter(rng.standard_normal(len(x)), 100, 2000) * 0.08) * gain
+
+# ---------- bus FX (operate on a rendered music bus) ----------
+def varispeed(x, rate):
+    """play x with a per-sample playback-rate curve (can go negative = backwards)"""
+    pos = np.clip(np.cumsum(rate), 0, len(x) - 2); i = pos.astype(int); fr = pos - i
+    return x[i] * (1 - fr) + x[i + 1] * fr
+def scratch(src, d=0.35, gain=0.8):
+    """DJ scratch: back-and-forth over a slice of the music (baby-scratch shape)"""
+    tt = t_(d); rate = 2.6 * np.sin(2 * np.pi * tt / d * 2)        # forward, back, forward, back
+    start = np.full(len(tt), 0.0); start[0] = int(0.05 * SR)
+    y = varispeed(np.concatenate([src, src]), np.concatenate([[start[0]], rate[1:]]))
+    return fft_filter(y, 200, 6000) * np.sin(np.pi * tt / d) ** 0.5 * gain
+def needle_rip(src, d=0.38, gain=0.8):
+    """needle dragged across the record: fast forward-then-stop, scratchy"""
+    tt = t_(d); rate = 3.5 * (1 - tt / d) ** 2 - 0.6 * np.sin(2 * np.pi * tt / d * 3)
+    y = varispeed(np.concatenate([src, src, src]), np.concatenate([[0.02 * SR], rate[1:]]))
+    return (fft_filter(y, 300, 5000) + fft_filter(rng.standard_normal(len(tt)), 2000, 8000) * 0.15 * (1 - tt / d)) * gain
+def tape_stop(x, d=0.6):
+    """slow the music down to a halt (pitch falls with it)"""
+    tt = t_(d); rate = np.maximum(0, 1 - tt / d) ** 1.4
+    return varispeed(x, np.concatenate([[0], rate[1:]])) * np.minimum(1, (d - tt) / 0.05)
+def tv_speaker(x): return fft_filter(x, 350, 2800) * 1.4

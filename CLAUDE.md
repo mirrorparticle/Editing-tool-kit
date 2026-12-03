@@ -75,6 +75,11 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
   a gap between two voice clips (one clip per sentence), so the owner can retime it. Pitch the breath points
   with each part ("I'd add +0.8 s after X") so the owner can veto them.
 
+## Sound: our own addictive rhythm (owner's rule, 2026-12-03)
+Modern, varied, rhythmic, but sparing; a groove that STOPS on punchlines; explainer FX (risers, whooshes,
+scratch, tape-stop, sub boom) used with taste. All sounds synthesized by us (`tools/sound_kit.py`) =
+copyright-free. Rules and levels: `docs/SOUND.md`.
+
 ## Director & editor
 The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude
 transcribes and pitches 2–3 visual options per beat (⭐ = recommendation) → owner picks/changes/adds his

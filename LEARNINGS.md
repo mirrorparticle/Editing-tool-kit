@@ -1,5 +1,14 @@
 # Learnings log (newest first)
 
+## 2026-12-03: the house sound (owner: "modern, addictive rhythm, copyright-free, sparing, beautiful")
+- Built tools/sound_kit.py (all synthesized = ours) + p1a_score.py. Design: TV-speaker motif -> riser/drop on
+  the dive -> groove that stops dead on "elephant", tape-stops on "Sri Lanka", hard-stops + sub boom on "0",
+  ticks + stabs on "Not 2. Not 1.", needle-rip + thud on "0.". Rules in docs/SOUND.md.
+- Lessons: the owner's raw voice is quiet (~-35 dBFS speech), so set every bus relative to it, never by
+  absolute peaks (first mix had the bed louder than the voice). A band-passed "TV speaker" bus loses ~20 dB:
+  compensate. Scratch a BRIGHT source (a chord stab), not a bass-heavy groove slice.
+- Owner stopped a download of third-party CC0 packs: prefer our own synthesis.
+
 ## 2026-12-03: breathing space (owner review of v2)
 - v2 was "good" but rushed: statements need a moment of silence to register, and our SFX were filling the
   pauses. Now: +0.8 s after "...next to the elephant.", +0.3 s after "...Sri Lanka.", +0.7 s after "...0 MPs.";
