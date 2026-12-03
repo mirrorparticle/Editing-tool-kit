@@ -65,7 +65,7 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
 ## Audio: HANDS OFF unless asked (owner's rule, 2026-12-03, overrides the earlier "always studio" rule)
 - **Never cut, trim, de-silence, denoise or master the owner's voiceover on your own.** Only transcribe it
   (`tools/transcribe.py`) to understand it and time the visuals. The owner does sound editing himself.
-- **The ONE exception (owner, 2026-12-03): the HEAD and TAIL of each voiceover clip he sends** may be adjusted:
+- **The ONE exception (owner, 2026-12-03): the HEAD and TAIL of each voiceover clip the owner sends** may be adjusted:
   trim the leading/trailing silence (or dead air, breaths, clicks) to what the edit needs (keep ~0.3 s lead-in
   and enough tail for the part's last sound). NEVER touch anything between the first and the last word.
   Renderers/scores take `--trim-head S`; times in pitches/word lists stay in the ORIGINAL VO time.
