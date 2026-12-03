@@ -91,6 +91,7 @@ Emotion palette + checks: `docs/SOUND.md` "Music SCORES the emotion".
 **It must GROOVE (owner, 2026-12-03: "a bit boring ... make it funky ... keep the listener in a groove"):** a desi-funk
 band (`sound_kit.funk`: slap bass + ghosts, clav chops, wah, tight snare + ghost snares, 16th hats, tabla on top)
 runs under the beats; its energy follows the emotion, it BREAKS on punchlines. `docs/SOUND.md` "Groove".
+**From Part 2 on (owner):** MELLOWER + MODERN groove with DJ vinyl scratches as the signature (`docs/SOUND.md`).
 
 ## Director & editor
 The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude

@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Parts 1b + 1c kits delivered; music direction for Part 2
+- Kits built with make_part_kit (1c from the head-trimmed VO and video, beats in output time, order 3);
+  ae_check 0 errors, ae_master_sim ALL PASS (FULL VIDEO: 1a 0-20.6, 1b -> 67.1, 1c -> 141.1). Zip = Part 1b +
+  Part 1c + Build Full Video.jsx only (the owner already has Part 1a; never overwrite a part folder the owner works in).
+- Next section: mellow + modern groove with vinyl scratches (docs/SOUND.md).
+
 ## 2026-12-03: owner rules: VO head/tail trim allowed; the music must GROOVE (funk)
 - Voice: the owner now allows trimming the HEAD and TAIL of each VO clip (silence/dead air), never the inside.
   Part 1c: lead-in 1.23 s -> 0.36 s (`--trim-head 0.8667` = 26 frames, frame-exact; the renderer and score take it,

@@ -86,3 +86,12 @@ should have a groove." The emotion scoring and the theme build stay; the BED bec
   the peak = everything.
 - Funk lives on the BREAK: the band stops dead on the punchline and the silence hits harder. The melody rules
   stay (tune only in the gaps, speech band carved, bed ~15-16 dB under the voice).
+
+## From Part 2 on: MELLOW + MODERN groove with vinyl scratches (owner, 2026-12-03)
+"Mellow the groove a bit. Use those scratch disc music. Make it modern, from the next section."
+- Keep the groove, but mellower: lo-fi / neo-soul hip-hop pocket (laid-back kick + rim/snap, soft 16th hats,
+  round sub bass or muted bass instead of busy slap, Rhodes/keys chords instead of bright clav, less wah).
+- DJ vinyl SCRATCHES are the signature: `K.scratch` / `K.needle_rip` on transitions and as fills in the owner's
+  gaps (the 1b opening scratch is the reference), never over his words.
+- Modern: tighter, cleaner low end, sidechain pump on the bed, filter sweeps into sections, tape-stop/turntable
+  stops on punchlines. Theme + emotion + build rules unchanged. Part 1c keeps its funk version (locked).

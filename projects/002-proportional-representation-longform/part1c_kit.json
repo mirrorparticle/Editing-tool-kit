@@ -1,0 +1,73 @@
+{
+ "name": "Part 1c",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/content_1c_trim.mp4",
+ "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/stems/Voice_over_part_1bb (head trimmed).wav",
+ "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/stems/music.wav",
+ "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/stems/sfx.wav",
+ "end": 74.0,
+ "beats": [
+  [
+   0,
+   "Lets start - FIRST PAST THE POST race"
+  ],
+  [
+   6.7333,
+   "India is cut into 543"
+  ],
+  [
+   11.3333,
+   "In each one the most votes wins"
+  ],
+  [
+   16.0333,
+   "Not a majority"
+  ],
+  [
+   21.5333,
+   "Imagine one constituency - A 35 B 25"
+  ],
+  [
+   36.1333,
+   "A wins - goes to parliament"
+  ],
+  [
+   39.7333,
+   "the other 65 pct elect nobody"
+  ],
+  [
+   46.1333,
+   "dont carry forward - disappear"
+  ],
+  [
+   53.3333,
+   "Now do that 543 times"
+  ],
+  [
+   57.1333,
+   "second almost everywhere - nothing"
+  ],
+  [
+   63.8833,
+   "close races - giant majority"
+  ]
+ ],
+ "voice_splits": [
+  2.733,
+  6.433,
+  11.133,
+  16.133,
+  21.533,
+  36.133,
+  39.733,
+  46.133,
+  53.133,
+  57.233,
+  63.833
+ ],
+ "photos": [
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/real/finish_boswell.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1c/dl/india_pc_2019_simplified.geojson"
+ ],
+ "order": 3
+}
