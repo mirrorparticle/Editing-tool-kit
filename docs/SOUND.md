@@ -46,6 +46,17 @@ The music is a quiet director: it tells the viewer how to FEEL at each moment, b
 - **Check:** listen to the music layer ALONE and say the feeling of each beat; then with the voice: if any word
   is harder to hear, the music is wrong there (cut notes, not just volume).
 
+## The score tells a STORY: it keeps building (owner, 2026-12-03)
+Owner loved the Part 1b "hope" build (~0:40 of the Part 1b preview: warm D add9 pad, the rising pluck phrase
+D-F#-A-E-F#-A-B-D, the groove coming back underneath) and wants more of that: the music must BUILD across the video.
+- That rising phrase is the video's **THEME**. It comes back in every part and grows: more layers, higher register,
+  fuller harmony as the story moves toward its end. Dark beats use it slowed, minor, on one instrument.
+- Inside a part: start sparse, **add one layer per beat change**, dip for the heavy beats, then build steadily to the
+  part's last line (riser that takes 10-15 s, register climbing, groove filling). The part's last frame hands the
+  build to the next part (continuity in sound too).
+- Across the whole video: low-key in Part 1, climax near the end. A build is density/harmony/register, NOT volume:
+  the bed still sits ~15 dB under speech, melody still only in the gaps, punchline stops still stop.
+
 ## Desi lo-fi (owner, 2026-12-03)
 The groove is DESI LO-FI: tabla keherwa (dha ge na tin na ka dhin na) tuned to the key, tanpura drone (jawari
 shimmer), sitar-style lead with meend slides, lo-fi kick + soft snare + sparse hats + 808, all through the

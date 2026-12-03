@@ -1,5 +1,10 @@
 # Learnings log (newest first)
 
+## 2026-12-03: owner loved the Part 1b hope build -> the score must build a story
+- The rising pluck phrase (D-F#-A-E-F#-A-B-D) is now the THEME; it returns and grows every part. Build = layers,
+  harmony, register; never louder. Rule in docs/SOUND.md "The score tells a STORY".
+- Owner: AE/PR files only after the part is reviewed and finalized (preview first, kit after lock).
+
 ## 2026-12-03: one project file for all parts (owner asked)
 - AE: master builder + per-part manifest; idempotent, imports edited part .aep files, appends at the FULL comp's
   last out point. Verified with a stateful simulation (tools/ae_master_sim.js): fresh / rerun / edited-1a cases.
