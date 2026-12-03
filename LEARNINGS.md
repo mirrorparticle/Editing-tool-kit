@@ -1,5 +1,12 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 1a approved -> kit delivery
+- Owner approved v6. Audio = 3 layers only (voice / music / effects). Deliverables per part: Premiere sequence
+  as FCP XML (import, then Save As .prproj) + AE builder that saves the .aep; tools/make_part_kit.py.
+- Filmit: AE connected, Premiere not; files still reach the PC by download, so the kit is a zip the owner
+  extracts into G:\Claude Projects\002 Proportional Representation\.
+- ae_check mock learned MarkerValue.
+
 ## 2026-12-03: owner reverted the added pauses
 - "Restore the original voiceover as it was given to you; don't add extra pauses by yourself." The breathing-space
   rule is replaced by: voice timing is final; we only keep the owner's own pauses free of SFX. breathe.py = on request only.

@@ -15,7 +15,11 @@ Read this file first in every session, then `LEARNINGS.md` (newest lessons win o
   owner chooses to use (we supply links + timestamps; see `docs/FOOTAGE.md` for rights).
 - **Save everything here** after every milestone (scripts, builders, cue sheets, analyses, lessons).
   The owner's computer is low on space: big media stays out of git (`.gitignore`).
-- Long-form videos are built **part by part** (`docs/WORKFLOW.md` §Long-form).
+- Long-form videos are built **part by part** (`docs/WORKFLOW.md` §Long-form). **Continuity (owner, 2026-12-03):**
+  every part starts EXACTLY on the previous part's last frame (same layout, same desk, same pile of photos,
+  same music key/tempo) with a smooth transition; every rule from earlier parts applies to all parts; the parts
+  are stitched into one video at the end. Per part deliver a kit: `tools/make_part_kit.py` (Premiere XML with
+  V1 beats + A1 voice / A2 music / A3 effects + markers, and an AE builder that saves the .aep).
 - After every upload: **analyse performance + retention**, compare with peers, write
   `analytics/<video>.md`, and turn findings into `LEARNINGS.md` rules (`docs/ANALYTICS.md`).
 - Keep learning: whenever a reference video shows a graphic type we don't have, **build a new
@@ -74,7 +78,7 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
 ## Sound: our own addictive rhythm (owner's rule, 2026-12-03)
 Modern, varied, rhythmic, but sparing; a groove that STOPS on punchlines; explainer FX (risers, whooshes,
 scratch, tape-stop, sub boom) used with taste. All sounds synthesized by us (`tools/sound_kit.py`) =
-copyright-free. Rules and levels: `docs/SOUND.md`.
+copyright-free. Rules and levels: `docs/SOUND.md`. Deliver audio as 3 layers: voice / music / effects (no finer stems).
 
 ## Director & editor
 The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude

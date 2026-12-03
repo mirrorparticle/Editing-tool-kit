@@ -28,7 +28,7 @@ global.PropertyValueType={TwoD_SPATIAL:6,ThreeD_SPATIAL:7};
 global.ParagraphJustification={CENTER_JUSTIFY:1,LEFT_JUSTIFY:2,RIGHT_JUSTIFY:3};
 global.BlendingMode={SCREEN:1,MULTIPLY:2}; global.KeyframeEase=function(){};
 global.CompItem=function(){};global.FolderItem=function(){};global.CameraLayer=function(){};global.LightLayer=function(){};
-global.ImportOptions=function(){}; global.Shape=function(){};
+global.ImportOptions=function(){}; global.Shape=function(){}; global.MarkerValue=function(c){this.comment=c};
 const path=require('path');
 const target=process.argv[2]||path.join(__dirname,'..','ae','Build Template Library.jsx');
 let main=fs.readFileSync(target,'utf8');

@@ -52,3 +52,15 @@ Long-form specifics:
 - Re-hook at the start of every part ("But here's what nobody tells you…").
 - Chapter cards (Title Slam template) at each part → YouTube chapters.
 - Visual density lower than Shorts: a new visual every 4–8 s; let real footage breathe.
+
+
+## Continuity between parts (owner, 2026-12-03)
+- Part N+1 opens on Part N's LAST FRAME: same layout (EVIDENCE + GAG desk), the photo pile carries over, the
+  gag box continues, the groove continues in the same key/tempo (D Bhairav colour, 100 BPM) unless the
+  previous part ended on a hard stop, in which case the next part re-enters with a scratch / drop.
+- Same process every part: owner sends VO -> transcribe -> pitch beats (2-3 options, star) -> owner directs ->
+  animatic (content renderer + TV/sound tools) -> owner reviews -> kit (`tools/make_part_kit.py`) ->
+  Premiere + AE on the owner's PC. All rules (map, sound, pauses, real pictures, quirk, research) apply.
+- At the end: one master sequence stitching all parts (each part's sequence nested or its clips copied).
+- Part 1a ends on: full-screen "0." scene, the elephant sitting on the floor under a spotlight with dizzy
+  stars and the "0 SEATS" sticker, the typed aside "(the elephant would like a word.)", music silent.

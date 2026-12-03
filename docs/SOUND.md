@@ -17,10 +17,9 @@ Everything is **copyright-free because we synthesize it ourselves** (`tools/soun
    dive riser opens into the full-range drop when we land.
 6. **Levels are set relative to the voice (voice never touched):** music bed ~15 dB under speech and
    side-chain ducked by the voice; loudest SFX ~6 dB under speech. Check by measurement, not by guess.
-7. **Deliver in LAYERS, never one baked mix** (owner, 2026-12-03). In Premiere: A1 the owner's voice (original, one
-   clip per sentence/beat, nothing cut), A2-A4 music stems (drums+tabla / drone+pads / sitar+melody, each split per
-   section so a section can be moved), A5+ every SFX as its own short clip on the frame it hits (hook, risers,
-   whooshes, scratch, stops, booms), with markers named after the beat. The mixed preview is only for reviewing.
+7. **Deliver in 3 LAYERS, never one baked mix** (owner, 2026-12-03): **A1 voice** (the owner's original file,
+   untouched), **A2 music**, **A3 effects**: three separate files/tracks in Premiere, nothing more granular needed.
+   The mixed preview is only for reviewing.
 
 ## Desi lo-fi (owner, 2026-12-03)
 The groove is DESI LO-FI: tabla keherwa (dha ge na tin na ka dhin na) tuned to the key, tanpura drone (jawari
