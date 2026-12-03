@@ -3,9 +3,13 @@
 
   python3 tools/tv_open_preview.py --move move_slow.mp4 --track move_slow.track.json \
       --cards cards_dir --cues cues.json --voice vo.wav --out preview.mp4 [--hold-end 10.86 --dive-end 12.25]
+  python3 tools/tv_open_preview.py --move move_fast.mp4 --track move_fast.track.json \
+      --content content.mp4 --voice vo.wav --out preview.mp4 --hold-end 2.95 --dive-end 3.55 [--sfx sfx.json]
 
 move/track : the camera-move footage of the TV and its per-frame screen quads (tl,tr,br,bl) in px
 cues.json  : [[start_s, "card.png"], ...] what plays (inside the TV, then full screen after the dive)
+content    : OR a 1920x1080 30 fps video of the whole part (animated beats); frame n plays at output frame n
+sfx.json   : optional [[time_s, "file.wav", gain_db], ...] mixed UNDER the voice (the voice itself is untouched)
 Timeline   : 0..len(move) real camera arc | ..hold-end slow push on the last frame | ..dive-end
              accelerating dive through the glass (content stays sharp, TV flies past) | then full screen.
 CRT look   : barrel bulge, scanlines, bloom, tube flicker taken from the real screen's brightness.
@@ -17,6 +21,7 @@ import numpy as np, cv2
 def arg(n, d=None):
     return sys.argv[sys.argv.index("--" + n) + 1] if "--" + n in sys.argv else d
 MOVE, TRACK, CARDS, CUES, VOICE, OUT = arg("move"), arg("track"), arg("cards"), arg("cues"), arg("voice"), arg("out")
+CONTENT, SFX = arg("content"), arg("sfx")
 HOLD_END, DIVE_END = float(arg("hold-end", 10.86)), float(arg("dive-end", 12.25))
 W, H, FPS = 1920, 1080, 30
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", VOICE],
@@ -28,13 +33,21 @@ while True:
     if not ok: break
     frames.append(cv2.resize(f, (W, H)))
 NM = min(len(frames), len(quads)); MOVE_END = NM / FPS
-cues = json.load(open(CUES)); cards = {c: cv2.imread(f"{CARDS}/{c}") for _, c in cues}
+if CONTENT:
+    ccap = cv2.VideoCapture(CONTENT); _last = [None]
+    def card_at(t):                                    # called once per output frame, in order
+        ok, f = ccap.read()
+        if ok: _last[0] = cv2.resize(f, (W, H)) if f.shape[1] != W else f
+        return _last[0]
+else:
+    cues = json.load(open(CUES)); cards = {c: cv2.imread(f"{CARDS}/{c}") for _, c in cues}
 
-def card_at(t):
+def _card_at_cues(t):
     cur = cues[0][1]
     for s, c in cues:
         if t >= s: cur = c
     return cards[cur]
+if not CONTENT: card_at = _card_at_cues
 
 # CRT barrel map (applied to the card before it goes on the glass)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -59,8 +72,16 @@ def zoom_matrix(z, cx, cy, recenter=0.0):
 src_rect = np.array([[0, 0], [W, 0], [W, H], [0, H]], np.float32)
 last_q = quads[NM - 1]; qc = last_q.mean(0)
 fill_w = np.linalg.norm(last_q[1] - last_q[0]); z_hold, z_dive = 1.08, 1.18 * W / fill_w
+audio_in, amap, afilt = ["-i", VOICE], "1:a", []
+if SFX:                                                 # sound effects sit under the voice; voice gain stays 0 dB
+    fx = json.load(open(SFX)); parts = []
+    for k, (ts, f, g) in enumerate(fx):
+        audio_in += ["-i", f]; parts.append(f"[{k + 2}:a]aresample=48000,volume={g}dB,adelay={int(ts * 1000)}:all=1[f{k}]")
+    mix = "".join(f"[f{k}]" for k in range(len(fx)))
+    afilt = ["-filter_complex", ";".join(parts) + f";[1:a]aresample=48000[v];[v]{mix}amix=inputs={len(fx) + 1}:normalize=0:duration=first[a]"]
+    amap = "[a]"
 ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
-                       "-i", "-", "-i", VOICE, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                       "-i", "-"] + audio_in + afilt + ["-map", "0:v", "-map", amap, "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
                        "-c:a", "aac", "-b:a", "256k", "-shortest", OUT], stdin=subprocess.PIPE)
 for n in range(int(dur * FPS)):
     t = n / FPS

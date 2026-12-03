@@ -1,5 +1,22 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 1a animatic, owner feedback "use the pitched ideas, don't spoil the hook"
+- **TV open is short** (~3 s, first phrase only); punchlines play full screen. See docs/SIGNATURE_TV_OPEN.md.
+- **Pitched ideas must reach the screen.** If a beat was pitched (and the owner liked it), build it; don't
+  fall back to static cards. Animatic = real animation on the real voice, so the owner can direct pace.
+- **Real visuals of real events every few seconds**: a 2014 campaign rally, a voters' queue, an inked finger
+  (2014), newspapers with the party chief's face. Sources: Openverse API (Flickr CC BY / BY-SA only, never NC/ND
+  for a monetised channel), label each honestly (year, place) and keep a credit line on screen + in CREDITS.md.
+  If a photo is from another year (queue = 2009), say so; never pass it off as 2014.
+- **Map pour (new technique)**: Natural Earth 110m geojson -> world px (equirectangular, cos(lat0)); 1 dot = 1
+  lakh people; dots fly on a quadratic Bezier from the source region into the target country, fill it from
+  the bottom (hex grid sized by bisection so exactly N dots fit), the extra dots spill into the sea; camera
+  pushes from the wide map into the target. Code: projects/002-.../animatic/p1a_content.py (`s_pour`).
+- **Hand marks on a research capture**: measure the highlight box from the capture frames (yellow HSV mask),
+  don't trust the JSON y when the page scrolled; draw a superellipse box that hugs the row so the mark never
+  crosses the neighbouring rows' text.
+- Musical-chairs gag for "Not 2. Not 1. 0.": chairs yanked on each number, the elephant tips over on "0.".
+
 ## 2026-12-03: signature TV open
 - New skills: screen tracking with OpenCV (threshold the glowing glass → convex hull → corners; clean
   flicker outliers, smooth), content warped onto the glass with a CRT pass, "dive through the glass" by
