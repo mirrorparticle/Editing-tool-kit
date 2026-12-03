@@ -7,6 +7,10 @@
 THE THEME = the rising pluck phrase from Part 1b's hope build (D5 F#5 A5 E5 F#5 A5 B5 D6). It returns here and
 gains ONE LAYER PER BEAT (layers, harmony and register grow, not volume). Melody only in the owner's gaps
 (K.speech_gaps), the speech band carved while he talks (K.carve), bed 15 dB under the voice. All synthesized.
+GROOVE (owner: "a bit boring ... make it funky ... keep the listener in a groove"): a desi-funk band (K.funk: slap
+bass with ghost notes + octave pops, clav chops, wah wakka, tight snare + ghosts, 16th hats) runs under every beat;
+its ENERGY follows the emotion (bass alone when curious, full band when playful, minor + heavy for injustice),
+and it BREAKS (stops dead) on the punchlines. --trim-head S: removes the VO's leading silence (owner rule).
 Continuity: Part 1b ended on the chapter card, in silence after the bell -> 1c stays silent until "Let's start".
   beat / feeling                 music (layer added)                                one sound ON the hit word
   1.23 START  curious            tanpura + the theme's first notes in the gap       whoosh under the shrink
@@ -85,78 +89,87 @@ def groove(bus, t0, t1, kick=False, snare=False, hats=False, tabla=True, bass=Fa
             t = t0 + b * 32 * STEP + swing(st)
             if bass and t < t1 and (not half or st in (0, 16)): add(bus, K.sub808(n, 0.45, 0.4), t)
 
-# ---- 1.23 START (curious): tanpura + the theme's first notes ----
+def fk(bus, t0, t1, gain=1.0, **kw):                     # the FUNK groove (sound_kit.funk) into a bus
+    K.funk(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan, gain), **kw)
+MINOR = dict(chords=(("D4", "F4", "C5"), ("Bb3", "D4", "F4")), root=("D2", "Bb1"))
+
+# ---- 1.23 START (curious): tanpura + the theme's first notes over a slap-bass-only groove ----
 a = np.zeros((N, 2), np.float32)
 add(a, K.tanpura(("A2", "D3", "D3", "D2"), 6.6, 0.2), 1.25)
+fk(a, 1.25, 4.28, energy=0.2, drums=False, hats=False, clav_on=False, wah=False)
 melody(a, 3.15, 4.25, THEME[:3], gain=0.7)                                # D F# A, in the owner's first breath
 add(sfx, K.whoosh(0.6, 0.14, 250, 2200), 1.35, 0.3)                       # the card shrinks into the box (mirror of 1b)
-# ---- 4.28 FPTP (playful): + tabla, the race ----
-groove(a, 4.28, 6.72, tabla_g=0.32)
+# ---- 4.28 FPTP (playful): the band kicks in for the race (+ tabla on top: desi funk) ----
+fk(a, 4.28, 8.2, energy=0.6, wah=False)
+groove(a, 4.28, 8.2, tabla_g=0.26)
 melody(a, 6.72, 8.2, THEME, gain=0.75)
 music += window(a, 1.2, 8.2, 0.3, 0.05)
 add(sfx, K.tick(0.5, True), 6.26); add(sfx, K.swish(0.18), 6.27, 0.3)    # "post": the photo-finish flash
 
-# ---- 8.22 543 (curious) + bass ; 12.54 EACH (light) + hats ----
+# ---- 8.22 543 (curious) / 12.54 EACH (light): groove + wah ----
 b = np.zeros((N, 2), np.float32)
-add(b, K.tanpura(("A2", "D3", "D3", "D2"), 8.2, 0.18), 8.2)
-groove(b, 8.2, 12.5, bass=True, tabla_g=0.3)
-groove(b, 12.5, 16.05, bass=True, hats=True, tabla_g=0.3)
+fk(b, 8.2, 16.05, energy=0.75)
+groove(b, 8.2, 16.05, tabla_g=0.24)
 melody(b, 8.2, 16.05, THEME, gain=0.75)
 music += window(b, 8.2, 16.05, 0.05, 0.25)
 add(sfx, K.whoosh(0.28, 0.3, 3000, 9000), 9.10, -0.2)                    # "cut": the pizza cutter's slice
 add(sfx, K.bell(0.35, 2093), 15.64, 0.2)                                  # "wins": the crown
 
-# ---- 17.62 NOT50 (ironic): thins, wrong note in the gap ----
+# ---- 17.62 NOT50 (ironic): thins to bass + clav + ghost snares, wrong note in the gap ----
 c = np.zeros((N, 2), np.float32)
-groove(c, 16.05, 22.4, bass=True, tabla_g=0.24)
+fk(c, 16.05, 22.4, energy=0.4, hats=False, wah=False)
 for t, n in ((18.62, "D5"), (18.9, "Eb5"), (19.15, "D5")): add(c, K.pluck(n, 0.3, 0.4, 0.9), t, 0.2)     # the "wrong" Eb
 melody(c, 21.65, 22.4, THEME[:2], gain=0.6)
 music += window(c, 16.05, 22.4, 0.1, 0.3)
 add(sfx, K.thud(0.5), 18.0)                                               # "majority": NOT NEEDED stamp
 
-# ---- 23.18 RACE (playful counting): + soft kick, the theme climbs one note per number ----
+# ---- 23.18 RACE (playful counting): FULL funk (wah, open hats) + tabla; the theme climbs per number ----
 d = np.zeros((N, 2), np.float32)
-groove(d, 22.4, 36.0, kick=True, hats=True, bass=True, kick_g=0.45, tabla_g=0.3)
-COUNT = [(28.65, "D5"), (30.75, "F#5"), (32.4, "A5"), (34.1, "B5"), (36.0, "D6")]
-for t, n in COUNT[:4]: add(d, K.pluck(n, 0.45, 0.42, 0.9), t, 0.25)       # in the gaps right after each number
+fk(d, 22.4, 36.0, energy=0.95)
+groove(d, 22.4, 36.0, tabla_g=0.24)
+COUNT = [(28.65, "D5"), (30.75, "F#5"), (32.4, "A5"), (34.1, "B5")]
+for t, n in COUNT: add(d, K.pluck(n, 0.45, 0.42, 0.9), t, 0.25)           # in the gaps right after each number
 d = window(d, 22.4, 36.0, 0.1, 0.05); music += d
-add(music, K.pluck("D6", 0.9, 0.42, 0.9), 36.02)                          # the last climb note, then silence
+add(music, K.pluck("D6", 0.9, 0.42, 0.9), 36.02)                          # the last climb note, then the BREAK (silence)
 for t in (28.22, 30.06, 31.84, 33.60, 35.38): add(sfx, K.paper_tick(0.45), t, 0.2)   # each number lands
 
-# ---- 38.14 AWINS (bright): one stab ----
+# ---- 38.14 AWINS (bright): one stab, then a strutting bass walk off to parliament ----
 add(sfx, K.stab(["D4", "F#4", "A4", "D5"], 0.8), 38.24)
 e = np.zeros((N, 2), np.float32)
-melody(e, 38.62, 40.98, THEME[4:], gain=0.7)                              # a little march off to parliament
+fk(e, 38.6, 40.98, energy=0.55, wah=False)
+melody(e, 38.62, 40.98, THEME[4:], gain=0.7)
 music += window(e, 38.6, 40.98, 0.02, 0.2)
 
-# ---- 41.14 65% (injustice): half-time, the theme in minor, low ----
+# ---- 41.14 65% (injustice): the groove turns MINOR and heavy (still a groove), the theme in minor, low ----
 f = np.zeros((N, 2), np.float32)
 add(f, K.tanpura(("A1", "D2", "D2", "D1"), 7.0, 0.38), 40.98)
-add(f, K.sub808("D1", 2.5, 0.3), 40.98)
-groove(f, 40.98, 47.88, tabla_g=0.22, half=True)
+fk(f, 40.98, 47.88, energy=0.35, wah=False, hats=False, kick_g=0.55, **MINOR)
 melody(f, 40.98, 47.9, THEME_MINOR, inst="sitar", gain=0.6, every=16)
-music += window(f, 40.98, 47.88, 0.2, 0.3) * 1.6
+music += window(f, 40.98, 47.88, 0.2, 0.3) * 0.8
 add(sfx, K.thud(0.45), 45.38); add(sfx, K.sub808("D1", 0.5, 0.4), 45.38)  # "nobody"
 
-# ---- 47.88 GONE (absurd -> weight): a lone tick pulse, then nothing ----
+# ---- 47.88 GONE (absurd): a sneaky bass-and-tick groove ... then poof, nothing ----
 g = np.zeros((N, 2), np.float32)
+fk(g, 47.88, 52.3, energy=0.25, drums=False, wah=False, clav_on=False, **MINOR)
 for k, t in enumerate(np.arange(47.88, 52.3, 2 * STEP)): add(g, K.tick(0.16, k % 2 == 0), t, 0.25)
-add(g, K.tanpura(("A1", "D2", "D2", "D1"), 4.5, 0.2), 47.88)
-music += window(g, 47.85, 52.3, 0.05, 0.03) * 1.6
+music += window(g, 47.85, 52.3, 0.05, 0.03) * 1.3
 add(sfx, K.thud(0.3), 48.66)                                              # "forward": the ballots bump the sign
 add(sfx, K.beep(0.35, 880, 0.3), 50.22)                                   # "up": ERROR
 add(sfx, K.poof(0.7), 52.30)                                              # "disappear"
 
-# ---- 55.16 x543: THE BUILD starts (pad + tanpura + theme + a long quiet riser) ----
+# ---- 55.16 x543: THE BUILD (pad + theme + riser over a bass-and-hats groove that keeps adding parts) ----
 h = np.zeros((N, 2), np.float32)
 add(h, K.pad(["D3", "F#3", "A3", "E4"], 10.3, 0.2), 55.04)
 add(h, K.tanpura(("A2", "D3", "D3", "D2"), 18.8, 0.2), 55.04)
 melody(h, 55.04, 73.12, THEME, gain=0.8)                                  # theme in every gap from here on
-groove(h, 58.71, 65.18, tabla_g=0.26, bass=True)                          # 2ND: tabla returns, thin
-add(h, K.riser(10.0, 0.12), 55.2)                                         # very slow, very quiet
-# ---- 65.20 CLOSE: the peak (full groove, high theme, sitar answers, the pad an octave up) ----
+fk(h, 55.04, 58.71, energy=0.3, drums=False, wah=False)
+fk(h, 58.71, 65.18, energy=0.65, wah=False)                               # 2ND: the band is back, still holding back
+groove(h, 58.71, 65.18, tabla_g=0.22)
+add(h, K.riser(10.0, 0.12), 55.2)
+# ---- 65.20 CLOSE: the peak (full funk + tabla, high theme, sitar answers, the pad an octave up) ----
 add(h, K.pad(["D3", "F#3", "A3", "E4", "A4", "D5"], 8.0, 0.22), 65.18)
-groove(h, 65.18, 73.12, kick=True, snare=True, hats=True, bass=True, kick_g=0.5, tabla_g=0.32)
+fk(h, 65.18, 73.12, energy=1.0)
+groove(h, 65.18, 73.12, tabla_g=0.26)
 melody(h, 65.18, 73.12, THEME, gain=0.65, up=1, pan=0.3)                  # the theme an octave up, answering
 for t, n in ((67.78, "A4"), (70.56, "B4")): add(h, K.sitar(n, 1.0, 0.55, "F#4"), t, -0.3)   # sitar answers in the gaps
 music += window(h, 55.04, 73.12, 0.4, 0.02)
@@ -185,6 +198,10 @@ sfx *= 10 ** ((v_db - 6 - loud) / 20)
 for nm, (a_, b_) in dict(start=(1.2, 8.2), count=(22.4, 36.0), injustice=(41.0, 47.8), build=(55.1, 65.1), peak=(65.2, 73.1), tail=(73.9, 74.8)).items():
     print(f"  music {nm:9s} {rms_db(music, a_, b_) - v_db:6.1f} dB re voice")
 def w(name, x): p = os.path.join(OUTD, name); sf.write(p, np.clip(x, -1, 1), SR, subtype="PCM_24"); return p
+HEAD = float(arg("trim-head", 0))                                         # owner rule: trim ONLY the VO's head/tail silence
+H0 = S(HEAD); music, sfx = music[H0:], sfx[H0:]
+vtrim = os.path.join(OUTD, "voice.wav"); sf.write(vtrim, vx[H0:].astype(np.float32), SR, subtype="PCM_24"); VOICE = vtrim
+print(f"head trim {HEAD:.3f} s (voice itself untouched: only leading silence removed)")
 mp, sp = w("music.wav", music), w("sfx.wav", sfx)
 mix = os.path.join(OUTD, "mix_preview.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VOICE, "-i", mp, "-i", sp, "-filter_complex",

@@ -465,7 +465,8 @@ if __name__ == "__main__":
         sys.exit()
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
-    for n in range(int(round(T0 * FPS)), int(round(T1 * FPS))):
-        ff.stdin.write(frame(n / FPS).tobytes())
+    TRIM = float(arg("trim-head", 0))                    # owner rule: only the VO's head/tail silence may be trimmed
+    for n in range(int(round(T0 * FPS)), int(round((T1 - TRIM) * FPS))):  # --from/--to in OUTPUT time; frame() in VO time
+        ff.stdin.write(frame(n / FPS + TRIM).tobytes())
         if n % 150 == 0: print("t", n / FPS, flush=True)
     ff.stdin.close(); ff.wait(); print("content ->", OUT)

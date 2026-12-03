@@ -254,3 +254,65 @@ def bell(gain=0.3, f=1568):
 def poof(gain=0.4):
     """dust puff: soft low noise burst"""
     tt = t_(0.5); return fft_filter(rng.standard_normal(len(tt)), 120, 1400) * np.exp(-tt / 0.12) * np.minimum(1, tt / 0.01) * gain
+
+# ---------- FUNK kit (owner 2026-12-03: "make it a little bit funky ... it should have a groove") ----------
+def slap(note, d=0.22, gain=0.5, pop=False):
+    """slap bass: saw+sine body with a thumb transient; pop=True = the octave 'pop' (brighter, shorter)"""
+    f = hz(note) * (2 if pop else 1); tt = t_(d)
+    ph = np.cumsum(f * (1 + 0.04 * np.exp(-tt / 0.01))) / SR
+    x = 0.6 * np.sin(2 * np.pi * ph) + 0.4 * (2 * (ph % 1) - 1)
+    x = fft_filter(x, 40, 2600 if pop else 1400) * np.minimum(1, tt / 0.002) * env_exp(d, d * (0.35 if pop else 0.5))
+    thumb = fft_filter(rng.standard_normal(len(tt)), 700, 4000) * env_exp(d, 0.004) * (0.5 if pop else 0.3)
+    return np.tanh(1.8 * (x + thumb)) * gain
+def ghost_bass(note, gain=0.25):                       # muted 'dead' note: rhythm, almost no pitch
+    tt = t_(0.06); return fft_filter(np.sin(2 * np.pi * hz(note) * tt) + 0.6 * rng.standard_normal(len(tt)), 60, 900) * env_exp(0.06, 0.012) * gain
+def clav(notes, d=0.16, gain=0.35):
+    """clavinet-like staccato chord chop: pulse waves, bright, very short (sits on the off-beats)"""
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes:
+        ph = (hz(n) * tt) % 1; x += np.where(ph < 0.3, 1.0, -0.43)
+    x = fft_filter(x / len(notes), 250, 5000) * np.minimum(1, tt / 0.002) * env_exp(d, 0.045)
+    return np.tanh(2.0 * x) * gain
+def wah_chop(note, d=0.18, gain=0.3, up=True):
+    """muted wah guitar 'wakka': a saw through a sweeping band-pass"""
+    tt = t_(d); ph = (hz(note) * tt) % 1; x = 2 * ph - 1 + 0.5 * rng.standard_normal(len(tt)) * env_exp(d, 0.01)
+    x = sweep_bp(x, 500 if up else 2200, 2200 if up else 500, 2.2, 256) * env_exp(d, 0.06)
+    return norm(x, 1) * gain
+def snare(gain=0.45, ghost=False):
+    """tight funk snare (tone + noise); ghost=True = the quiet in-between hits that make the groove"""
+    d = 0.18; tt = t_(d); tone = np.sin(2 * np.pi * 190 * tt) * env_exp(d, 0.03)
+    nz = fft_filter(rng.standard_normal(len(tt)), 1800, 9000) * env_exp(d, 0.05 if not ghost else 0.02)
+    return np.tanh(1.5 * (0.6 * tone + nz)) * gain * (0.22 if ghost else 1)
+
+def funk(t0, t1, add, bpm=100, swing=0.12, bass=True, clav_on=True, wah=True, drums=True, hats=True,
+         chords=(("D4", "F#4", "C5"), ("G4", "B4", "F5")), root=("D2", "G2"), kick_g=0.5, energy=1.0):
+    """A 2-bar funk loop (16ths, light swing), D7 -> G7 ('Dorian' desi-friendly): syncopated slap bass with ghost
+    notes and octave pops, clav chops on the off-beats, wah 'wakka' on the e-and-a, tight backbeat + ghost snares,
+    16th hats with an open hat. `add(sound, t, pan)` places a sound. energy 0..1 thins it (fewer layers/hits)."""
+    st_ = 60 / bpm / 4
+    def T(b, s): return t0 + (b * 16 + s) * st_ + (swing * st_ if s % 2 else 0)
+    BASS = [(0, 0, 0), (3, 0, 2), (6, 0, 1), (7, 0, 0), (10, 0, 3), (11, 0, 2), (14, 0, 1)]   # step, root-idx, kind
+    b = 0
+    while T(b, 0) < t1:
+        ci = b % 2; r = root[ci]
+        for s in range(16):
+            t = T(b, s)
+            if t >= t1: break
+            if drums:
+                if s in (0, 10) or (s == 7 and energy > 0.6): add(kick(kick_g), t, 0)
+                if s in (4, 12): add(snare(0.42), t, 0.05)
+                elif s in (7, 9, 15) and energy > 0.4: add(snare(0.42, True), t, 0.1)
+            if hats and (energy > 0.5 or s % 2 == 0):
+                add(hat(0.07 if s % 4 else 0.1, open_=(s == 14 and energy > 0.7)), t, 0.35)
+            if clav_on and s in (2, 6, 11, 14) and (energy > 0.3 or s in (6, 14)):
+                add(clav(chords[ci], 0.14, 0.3), t, -0.35)
+            if wah and energy > 0.55 and s in (1, 9, 13): add(wah_chop(chords[ci][0][:-1] + "3", 0.16, 0.22, s != 13), t, 0.45)
+        if bass:
+            for s, _, kind in BASS:
+                t = T(b, s)
+                if t >= t1: break
+                if kind == 0: add(slap(r, 0.24, 0.5), t, 0)
+                elif kind == 1: add(slap(r, 0.12, 0.42, pop=True), t, 0.1)
+                elif kind == 2: add(ghost_bass(r, 0.3), t, 0)
+                elif kind == 3 and energy > 0.5: add(slap(r[:-1] + str(int(r[-1]) + 1), 0.1, 0.35, pop=True), t, 0.1)
+        b += 1

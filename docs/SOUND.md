@@ -73,3 +73,16 @@ about as loud as the voice: it is the one moment where a sound leads.
 - `K.speech_mask` / `K.speech_gaps` / `K.in_gap` (melody only in the voice's gaps), `K.carve` (dip the speech band
   under the voice), `K.bell`, `K.poof`. Example: `projects/002-.../animatic/p1b_score.py`.
 - `projects/<video>/animatic/<part>_score.py`  the arrangement per part (sections, stops, hits) -> stems + preview mix.
+
+## Groove: it must be FUNKY and keep the listener moving (owner, 2026-12-03)
+"I feel like the music is getting a bit boring ... make it a little bit funky ... it has to be engaging ... it
+should have a groove." The emotion scoring and the theme build stay; the BED becomes a groove:
+- `K.funk(t0, t1, add, energy=0..1, ...)`: 2-bar desi-funk loop at 100 BPM, light 16th swing, D7 -> G7 (or minor
+  D-m7 -> Bb via `chords`/`root`). Layers: slap bass (syncopated, ghost notes, octave pops), clav chops on the
+  off-beats, wah "wakka" on the e-and-a, kick + tight backbeat snare + ghost snares, 16th hats + open hat.
+  Tabla (keherwa) on top keeps it desi.
+- ENERGY follows the feeling: curious = slap bass alone; playful = full band (+ wah); ironic = bass + clav + ghosts;
+  injustice = MINOR, heavy, no hats (still a groove); absurd = bass + tick; the build adds parts back one by one;
+  the peak = everything.
+- Funk lives on the BREAK: the band stops dead on the punchline and the silence hits harder. The melody rules
+  stay (tune only in the gaps, speech band carved, bed ~15-16 dB under the voice).

@@ -65,6 +65,10 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
 ## Audio: HANDS OFF unless asked (owner's rule, 2026-12-03, overrides the earlier "always studio" rule)
 - **Never cut, trim, de-silence, denoise or master the owner's voiceover on your own.** Only transcribe it
   (`tools/transcribe.py`) to understand it and time the visuals. The owner does sound editing himself.
+- **The ONE exception (owner, 2026-12-03): the HEAD and TAIL of each voiceover clip he sends** may be adjusted:
+  trim the leading/trailing silence (or dead air, breaths, clicks) to what the edit needs (keep ~0.3 s lead-in
+  and enough tail for the part's last sound). NEVER touch anything between the first and the last word.
+  Renderers/scores take `--trim-head S`; times in pitches/word lists stay in the ORIGINAL VO time.
 - `tools/cut_on_silence.py` / `tools/studio_voice.py` exist and are good, but run them ONLY when asked.
 - Visuals must survive the owner editing the voice later: one clip per beat in Premiere, AE comps that
   stretch (in-anim → hold → auto out-anim), markers named after the beat's first words, no baked timing
@@ -84,6 +88,9 @@ copyright-free. Rules and levels: `docs/SOUND.md`. Deliver audio as 3 layers: vo
 **The music scores the emotion (owner, 2026-12-03):** each beat gets an intended feeling and the music directs
 it (harmony, register, density, tempo), but stays quiet, never melodic over the words, never distracting.
 Emotion palette + checks: `docs/SOUND.md` "Music SCORES the emotion".
+**It must GROOVE (owner, 2026-12-03: "a bit boring ... make it funky ... keep the listener in a groove"):** a desi-funk
+band (`sound_kit.funk`: slap bass + ghosts, clav chops, wah, tight snare + ghost snares, 16th hats, tabla on top)
+runs under the beats; its energy follows the emotion, it BREAKS on punchlines. `docs/SOUND.md` "Groove".
 
 ## Director & editor
 The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude

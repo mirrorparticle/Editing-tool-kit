@@ -1,5 +1,13 @@
 # Learnings log (newest first)
 
+## 2026-12-03: owner rules: VO head/tail trim allowed; the music must GROOVE (funk)
+- Voice: the owner now allows trimming the HEAD and TAIL of each VO clip (silence/dead air), never the inside.
+  Part 1c: lead-in 1.23 s -> 0.36 s (`--trim-head 0.8667` = 26 frames, frame-exact; the renderer and score take it,
+  pitch times stay in original VO time). The tail was kept: the final chord needs it to ring out.
+- Music: "a bit boring" -> new `sound_kit.funk` (slap bass, clav, wah, ghost snares, 16th hats) under every beat,
+  energy per emotion, stops dead on punchlines. Part 1c levels (dB re voice): start -18.6, counting -16.0,
+  injustice -19.7, build -16.7, peak -15.3. Tabla on top keeps it desi.
+
 ## 2026-12-03: Part 1c built (theme build, real map, mirror transition)
 - **Mirror transition between parts:** 1b ended on a full-screen chapter card; 1c holds that exact frame until the
   first word, the title flies off and the card's world shrinks INTO the gag box (the reverse of 1b's opening move).
