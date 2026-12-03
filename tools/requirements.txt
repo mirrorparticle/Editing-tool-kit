@@ -3,5 +3,6 @@ faster-whisper
 deepfilternet
 soundfile
 numpy<2
+rembg[cpu]   # cut-outs of archive images (isnet-general-use). NOTE: upgrades numpy to 2.x, which breaks deepfilternet: reinstall 'numpy<2' before running studio_voice.py
 # torch + torchaudio CPU wheels: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 # DeepFilterNet3 weights: curl -L https://raw.githubusercontent.com/Rikorose/DeepFilterNet/main/models/DeepFilterNet3.zip -> unzip into ~/.cache/DeepFilterNet/

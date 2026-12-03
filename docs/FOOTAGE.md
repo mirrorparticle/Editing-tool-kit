@@ -18,4 +18,10 @@
   bar typing in AE gives the same "looking it up" feel honestly.
 - Wikipedia rate-limits bursts (HTTP 429): capture each page once, identify the tool in the UA, wait between runs.
 
+### Finding open-licence images when Wikimedia rate-limits us
+- **Openverse API** (`https://api.openverse.org/v1/images/?q=...&license=pdm,cc0`) aggregates Flickr
+  Commons (Biodiversity Heritage Library engravings!), museums (Cleveland, Smithsonian), rawpixel PD.
+- Cut-outs: `rembg` (isnet-general-use) on the real image, then a paper sticker rim; the image itself
+  stays a real archive item (no AI-generated content).
+
 Every project keeps `projects/<id>/footage.md`: what we used, where from, licence.
