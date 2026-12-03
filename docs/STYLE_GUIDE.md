@@ -6,6 +6,7 @@
 > (Special Elite) + Anton headlines, highlighter under the ink, hand-drawn red circles, grain overlay,
 > stop-motion wiggle (posterizeTime 10–12 + small wiggle on position/rotation), real archive photos only.
 > Assets: `tools/paper_kit.py` (procedural PNGs, light on the PC). Mock-ups: `tools/style_frames/`.
+> **Grammar learned from real Vox/Johnny Harris measurements: `docs/STYLE_VOX_COLLAGE.md` (read it first).**
 > Owner decides after seeing the style frames; the v1 dark style below stays for Short 001.
 
 Defined once in AE comp **`00 STYLE (edit me)`**; templates read it live through expressions.

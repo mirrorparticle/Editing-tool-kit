@@ -1,0 +1,48 @@
+# Vox-collage documentary grammar (learned 2026-12-03) → After Effects
+
+Sources studied: huashu-art-motion `references/动画语法/y2_vox.md` (frame-measured study of Vox Missing
+Chapter, Vox Borders, a Vox 2019 explainer and Johnny Harris 2026) + lemo-opuscar styles `vintage-collage`,
+`visual-investigation`, `halftone-dossier`, `archive-lighttable`, `briefing-board`. Grammar only: copy no
+film, character or branding.
+
+## The rules
+1. **Real material IS the picture.** Screenshots, clippings, documents, photos fill ≥ 60 % of frame width;
+   the camera pushes to the exact line being read. Never two "small picture on a big background" shots in a row.
+2. **Two frame rates.** Camera = smooth 24/30 fps. Elements (marker lines, circles, typing, slide-ins,
+   map fills) step at **12 fps, "on twos"**. AE: `posterizeTime(12); …` on element properties only.
+3. **Paper texture is static** (no per-frame grain: that is Johnny Harris' film look, a different style).
+   Shadows weak: blur ~10 px, offset (3,6), opacity ~28 %.
+4. **Palette (measured):** desk `#E4DDCF` (or near-black `#171716` cards), paper white `#E0DCDA–#EEEDED`,
+   one red in two weights: line `#B8433F`, fill `#93403C`; highlighter `#DACF08` multiply ~90 %;
+   old-map `#E4DCCF`, parchment `#CFB195`. No pure white, no pure black.
+5. **Photos:** grayscale **45° halftone**, white border, two strips of semi-transparent tape.
+   Labels: **black bar, bold white text** (Borders style), typed on at 13 chars/s. Names/places: small serif.
+6. **Reveals rotate** (never the same reveal > 3× in a row): appear on the cut · push in · pan to the next
+   card · highlighter sweep · red string connects · stamp · pull out to the whole collage.
+7. **Text you must read goes on top and is drawn last** (photos/tape/cards never cover it).
+8. **Timing (measured):** camera moves 0.7–1.96 s (median 1.29 s), never linear: long moves = easeInOutSine
+   (AE Easy Ease); reveals/follow-the-string = long-tail cubic-bezier(.33,0,.2,1). Cards slide in tilted
+   5–15° and settle in ~0.8 s (archive photos just appear on the cut). Red underline 0.5–1 s; red circle ~1 s,
+   one stroke, open and slightly crossing; highlighter 1.5–3 s **locked to the spoken words**; typing 13 chars/s;
+   counters ~1.4 s cubic-out. Hold = camera dead still while something inside the card animates.
+9. **Transitions:** mostly hard cuts on sentence breaks; pan along a red string (1.3–1.8 s, sagging string,
+   solid red dot at its head); push into a photo → hard cut to the hi-res scan of the same photo; pull out
+   from one photo → the whole collage (~1 s). **No torn-paper wipes** (0 in 5 real films: a template cliché).
+10. **Pacing:** slow gear ≈ 3.3 s per shot (12 cuts/min), fast gear 1.4–1.8 s per shot. Every word should
+    correspond to a movement on screen (Johnny Harris' two-column script rule).
+11. **Imperfect on purpose:** "You don't want it to look perfect… more like an ad than an editorial piece"
+    (Vox art director).
+12. **One desk world:** consecutive shots live on the same desk under one camera; shots are crops of a
+    collage that is shown whole once (pull-back at the end of a section).
+
+## AE implementation (kit roadmap)
+| Rule | AE way (light on the PC) |
+|---|---|
+| Desk + paper | `tools/paper_kit.py` PNGs (static) in a big "DESK" precomp; a 2D **camera null** (parent of everything) does pans/pushes with Easy Ease / long-tail curves |
+| On twos | expression on element props: `posterizeTime(12); value` (keyframes stay editable) |
+| Halftone photos | pre-processed in the cloud (`tools/halftone.py`, 45° dots) → PNG with white border |
+| Black labels | shape rect + bold white text, typewriter range selector at 13 chars/s |
+| Red string | shape path with a sag, trim-path drawn on twos, red dot (ellipse) at the head |
+| Circles / underline | `KIT.handCircle` (open loop) + a hand-drawn underline path, on twos |
+| Highlighter | multiply rect `#DACF08`, scale-X keyed to the spoken words |
+| Push-in → hi-res cut | two layers of the same image; hard cut at the frame the push fills the screen |

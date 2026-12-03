@@ -1,5 +1,13 @@
 # Learnings log (newest first)
 
+## 2026-12-03: learned from the owner's reference skills
+- Installed (cloud box) anidoodle, brag/brag-slim, huashu-art-motion (+ lemo-opuscar already an account
+  skill); `tools/setup_skills.sh` reinstalls them in a fresh box. manim needs system libs: later.
+- Distilled the measured Vox-collage grammar into `docs/STYLE_VOX_COLLAGE.md`. Corrections to my first
+  style frames: no torn-paper transitions; paper texture static; photos = grayscale halftone + white border +
+  2 tapes; labels = black bars with white bold type; elements on twos (12 fps), camera smooth; real material
+  ≥ 60 % of frame width; reveals rotate.
+
 ## 2026-12-03: owner direction for the long-form
 - Voiceover: transcribe only; no cutting/cleaning unless asked (CLAUDE.md updated).
 - Owner is the director: pitch options per beat, build only after he directs.
