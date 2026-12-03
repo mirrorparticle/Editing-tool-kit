@@ -22,6 +22,13 @@ Update with every analytics pass.
 - Cut dead air; keep 0.3 s breaths around words (never clip words: it sounds cheap and loses trust).
 - Numbers on screen exactly when spoken; sources on screen.
 
+## Long-form packaging (from 002)
+- Title = number contrast or a concrete paradox ("31% Votes. 100% Power."); thumbnail = one huge number,
+  one real image, ≤3 words, numbers identical to the video.
+- Name the real documents in the hook ("I opened the ECI numbers, a 56-page ADR report, the 1949 debates"):
+  the research promise is part of the house style.
+- Plan the Shorts while writing: every re-hook number is a Short.
+
 ## Script checklist
 - [ ] First line is a concrete fact, not a topic.
 - [ ] Every promise in the hook is paid off.
