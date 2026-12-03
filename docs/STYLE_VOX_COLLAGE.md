@@ -32,7 +32,10 @@ film, character or branding.
     correspond to a movement on screen (Johnny Harris' two-column script rule).
 11. **Imperfect on purpose:** "You don't want it to look perfect… more like an ad than an editorial piece"
     (Vox art director).
-12. **One desk world:** consecutive shots live on the same desk under one camera; shots are crops of a
+12. **Marks never cross text.** A circle goes round a single line/number only; for a phrase inside stacked
+    lines use a hand underline. Always check the mark lands on the RIGHT row/number (we nearly circled 2019
+    instead of 2014): verify against the source before rendering.
+13. **One desk world:** consecutive shots live on the same desk under one camera; shots are crops of a
     collage that is shown whole once (pull-back at the end of a section).
 
 ## AE implementation (kit roadmap)
