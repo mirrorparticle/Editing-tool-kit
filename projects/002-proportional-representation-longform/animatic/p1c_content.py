@@ -193,7 +193,7 @@ def g_map(t):                                            # 543: the cutter rolls
     if t >= 9.52:
         put(c, label("543", 70, RED), 600, 120, pop(t, 9.52, 0.2), -4)
         put(c, label("CONSTITUENCIES", 26, YEL, INK), 600, 190, pop(t, 10.6, 0.2), -4)
-    put(c, credit("Map: official boundary (Natural Earth, India view) · constituencies: Arun Ganesh / DataMeet, CC0"), 390, 622, 1, 0, 1, False)
+    put(c, credit("Official boundary · seats: Arun Ganesh / DataMeet, CC0"), 390, 622, 1, 0, 1, False)
     return c
 
 PICK = int(np.argmin([abs(c[0] - 330) + abs(c[1] - 250) for c in CENT]))   # one seat in the north
