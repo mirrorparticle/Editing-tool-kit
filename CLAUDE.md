@@ -49,6 +49,13 @@ The video must feel like **a human is researching the story and finding things o
 - **Update this repo whenever we learn a new motion-graphics, editing or analysis skill**:
   new template / tool / rule → code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, then commit + push.
 
+## Maps of India: ALWAYS the official boundary (owner's rule, 2026-12-03)
+Every India map (any video, any style) shows the shape India officially uses: **including Pakistan-occupied
+Kashmir (PoK/Gilgit-Baltistan) and Aksai Chin**. Never use a default world map (Natural Earth "de facto",
+Google, OSM, Wikipedia SVGs) for India: they cut those areas off. Use `assets/maps/south_asia_ind.geojson`
+(Natural Earth 10m admin-0, India point of view, `ne_10m_admin_0_countries_ind`) and check a frame before
+delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
+
 ## Audio: HANDS OFF unless asked (owner's rule, 2026-12-03, overrides the earlier "always studio" rule)
 - **Never cut, trim, de-silence, denoise or master the owner's voiceover on your own.** Only transcribe it
   (`tools/transcribe.py`) to understand it and time the visuals. The owner does sound editing himself.

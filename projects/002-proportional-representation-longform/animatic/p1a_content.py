@@ -4,7 +4,7 @@
   python3 p1a_content.py --assets <dir> --out content.mp4 [--from 0 --to 20.62] [--still 9.5 --still-out f.png]
 
 <dir> holds: kit/ (tools/paper_kit.py output), fonts (anton/inter/marker/typewriter .ttf), ht/ (halftone photos),
-real/ (photos), ele_cut.png, ne110.geojson, R1_bsp_2014_row.mp4.  Elements move on twos (12 fps), camera smooth.
+real/ (photos), ele_cut.png, south_asia_ind.geojson (repo assets/maps: India official boundary), south_asia_ind.geojson (repo assets/maps), R1_bsp_2014_row.mp4.  Elements move on twos (12 fps), camera smooth.
 This is a preview for the director. The final is built in After Effects as stretchable comps (one per beat).
 Beats (VO word times):
   0.00 TV   "In 2014, 2 crore 29 lakh Indians"   2014 campaign photo + 2014 stamp + counter
@@ -194,7 +194,7 @@ def s_bsp(t):                                         # 6.95 - 8.05 : who is the
     return cam(cv, 1 + 0.06 * e_io(prog(t, 6.95, 8.1)), 640, 430)
 
 # ---- map pour ----
-GJ = json.load(open(f"{A}/ne110.geojson"))
+GJ = json.load(open(f"{A}/south_asia_ind.geojson"))   # India's OFFICIAL boundary incl. PoK + Aksai Chin (NE India point of view)
 K, LON0, LAT0 = 30.0, 80.0, 20.0
 def wpt(lon, lat): return ((lon - LON0) * K * math.cos(math.radians(LAT0)), -(lat - LAT0) * K)
 def polys(feat):
@@ -239,7 +239,7 @@ def dot_pos(i, t):
     return p
 
 def mcam(t):                                           # map camera: wide India -> push into Sri Lanka
-    wide_c, wide_z = np.array(wpt(80.5, 21.5)), 1.1
+    wide_c, wide_z = np.array(wpt(80.5, 22.0)), 1.0
     sl_c, sl_z = slc + np.array([0, -12]), 4.0
     x = e_io(prog(t, 9.0, 10.45)); c = wide_c * (1 - x) + sl_c * x; z = wide_z * (1 - x) + sl_z * x
     return c, z
@@ -281,7 +281,7 @@ def s_pour(t):                                         # 8.05 - 12.25
         put(cv, label("FULL." if n >= len(FILL) else f"{n}%", 40, INK), 1450, 420, pop(t, 10.9, 0.18), 4)
         if t >= 11.0:
             put(cv, text("(yes, really.)", "type", 64, INK), 520, 860, pop(t, 11.05, 0.2), -2 + wob(t, 9, 0.5))
-    put(cv, credit("Map: Natural Earth. Sri Lanka pop. 2014: World Bank. BSP votes 2014: ECI"), 1500, 1062, 1, 0, 1, False)
+    put(cv, credit("Map: India official boundary (Natural Earth, India view). Sri Lanka pop. 2014: World Bank. BSP votes 2014: ECI"), 1500, 1062, 1, 0, 1, False)
     return cv
 
 # ---- Lok Sabha ----

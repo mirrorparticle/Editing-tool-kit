@@ -1,5 +1,10 @@
 # Learnings log (newest first)
 
+## 2026-12-03: India map = official boundary (owner's rule)
+- The default Natural Earth / world maps draw India WITHOUT PoK and Aksai Chin. Owner: always show India's
+  official shape. Use `assets/maps/south_asia_ind.geojson` (Natural Earth "India point of view"); verified:
+  Gilgit, Muzaffarabad and Aksai Chin test points fall inside India. Fixed in 002 Part 1a (map pour).
+
 ## 2026-12-03: Part 1a animatic, owner feedback "use the pitched ideas, don't spoil the hook"
 - **TV open is short** (~3 s, first phrase only); punchlines play full screen. See docs/SIGNATURE_TV_OPEN.md.
 - **Pitched ideas must reach the screen.** If a beat was pitched (and the owner liked it), build it; don't
