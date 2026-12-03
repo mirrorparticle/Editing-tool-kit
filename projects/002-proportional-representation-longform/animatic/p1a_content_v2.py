@@ -348,12 +348,38 @@ SCENES = [(0, s_tv), (3.55, s_queue_to_desk), (5.30, s_desk), (18.40, s_zero)]
 def frame(t):
     cv = [f for s, f in SCENES if t >= s][-1](t).copy(); cv.alpha_composite(GRAIN); return cv.convert("RGB")
 
+# ---------- BREATHING SPACE (owner rule): stretch chosen VO silences so a statement can land ----------
+# --breaths "7.09:8.03:0.8,10.86:12.25:0.3,15.23:15.84:0.7"  = silence start : silence end : extra seconds.
+# Output time inside a stretched silence maps linearly back onto the original silence (visuals ease along
+# in slow motion, never freeze); stop-motion jitter keeps running on real output time.
+BREATHS = [tuple(float(v) for v in b.split(":")) for b in arg("breaths", "").split(",") if b]
+def warp(t_out):                                      # output time -> original (voice) time
+    off = 0.0
+    for a, b, x in BREATHS:
+        if t_out < a + off: return t_out - off
+        if t_out < b + off + x: return a + (t_out - a - off) * (b - a) / (b - a + x)
+        off += x
+    return t_out - off
+def unwarp(t_in):                                     # original time -> output time (for SFX cues)
+    off = 0.0
+    for a, b, x in BREATHS:
+        if t_in < a: return t_in + off
+        if t_in < b: return a + off + (t_in - a) * (b - a + x) / (b - a)
+        off += x
+    return t_in + off
+T_REAL = [0.0]
+_wob = wob
+def wob(t, seed, amp=0.7): return _wob(T_REAL[0], seed, amp)
+def frame_out(t_out):
+    T_REAL[0] = t_out; return frame(warp(t_out))
+
 if __name__ == "__main__":
     if arg("still"):
-        frame(float(arg("still"))).save(arg("still-out", "still.png")); sys.exit()
+        frame_out(float(arg("still"))).save(arg("still-out", "still.png")); sys.exit()
+    T1 = T1 + sum(x for _, _, x in BREATHS)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
     for n in range(int(T0 * FPS), int(T1 * FPS)):
-        ff.stdin.write(frame(n / FPS).tobytes())
+        ff.stdin.write(frame_out(n / FPS).tobytes())
         if n % 60 == 0: print("t", n / FPS, flush=True)
     ff.stdin.close(); ff.wait(); print("content ->", OUT)

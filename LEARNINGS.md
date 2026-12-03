@@ -1,5 +1,12 @@
 # Learnings log (newest first)
 
+## 2026-12-03: breathing space (owner review of v2)
+- v2 was "good" but rushed: statements need a moment of silence to register, and our SFX were filling the
+  pauses. Now: +0.8 s after "...next to the elephant.", +0.3 s after "...Sri Lanka.", +0.7 s after "...0 MPs.";
+  removed the ding/page-turn sounds inside those pauses. Rule in CLAUDE.md; tool tools/breathe.py.
+- Inserting silence (owner asked for it) is not cutting: verified the voice samples are bit-identical around
+  the inserted gaps.
+
 ## 2026-12-03: owner review of the Part 1a animatic v1 -> v2
 - "Visuals boring, gags bland, frames look empty": v1 put one cut-out on an empty paper frame. Fix: the
   EVIDENCE + GAG split layout and the quirk kit (docs/STYLE_VOX_COLLAGE.md). Something must react in every gag.
