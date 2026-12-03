@@ -316,3 +316,49 @@ def funk(t0, t1, add, bpm=100, swing=0.12, bass=True, clav_on=True, wah=True, dr
                 elif kind == 2: add(ghost_bass(r, 0.3), t, 0)
                 elif kind == 3 and energy > 0.5: add(slap(r[:-1] + str(int(r[-1]) + 1), 0.1, 0.35, pop=True), t, 0.1)
         b += 1
+
+# ---------- MELLOW / MODERN kit (owner 2026-12-03, from Part 2: "mellow the groove ... scratch disc ... modern") ----------
+def rhodes(notes, d=1.6, gain=0.25, trem=4.5):
+    """electric-piano chord: sine + bell partial, soft attack, gentle tremolo (warm, sits under speech)"""
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes:
+        f = hz(n); x += np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt / 0.25) \
+             + 0.12 * np.sin(2 * np.pi * 7.02 * f * tt) * np.exp(-tt / 0.03)
+    x = x / len(notes) * np.minimum(1, tt / 0.008) * np.exp(-tt / (d * 0.55)) * (1 + 0.18 * np.sin(2 * np.pi * trem * tt))
+    return np.tanh(1.3 * fft_filter(x, 90, 3200)) * gain
+def rim(gain=0.3):
+    d = 0.08; tt = t_(d); return (np.sin(2 * np.pi * 1700 * tt) * 0.6 + fft_filter(rng.standard_normal(len(tt)), 1500, 6000)) * env_exp(d, 0.008) * gain
+def soft_kick(gain=0.6):
+    d = 0.4; tt = t_(d); f = 46 + 60 * np.exp(-tt / 0.035)
+    return np.tanh(1.2 * np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.14)) * gain
+def round_bass(note, d=0.5, gain=0.4):
+    f = hz(note); tt = t_(d); x = np.sin(2 * np.pi * f * tt) + 0.2 * np.sin(4 * np.pi * f * tt)
+    return np.tanh(1.5 * x * np.minimum(1, tt / 0.01) * np.minimum(1, (d - tt) / 0.04)) * gain
+
+LOFI_CHORDS = [("D3", "F#3", "A3", "C#4", "E4"), ("B2", "D3", "F#3", "A3", "C#4"),
+               ("G2", "B2", "D3", "F#3", "A3"), ("A2", "C#3", "E3", "G3", "B3")]      # Dmaj9 Bm9 Gmaj9 A13
+LOFI_MINOR = [("B2", "D3", "F#3", "A3", "C#4"), ("G2", "B2", "D3", "F#3", "A3"),
+              ("E3", "G3", "B3", "D4"), ("F#2", "A#2", "C#3", "E3")]                  # Bm9 Gmaj9 Em7 F#7
+def lofi_beat(t0, t1, add, bpm=86, swing=0.22, energy=0.6, chords=LOFI_CHORDS, keys=True, bass=True, drums=True,
+              hats=True):
+    """MELLOW modern hip-hop pocket: lazy swung 16ths, soft kick (1, 2-and-a), rim on 2 & 4, soft hats with
+    velocity, round bass on the roots, Rhodes chords (one per bar). energy 0..1 adds/thins parts."""
+    st_ = 60 / bpm / 4
+    def T(b, s): return t0 + (b * 16 + s) * st_ + (swing * st_ if s % 2 else 0)
+    b = 0
+    while T(b, 0) < t1:
+        ch = chords[b % len(chords)]
+        if keys and energy > 0.15: add(rhodes(ch, min(16 * st_ * 1.05, t1 - T(b, 0) + 0.3), 0.22), T(b, 0), -0.2)
+        for s in range(16):
+            t = T(b, s)
+            if t >= t1: break
+            if drums and energy > 0.3:
+                if s in (0, 10) or (s == 7 and energy > 0.7): add(soft_kick(0.55), t, 0)
+                if s in (4, 12): add(rim(0.3), t, 0.15)
+            if hats and energy > 0.45 and (s % 2 == 0 or energy > 0.8):
+                add(hat(0.05 if s % 4 else 0.075), t, 0.35)
+        if bass:
+            r = ch[0][:-1] + "1" if ch[0][-1] == "2" else ch[0][:-1] + "2"
+            for s, dd in ((0, 0.55), (10, 0.3), (14, 0.2)):
+                if T(b, s) < t1 and (s == 0 or energy > 0.4): add(round_bass(r, dd, 0.42), T(b, s), 0)
+        b += 1

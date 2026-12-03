@@ -42,3 +42,13 @@ by 25% of the existing strength which increased strength should be filled on the
 Not used: Flemington winning post (Bigbetting.com.au, CC BY 2.0): it carries an airline's branding.
 On screen: the map colours (who wins where, which seats flip) are ILLUSTRATIVE and labelled so; the outlines are real.
 The A-E numbers (35/25/20/12/8) are the owner's hypothetical. 31% / 282 = BJP 2014 (as in Part 1b).
+
+## Part 2a
+| Used for | Source | Licence |
+|---|---|---|
+| ADR 2014 report p.3 ("331 (61%) winners ... less than 50%") | adrindia.org, Lok Sabha 2014 vote share report (screen capture) | quoted for commentary |
+| ADR 2014 report p.5 ("Only 4 MPs out of 543 ... representativeness of more than 50%") | same PDF (screen capture) | quoted for commentary |
+| ADR / NEW 2024 analysis (263 of 542; INC 57/99 = 58%; SP 32/37 = 86%; BJP 75/239 = 31%) | adrindia.org/content/ls-poll-winners-won-average-of-5058-pc-of-votes-polled-2-pc-drop-from-last-elections-adr | quoted for commentary |
+| Queue of voters photo (re-used from Part 1a) | Al Jazeera English, Flickr 3528072737 | CC BY-SA 2.0 |
+Fact checks: 2024 analysis covers 542 of 543 seats (Surat: elected unopposed). "Representativeness" (p.5) = winner's
+votes / ALL registered voters; only 4 of 543 winners above 50% in 2014. Hemicycle seat positions are illustrative.

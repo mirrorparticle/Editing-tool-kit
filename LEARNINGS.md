@@ -1,5 +1,15 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 2a built as an EDITOR'S CUT (owner gave no direction: "let's see what you do")
+- When the owner delegates direction, still write the plan (part2a_pitch.md) and build the animatic for review.
+- Chapter card lands in the owner's first real pause after the bridge line ("...the real number" -> CHAPTER 2).
+- New reusable gags: the Lok Sabha HEMICYCLE (543/542 seats, seats light up ON the number), FOR vs AGAINST crowds,
+  booth (counted) vs sofa (not counted), giant final number on the punchline.
+- One capture, several highlights that must land on separate spoken words: time-warp the capture playback
+  (piecewise-linear keys) instead of making several captures.
+- Party numbers use ONE neutral colour (the system is the subject, not a party).
+- New sound kit: K.lofi_beat / rhodes / rim / soft_kick / round_bass (mellow, modern); scratches only in gaps.
+
 ## 2026-12-03: Parts 1b + 1c kits delivered; music direction for Part 2
 - Kits built with make_part_kit (1c from the head-trimmed VO and video, beats in output time, order 3);
   ae_check 0 errors, ae_master_sim ALL PASS (FULL VIDEO: 1a 0-20.6, 1b -> 67.1, 1c -> 141.1). Zip = Part 1b +
