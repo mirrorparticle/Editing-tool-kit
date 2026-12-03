@@ -278,7 +278,24 @@ def draw_box(cv, t):
 
 # ---------- full-screen scenes ----------
 RALLY_C = card("real/modi_goa2014.jpg", 1500, 1000, 18)
+def tv_power_on(t, cv):
+    """CRT switch-on (0-0.30 s): black -> bright dot -> horizontal line -> line opens vertically into the picture"""
+    if t >= 0.30: return cv
+    out = Image.new("RGBA", (W, H), (8, 8, 10, 255)); d = ImageDraw.Draw(out)
+    if t < 0.05:
+        r = 6 + 300 * t; d.ellipse((W / 2 - r, H / 2 - 3, W / 2 + r, H / 2 + 3), fill=(255, 255, 255))
+    elif t < 0.12:
+        w = W * e_out((t - 0.05) / 0.07); d.rectangle((W / 2 - w / 2, H / 2 - 4, W / 2 + w / 2, H / 2 + 4), fill=(255, 255, 255))
+    else:
+        h = H * e_out((t - 0.12) / 0.18); band = cv.crop((0, int(H / 2 - h / 2), W, int(H / 2 + h / 2)))
+        out.alpha_composite(band, (0, int(H / 2 - h / 2)))
+        fl = Image.new("RGBA", (W, H), (255, 255, 255, int(200 * (1 - (t - 0.12) / 0.18)))); out.alpha_composite(fl)
+    return out
+
 def s_tv(t):
+    return tv_power_on(t, _s_tv(t))
+
+def _s_tv(t):
     cv = BG_CREAM.copy()
     if t >= 1.42:                                      # the colour 2014 photo drops into the TV
         k = e_back(prog(q12(t), 1.42, 1.72))
@@ -376,7 +393,7 @@ def frame_out(t_out):
 if __name__ == "__main__":
     if arg("still"):
         frame_out(float(arg("still"))).save(arg("still-out", "still.png")); sys.exit()
-    T1 = T1 + sum(x for _, _, x in BREATHS)
+    if arg("to") is None: T1 = T1 + sum(x for _, _, x in BREATHS)   # --to is an OUTPUT time
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
     for n in range(int(T0 * FPS), int(T1 * FPS)):

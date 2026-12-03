@@ -19,6 +19,17 @@ Everything is **copyright-free because we synthesize it ourselves** (`tools/soun
    side-chain ducked by the voice; loudest SFX ~6 dB under speech. Check by measurement, not by guess.
 7. **Deliver stems** (music.wav, sfx.wav) + the cue list, so the owner can rebalance or move hits in Premiere.
 
+## Desi lo-fi (owner, 2026-12-03)
+The groove is DESI LO-FI: tabla keherwa (dha ge na tin na ka dhin na) tuned to the key, tanpura drone (jawari
+shimmer), sitar-style lead with meend slides, lo-fi kick + soft snare + sparse hats + 808, all through the
+lo-fi tape bus (wow/flutter, warm low-pass ~4.8 kHz, soft saturation, crackle). Hard stops stay hard after it.
+
+## The signature HOOK at 0:00 (every video)
+The TV SWITCHES ON: heavy switch clunk -> static burst -> CRT degauss "bwong" + faint flyback whine
+(`K.tv_power_on`), with the matching picture (dot -> line -> screen opens, white flash; `tv_power_on` in the
+renderer). The first image/word of the cold open then lands on a tabla "dha" + small sub hit. It should hit
+about as loud as the voice: it is the one moment where a sound leads.
+
 ## Tools
 - `tools/sound_kit.py`  instruments + FX + bus FX (scratch, needle_rip, tape_stop, tv_speaker).
 - `projects/<video>/animatic/<part>_score.py`  the arrangement per part (sections, stops, hits) -> stems + preview mix.

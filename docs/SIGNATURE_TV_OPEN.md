@@ -26,6 +26,10 @@ phrase (~2.5-3.5 s); every punchline of the hook (the reveal, the twist, the jok
 For 002 Part 1a: move 0-2.6, hold 2.6-2.95, dive 2.95-3.55 (pause 3.05-3.49 after "...Indians"), land before
 "walked" (3.74). Track: `assets/tv_open/move_fast.track.json` (78 frames). The old 12 s version spoiled the hook.
 
+## The power-on hook (0.0-0.3 s, every video)
+The TV switches on in the first 0.3 s: black -> bright dot -> line -> the picture opens with a white flash, on
+the signature switch-on sound (docs/SOUND.md). Then the cold open's first image/word lands on a tabla "dha".
+
 ## CRT look on the glass
 Barrel bulge (k≈0.06), scanlines (every 4 px, −16 %), bloom (blur 9, +22 %), tube flicker = the real
 screen's brightness (content × (0.78 + 0.22 × luma) + glow), mask = the real glowing glass shape (exact

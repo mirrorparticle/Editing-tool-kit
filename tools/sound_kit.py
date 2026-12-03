@@ -135,3 +135,81 @@ def tape_stop(x, d=0.6):
     tt = t_(d); rate = np.maximum(0, 1 - tt / d) ** 1.4
     return varispeed(x, np.concatenate([[0], rate[1:]])) * np.minimum(1, (d - tt) / 0.05)
 def tv_speaker(x): return fft_filter(x, 350, 2800) * 1.4
+
+# ---------- DESI (synthesized: ours) ----------
+def tabla(bol, tonic="D4", gain=0.5):
+    """tabla strokes: na / tin / te (dayan, tuned to the key), ge (bayan, with meend pitch-bend), ka (bayan slap),
+    dha = ge + na, dhin = ge + tin. Dayan partials follow the real drum's near-harmonic modes (1, 2, 3, 4, 5)."""
+    f0 = hz(tonic); out = np.zeros(int(0.7 * SR))
+    def dayan(d, damp, bright):
+        tt = t_(d); x = np.zeros(len(tt))
+        for k, a in zip((1, 2, 3, 4, 5), (1.0, 0.55 * bright, 0.35 * bright, 0.2 * bright, 0.12 * bright)):
+            x += a * np.sin(2 * np.pi * f0 * k * (1 + 0.004 * k) * tt) * np.exp(-tt / (damp / k ** 0.5))
+        click = fft_filter(rng.standard_normal(len(tt)), 2000, 9000) * np.exp(-tt / 0.002) * 0.5
+        return x + click
+    def bayan(slap=False):
+        d = 0.6; tt = t_(d)
+        if slap: return fft_filter(rng.standard_normal(len(tt)), 150, 1500) * np.exp(-tt / 0.02) * 1.2
+        f = 78 + 40 * (1 - np.exp(-tt / 0.12))                 # the gliding "ge" (palm pressure bend)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.28) * 1.1
+    def mix(*xs):
+        y = np.zeros(max(len(x) for x in xs))
+        for x in xs: y[:len(x)] += x
+        return y
+    b = bol.lower()
+    x = {"na": lambda: dayan(0.5, 0.25, 1.0), "tin": lambda: dayan(0.35, 0.09, 0.6), "te": lambda: dayan(0.12, 0.02, 0.4) * 0.7,
+         "ge": lambda: bayan(), "ka": lambda: bayan(True), "dha": lambda: mix(bayan(), dayan(0.5, 0.25, 1.0)),
+         "dhin": lambda: mix(bayan(), dayan(0.35, 0.09, 0.6))}[b]()
+    return np.tanh(1.3 * x) * gain
+
+def tanpura(notes=("A2", "D3", "D3", "D2"), d=4.0, gain=0.2):
+    """tanpura drone: 4 strings plucked in turn, buzzy jawari (many harmonics, slowly 'blooming')"""
+    tt = t_(d); y = np.zeros(len(tt)); per = 1.0
+    for s, n in enumerate(notes * int(d / per / len(notes) + 1)):
+        t0 = s * per                                    # one string every `per` seconds, in turn
+        if t0 >= d: break
+        f = hz(n); seg = t_(d - t0); x = np.zeros(len(seg))
+        for k in range(1, 16):
+            bloom = 0.5 + 0.5 * np.sin(2 * np.pi * (0.25 + 0.05 * k) * seg + k)   # jawari shimmer
+            x += np.sin(2 * np.pi * f * k * seg) / k ** 0.9 * bloom
+        x *= np.exp(-seg / 2.5) * np.minimum(1, seg / 0.02)
+        s0 = int(t0 * SR); m = min(len(y) - s0, len(x)); y[s0:s0 + m] += x[:m]
+    return fft_filter(y, 60, 5000) / 6 * gain
+
+def sitar(note, d=1.1, gain=0.4, slide_from=None):
+    """sitar-ish: plucked string + jawari buzz (waveshaped bright edge) + sympathetic shimmer; optional meend slide"""
+    f1 = hz(note); f0 = hz(slide_from) if slide_from else f1; tt = t_(d)
+    f = f1 + (f0 - f1) * np.exp(-tt / 0.06)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k ** 0.7 * np.exp(-tt / (0.6 / k ** 0.35)) for k in range(1, 14))
+    buzz = np.tanh(4 * x) - np.tanh(x)                                   # jawari: the buzzing edge
+    symp = sum(np.sin(2 * np.pi * hz(n) * tt) for n in ("D5", "A4", "F#5")) * 0.05 * np.exp(-tt / 0.9) * np.minimum(1, tt / 0.15)
+    y = (0.6 * x + 0.35 * buzz + symp) * np.minimum(1, tt / 0.003)
+    return fft_filter(y, 150, 7000) / 4 * gain
+
+def lofi(bus, wow=0.0025, cutoff=4800, crackle_gain=0.015):
+    """lo-fi tape: wow & flutter (varispeed), warm low-pass, soft saturation, vinyl crackle. bus: (N,2)"""
+    n = len(bus); tt = np.arange(n) / SR
+    rate = 1 + wow * np.sin(2 * np.pi * 0.55 * tt) + 0.0008 * np.sin(2 * np.pi * 6.3 * tt)
+    out = np.zeros_like(bus)
+    for c in range(bus.shape[1]):
+        y = varispeed(bus[:, c], np.concatenate([[0], rate[1:]]))
+        y = fft_filter(np.tanh(1.4 * y) / 1.4, 35, cutoff); out[:len(y), c] = y
+    cr = crackle(n / SR, crackle_gain)[:n]
+    return out + np.stack([cr, cr], 1)
+
+# ---------- THE SIGNATURE HOOK: the TV switches on ----------
+def tv_power_on(gain=0.8):
+    """0.0 heavy switch clunk -> static burst -> CRT degauss 'bwong' (50 Hz hum wobble) + faint flyback whine"""
+    d = 1.0; tt = t_(d); y = np.zeros(len(tt))
+    clunk = np.tanh(3 * (np.sin(2 * np.pi * np.cumsum(90 + 200 * np.exp(-tt / 0.008)) / SR) * np.exp(-tt / 0.03)
+                         + fft_filter(rng.standard_normal(len(tt)), 400, 4000) * np.exp(-tt / 0.006)))
+    y += clunk * 0.9
+    st = fft_filter(rng.standard_normal(len(tt)), 300, 9000) * np.exp(-((tt - 0.12) / 0.09) ** 2) * 0.55   # static burst
+    y += st
+    hum = np.sin(2 * np.pi * 50 * tt) + 0.5 * np.sin(2 * np.pi * 100 * tt) + 0.3 * np.sin(2 * np.pi * 150 * tt)
+    wob = 1 + 0.5 * np.sin(2 * np.pi * 9 * tt) * np.exp(-tt / 0.25)                                          # degauss wobble
+    y += np.tanh(2 * hum * wob) * np.exp(-((tt - 0.28) / 0.22) ** 2) * 0.55
+    whine = np.sin(2 * np.pi * 11500 * tt) * np.minimum(1, tt / 0.15) * np.exp(-tt / 0.7) * 0.025
+    y += whine
+    return y * gain

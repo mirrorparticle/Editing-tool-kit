@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-03: desi lo-fi + the power-on hook (owner)
+- Owner: "use some desi stuff, but in lo-fi" + "the beginning should have sound design that immediately hooks".
+  Added synthesized tabla/tanpura/sitar + lo-fi tape bus to sound_kit; the TV power-on (sound + picture) is now
+  the first 0.3 s of every video. Tanpura in the TV section made it too loud under the voice: halved it.
+- Renderer bug: `--to` had the breath time added; now `--to` is an output time.
+
 ## 2026-12-03: the house sound (owner: "modern, addictive rhythm, copyright-free, sparing, beautiful")
 - Built tools/sound_kit.py (all synthesized = ours) + p1a_score.py. Design: TV-speaker motif -> riser/drop on
   the dive -> groove that stops dead on "elephant", tape-stops on "Sri Lanka", hard-stops + sub boom on "0",
