@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-03: "premium + quirky + human" (owner's reference reel)
+- Instagram reels download fine with yt-dlp from the cloud box (YouTube doesn't). Breakdown: 1 fps contact
+  sheets + 5–8 fps strips at transitions + Whisper for wpm.
+- Quirk layer added to docs/STYLE_VOX_COLLAGE.md: kinetic type as lead actor, literal paper-collage jokes,
+  one loud accent, halftone-dot glitch, a gag every ~30 s, two pace gears, explicit anti-AI-slop rules.
+
 ## 2026-12-03: learned from the owner's reference skills
 - Installed (cloud box) anidoodle, brag/brag-slim, huashu-art-motion (+ lemo-opuscar already an account
   skill); `tools/setup_skills.sh` reinstalls them in a fresh box. manim needs system libs: later.

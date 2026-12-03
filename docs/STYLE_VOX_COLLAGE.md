@@ -49,3 +49,24 @@ film, character or branding.
 | Circles / underline | `KIT.handCircle` (open loop) + a hand-drawn underline path, on twos |
 | Highlighter | multiply rect `#DACF08`, scale-X keyed to the spoken words |
 | Push-in → hi-res cut | two layers of the same image; hard cut at the frame the push fills the screen |
+
+
+## Quirk layer (owner's brief 2026-12-03: premium + quirky + human, never AI slop)
+Studied: @indianschoolofmotion reel "Comment MOTION" (43 s, 4:3, 183 wpm, a new visual every 1–1.5 s,
+continuous motion; lime accent; mostly AI-generated video — we borrow the craft, not the AI footage).
+1. **Kinetic type is a lead actor.** Word-by-word on the voice; mixed scale (tiny lead-in + giant key word +
+   tiny tail), heavy slab vs light italic serif contrast ("not anymore."), motion-blurred entries.
+2. **Type lives in the scene:** words in perspective on the desk/wall, curving round an object, tucked
+   behind a cut-out (cut-out photo above the word).
+3. **Literal visual jokes** for idioms and claims ("money on fire" → literally burning cash). OURS are made
+   from real paper/photo cut-outs, never AI images: ballots into a paper dustbin, a cobweb on the shelved
+   report, the elephant cut-out wearing a "0 SEATS" sticker.
+4. **One loud accent** for transitions, highlights and Figma-style selection boxes with corner handles
+   (ours: highlighter #DACF08).
+5. **Glitch-jolt transitions**: theirs pixel blocks; ours a halftone-dot dissolve (on-brand print world).
+6. **One gag every ~30 s** (long-form) / ~10 s (Shorts): deadpan typed aside, record-scratch SFX, the
+   owner's real hands entering frame to stamp/slap/pin something. Satire targets the system, not persons.
+7. **Two gears:** slow ~3 s shots when reading a document; fast 1–1.5 s for montages, lists, punchlines.
+8. **Anti-slop rules:** no AI-generated people, places or "photos"; every image is a real archive item,
+   a real capture, or our own hand-made paper piece; human hands and handwriting on screen; imperfect timing
+   (on twos); real sound effects; the owner's real voice.
