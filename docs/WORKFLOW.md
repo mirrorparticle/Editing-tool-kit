@@ -3,7 +3,7 @@
 ## 0. Every video
 1. **Script**: `docs/STORYTELLING.md` checklist. Claude drafts or edits; owner's words stay.
 2. **Voiceover**: owner records (one take is fine; repeat a line if it goes wrong, the *last* take wins).
-3. **Cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `cut.wav` (+ keep.json).
+3. **Voice: transcribe only** unless the owner asks for cutting/cleaning. (Optional, on request:) **Cut** (cloud): `tools/cut_on_silence.py` with the chosen takes → `cut.wav` (+ keep.json).
    **Studio voice (always)**: `python3 -I tools/studio_voice.py cut.wav Voiceover_studio.wav` →
    neural denoise, de-mud, presence, air, de-ess, gentle expander, 2-stage compression, limiter,
    exact -14 LUFS / -1 dBTP, 48 kHz 24-bit. Timing never changes, so cuts/captions stay in sync.
@@ -24,6 +24,15 @@
 9. **Premiere assembly** (optional, via Filmit, ≤10 actions): sequence, V1 footage, V2 AE comps,
    V4 research windows, A1 voice, A2/A3 SFX, captions on top, markers per beat. Owner edits from there.
 10. **Commit + push** everything (no media). Note what changed in `LEARNINGS.md`.
+
+## Retime-safe edits (owner may re-cut his voice later)
+- Premiere: each beat's visual is its own clip, starting at the beat's first word; a marker per beat
+  named after its first words. If the owner trims the voice, he ripple-deletes across all tracks and the
+  beat clips move with the words.
+- AE: every comp = in-animation (first ~0.5-1 s) → hold → automatic out-animation in the last 0.3 s
+  (`KIT.addOuts`). Changing the comp duration (or trimming the clip end in Premiere) never breaks it.
+- Inside a beat, sub-moments (a number landing on a word) are keyed from the comp start, so a beat whose
+  internal wording changes gets its comp re-timed (one keyframe group), not the whole video.
 
 ## Shorts (9:16, 45–90 s)
 - Hook in the first 1–2 s = the most shocking concrete fact/number (no intro).

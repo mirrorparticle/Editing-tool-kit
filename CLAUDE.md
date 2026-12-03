@@ -44,10 +44,19 @@ The video must feel like **a human is researching the story and finding things o
 - **Update this repo whenever we learn a new motion-graphics, editing or analysis skill**:
   new template / tool / rule → code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, then commit + push.
 
-## Audio: ALWAYS studio quality
-Every voiceover goes through `tools/studio_voice.py` (DeepFilterNet3 neural denoise + broadcast mastering
-+ exact -14 LUFS / -1 dBTP) before anything else uses it. Never deliver the raw or lightly-cleaned voice.
-Order: pick takes → `tools/cut_on_silence.py` (cut only) → `tools/studio_voice.py` → transcribe/captions.
+## Audio: HANDS OFF unless asked (owner's rule, 2026-12-03, overrides the earlier "always studio" rule)
+- **Never cut, trim, de-silence, denoise or master the owner's voiceover on your own.** Only transcribe it
+  (`tools/transcribe.py`) to understand it and time the visuals. The owner does sound editing himself.
+- `tools/cut_on_silence.py` / `tools/studio_voice.py` exist and are good, but run them ONLY when asked.
+- Visuals must survive the owner editing the voice later: one clip per beat in Premiere, AE comps that
+  stretch (in-anim → hold → auto out-anim), markers named after the beat's first words, no baked timing
+  across beats (see docs/WORKFLOW.md "Retime-safe edits").
+
+## Director & editor
+The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude
+transcribes and pitches 2–3 visual options per beat (⭐ = recommendation) → owner picks/changes/adds his
+own clips and pictures → Claude builds (AE builder + Premiere batch) → owner reviews → revise → lock.
+Never build a part's visuals before the owner has directed that part.
 
 ## Tools you have (check what's connected each session)
 - **Filmit MCP** → drives After Effects + Premiere on the owner's PC. Free plan = **50 actions/day**:
