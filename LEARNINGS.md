@@ -1,5 +1,15 @@
 # Learnings log (newest first)
 
+## 2026-12-03: owner direction for the long-form
+- Voiceover: transcribe only; no cutting/cleaning unless asked (CLAUDE.md updated).
+- Owner is the director: pitch options per beat, build only after he directs.
+- Style direction: paper-cut / collage documentary. New skill: `tools/paper_kit.py` generates paper
+  backgrounds, torn mattes + rims, tape, label strips, grain as PNGs (10 s, light for AE). Style frames
+  composed in `tools/style_frames/paper_frames.py` (fonts: Anton, Permanent Marker, Special Elite: all OFL).
+- Real photos: Wikimedia Commons has PIB polling-day photos under GODL-India (open, attribution) and an
+  EVM photo (CC BY-SA). Commons rate-limits bursts (429): fetch a few at a time, spaced out.
+- vidIQ and Composio credits ran out mid-research; YouTube blocks yt-dlp from the cloud box ("not a bot").
+
 ## 2026-12-02: studio-quality voice (rule: always)
 - New tool `tools/studio_voice.py`: DeepFilterNet3 (neural) → EQ (−2.5 dB @300 Hz, +2 dB @3.2 kHz,
   +2.5 dB air @10 kHz) → de-esser → gentle expander → 2-stage compression → limiter → exact −14 LUFS.

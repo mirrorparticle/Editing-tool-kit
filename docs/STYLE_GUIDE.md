@@ -1,5 +1,13 @@
 # Style guide: the visual language (v1)
 
+> **2026-12-03 direction under discussion (002 long-form): PAPER-CUT DOCUMENTARY** (Vox-style collage):
+> paper backgrounds (cream / kraft / newsprint / dark), torn-edge photo cut-outs with a white paper rim,
+> masking tape, torn label strips for numbers, marker handwriting (Permanent Marker) + typewriter captions
+> (Special Elite) + Anton headlines, highlighter under the ink, hand-drawn red circles, grain overlay,
+> stop-motion wiggle (posterizeTime 10–12 + small wiggle on position/rotation), real archive photos only.
+> Assets: `tools/paper_kit.py` (procedural PNGs, light on the PC). Mock-ups: `tools/style_frames/`.
+> Owner decides after seeing the style frames; the v1 dark style below stays for Short 001.
+
 Defined once in AE comp **`00 STYLE (edit me)`**; templates read it live through expressions.
 
 ## Palette (roles, not colours)
