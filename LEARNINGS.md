@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-03: music must carry the emotion (owner)
+- Owner: the music should make the viewer feel what is being said and direct the feel at each instant, but not be
+  loud, distracting or overlapping the voice. -> every beat pitch now carries a mood word + music cue; under
+  speech = texture only, melody lives in the gaps; emotion via harmony/register/density, not volume.
+  Palette in docs/SOUND.md.
+
 ## 2026-12-03: Part 1a approved -> kit delivery
 - Owner approved v6. Audio = 3 layers only (voice / music / effects). Deliverables per part: Premiere sequence
   as FCP XML (import, then Save As .prproj) + AE builder that saves the .aep; tools/make_part_kit.py.

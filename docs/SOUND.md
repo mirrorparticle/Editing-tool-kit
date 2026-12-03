@@ -21,6 +21,31 @@ Everything is **copyright-free because we synthesize it ourselves** (`tools/soun
    untouched), **A2 music**, **A3 effects**: three separate files/tracks in Premiere, nothing more granular needed.
    The mixed preview is only for reviewing.
 
+## Music SCORES the emotion (owner, 2026-12-03)
+The music is a quiet director: it tells the viewer how to FEEL at each moment, but never competes with the voice.
+- **Score every beat with an intended feeling first.** In the beat pitch (cue sheet) each beat gets a mood word
+  (curious / ironic / tense / absurd / injustice / hopeful / reveal ...) and the music cue that serves it.
+  The owner directs the mood along with the visuals.
+- **Under speech the music is texture, not melody:** pad, drone, soft pulse, sparse plucks in the GAPS between
+  phrases (call-and-response with the voice). No busy lead lines or vocal-range melodies (approx. 300 Hz-3 kHz)
+  while the owner is talking; carve that band (EQ dip) and keep the side-chain duck.
+- **Emotion is changed with harmony, register, density and tempo, NOT volume.** The level stays ~15 dB under
+  speech (rule 6); a sad beat gets fewer notes and a minor/low register, not a louder swell.
+- **Emotion palette** (D Bhairav colour, 100 BPM home tempo):
+  | Feeling | What the music does |
+  |---|---|
+  | curious / setting up | light tabla keherwa, pluck motif, tanpura; bright, mid tempo |
+  | ironic / satire | same groove with a "wrong" note (Eb against D), bouncy staccato, playful pizz |
+  | tension / build-up | drum drops out, ticking pulse, low drone, slow riser, held cluster |
+  | injustice / weight | groove stops; low tanpura + soft sub, sparse minor sitar notes, slower (half-time) |
+  | absurd punchline | hard stop -> silence for the line -> one comic sting AFTER it (never on the words) |
+  | reveal / big number | short pre-silence, then a drop or stab exactly on the number |
+  | hope / solution | major lift (F# -> G natural, Lydian colour), warmer pad, groove returns, fuller |
+- **Transitions follow the feeling:** moods change at beat boundaries with a bridge (filter sweep, riser,
+  reverse swell, or the groove thinning out), never a random jump. Parts continue in key/tempo (WORKFLOW continuity).
+- **Check:** listen to the music layer ALONE and say the feeling of each beat; then with the voice: if any word
+  is harder to hear, the music is wrong there (cut notes, not just volume).
+
 ## Desi lo-fi (owner, 2026-12-03)
 The groove is DESI LO-FI: tabla keherwa (dha ge na tin na ka dhin na) tuned to the key, tanpura drone (jawari
 shimmer), sitar-style lead with meend slides, lo-fi kick + soft snare + sparse hats + 808, all through the

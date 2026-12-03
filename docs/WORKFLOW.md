@@ -64,3 +64,4 @@ Long-form specifics:
 - At the end: one master sequence stitching all parts (each part's sequence nested or its clips copied).
 - Part 1a ends on: full-screen "0." scene, the elephant sitting on the floor under a spotlight with dizzy
   stars and the "0 SEATS" sticker, the typed aside "(the elephant would like a word.)", music silent.
+- Beat pitch format (every part): beat | words | visual options (star) | **mood** | music cue | SFX on the hit word.

@@ -79,6 +79,9 @@ delivery: the Kashmir "crown" must be complete. Details: `docs/MAPS.md`.
 Modern, varied, rhythmic, but sparing; a groove that STOPS on punchlines; explainer FX (risers, whooshes,
 scratch, tape-stop, sub boom) used with taste. All sounds synthesized by us (`tools/sound_kit.py`) =
 copyright-free. Rules and levels: `docs/SOUND.md`. Deliver audio as 3 layers: voice / music / effects (no finer stems).
+**The music scores the emotion (owner, 2026-12-03):** each beat gets an intended feeling and the music directs
+it (harmony, register, density, tempo), but stays quiet, never melodic over the words, never distracting.
+Emotion palette + checks: `docs/SOUND.md` "Music SCORES the emotion".
 
 ## Director & editor
 The owner is the **director**; Claude is the **editor**. Per part: owner uploads the voiceover → Claude
