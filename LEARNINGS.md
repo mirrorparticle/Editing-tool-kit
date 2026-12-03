@@ -1,5 +1,21 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 1c built (theme build, real map, mirror transition)
+- **Mirror transition between parts:** 1b ended on a full-screen chapter card; 1c holds that exact frame until the
+  first word, the title flies off and the card's world shrinks INTO the gag box (the reverse of 1b's opening move).
+  Rebuild the card as an animatable "world" with the SAME drawing code, so frame 0 is pixel-identical.
+- **Real constituency map:** official India outline (Natural Earth, India view) + the 543 real 2019 PC outlines
+  (Arun Ganesh / DataMeet simplified, CC0: check the README per file, the unsimplified set is CC BY-SA 2.5 IN).
+  Rasterise once into an index image (cv2.fillPoly with PC id) -> any per-seat colouring is one LUT lookup per frame.
+  The DataMeet PCs do not cover PoK/Aksai Chin: ALWAYS draw the official outline on top (crown check done).
+  Colours that look like results but are not real are labelled "illustrative" on screen.
+- **The theme builds a story:** the 1b hope phrase returns, one layer per beat (tanpura -> tabla -> bass -> hats ->
+  kick ...), dips (minor, low, half-time) on the injustice beats, silence on the punchlines, then a long quiet build
+  to a peak that lands ON the last hit word; only the chord's tail rings into the final silence.
+  Measured (dB re voice): start -24, counting -16, injustice -18, build -18, peak -15 (ceiling -13).
+- **Render speed:** the PIL animatic runs ~1.7 fps; render in parallel --from/--to segments (one per core) and
+  concat with ffmpeg (frame-exact cut points), instead of one long process.
+
 ## 2026-12-03: owner loved the Part 1b hope build -> the score must build a story
 - The rising pluck phrase (D-F#-A-E-F#-A-B-D) is now the THEME; it returns and grows every part. Build = layers,
   harmony, register; never louder. Rule in docs/SOUND.md "The score tells a STORY".

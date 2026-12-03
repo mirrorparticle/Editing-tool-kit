@@ -29,3 +29,16 @@ Facts on screen: BSP 2014 votes 2,29,46,182 and 0 seats (Election Commission of 
 Fact checks: BJP 2014 = 31% of votes, 282/543 seats (Wikipedia/ECI). ADR 2014 report is 56 pages; p.3 "331 (61%) winners
 have won with less than 50%". Law Commission 170th report p.10 (1.3.2.5): Lok Sabha "present strength should be increased
 by 25% of the existing strength which increased strength should be filled on the basis of list system" (reaffirmed in 3.2.12).
+
+## Part 1c
+| Used for | Source | Licence |
+|---|---|---|
+| "first past the post" photo | "Horse Race Finish Line" by MJ Boswell (Annapolis, Md), Flickr 11888565543 via Wikimedia Commons | CC BY 2.0 |
+| India map outline | Natural Earth 10m admin-0, India point of view (official boundary incl. PoK + Aksai Chin) | public domain |
+| 543 constituency outlines | "india_pc_2019_simplified", Arun Ganesh / DataMeet (github.com/datameet/maps) | CC0 1.0 |
+| Wikipedia list of Lok Sabha constituencies ("543") | en.wikipedia.org/wiki/List_of_constituencies_of_the_Lok_Sabha (screen capture) | CC BY-SA 4.0 text |
+| Parliament House photo (back on the pile) | Deepak Gupta, Flickr 2890266853 | CC BY-SA 2.0 |
+| Wikipedia 2014 infobox (back on the pile) | same capture as Part 1b | CC BY-SA 4.0 text |
+Not used: Flemington winning post (Bigbetting.com.au, CC BY 2.0): it carries an airline's branding.
+On screen: the map colours (who wins where, which seats flip) are ILLUSTRATIVE and labelled so; the outlines are real.
+The A-E numbers (35/25/20/12/8) are the owner's hypothetical. 31% / 282 = BJP 2014 (as in Part 1b).

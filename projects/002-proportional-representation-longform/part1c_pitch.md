@@ -1,4 +1,4 @@
-# Part 1c pitch (VO 74.9 s "Voice_over_part_1bb", transcribed 2026-12-03) - awaiting the owner's direction
+# Part 1c pitch (VO 74.9 s "Voice_over_part_1bb", transcribed 2026-12-03) - DIRECTED ("GO ahead", star picks); animatic built
 Starts on Part 1b's last frame: CHAPTER 1 card, racecourse, "FIRST PAST THE POST", elephant with bib "0".
 Music: the THEME (rising pluck phrase from 1b's hope build) returns and grows; one layer per beat; dips on 65% /
 "disappear"; continuous build from "543 times" to the end. Melody only in gaps, bed 15 dB under the voice.
