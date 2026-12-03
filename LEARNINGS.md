@@ -1,5 +1,16 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 2a v2: "not engaging, my VO is dull, music should cover for it, more real images"
+- Rule: when the read is calm/flat (data sections), the MUSIC carries the energy: bouncy hip-hop pocket from the first
+  word, a drop after the chapter card, a hook riff in the gaps, a fill/scratch/swell INTO every section, a breakdown +
+  build, bed ~14 dB under the voice with a deeper carve. Details: docs/SOUND.md "When the VOICE is low-energy".
+- Rule: data-heavy stretches need REAL pictures between the captures: a new photo/capture on the pile every ~5–8 s,
+  each with a slow push-in (Ken Burns, `Photo` class in animatic/p2a_content.py). Neutral images only: no party
+  flags/symbols (dropped an otherwise good photo for that).
+- Source: Public.Resource.Org's Flickr set of Indian election photos (CC BY 2.0) via the Openverse API (curl, not urllib).
+  Flickr full-size downloads get "Rate limited - CIDR range blocked" from the cloud box: preview with the 600 px
+  Openverse thumbnails, fetch full size for the kit (or ask the owner to download them from the listed URLs).
+
 ## 2026-12-03: Part 2a built as an EDITOR'S CUT (owner gave no direction: "let's see what you do")
 - When the owner delegates direction, still write the plan (part2a_pitch.md) and build the animatic for review.
 - Chapter card lands in the owner's first real pause after the bridge line ("...the real number" -> CHAPTER 2).

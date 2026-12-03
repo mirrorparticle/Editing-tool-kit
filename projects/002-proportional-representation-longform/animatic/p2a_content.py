@@ -60,14 +60,35 @@ A24P.window = _a24p_window
 ADR4 = P1B.Cap("ADR4", "adrindia.org/.../Lok_Sabha_2014_Vote_Share_Report.pdf  (p.5)", 82.02 + 0.15 - 2.43)
 QUEUE = bordered(fit(V1.QUEUE, 760, 520), 16)
 
+class Photo:                                            # a real photo with a slow push-in (Ken Burns) while it is on top
+    tape = True
+    def __init__(s, pid, push=0.14, drift=(0.04, -0.02), w=760, h=520):
+        s.im = Image.open(f"{A}/photos/{pid}.jpg").convert("RGB"); s.push, s.drift, s.w, s.h = push, drift, w, h
+        iw, ih = s.im.size; r = max(w / iw, h / ih); s.base = s.im.resize((round(iw * r), round(ih * r)), Image.LANCZOS)
+    def window(s, t, land):
+        x = clamp((q12(t) - land) / 9.0, 0, 1); z = 1 + s.push * e_io(x)
+        bw, bh = s.base.size; cw, ch = s.w / z, s.h / z
+        cx = bw / 2 + s.drift[0] * bw * e_io(x); cy = bh / 2 + s.drift[1] * bh * e_io(x)
+        box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
+        return bordered(s.base.resize((s.w, s.h), Image.LANCZOS, box=box).convert("RGBA"), 16)
+PR = "Photo: Public.Resource.Org, CC BY 2.0 (Indian elections)"
+
 PILE = [  # entry time, card or capture, label, credit, rotation   (starts as Part 1c left it)
     (-3.0, P1C.PCS.window(TC, 8.16), "", "", 1.5),
     (-2.0, P1C.PARL, "", "", -1.8),
     (-1.0, P1C.PILE[6][1], "SOURCE: WIKIPEDIA, 2014 INDIAN GENERAL ELECTION", "BJP: 31% of the votes -> 282 of 543 seats", 1.2),
+    (2.72, (Photo("0210cbb3", drift=(0.05, 0.0)), 2.72), "POLLING DAY: ONE VOTER, ONE MACHINE", PR, -2.0),
     (7.90, (ADR3, 7.90), "SOURCE: ADR, LOK SABHA 2014 REPORT · PAGE 3", "Association for Democratic Reforms · adrindia.org", -1.4),
+    (23.90, (Photo("6b997887", 0.10, (-0.05, 0.0)), 23.90), "EVERY SEAT = ONE CONSTITUENCY, ONE WINNER", PR, 1.8),
+    (28.20, (Photo("5a02df90", 0.12, (0.03, 0.03)), 28.20), "COUNTING DAY", PR, -1.6),
     (31.80, (A24, 31.80), "SOURCE: ADR / NEW, LOK SABHA 2024 ANALYSIS", "542 of 543 seats analysed (Surat: elected unopposed)", 1.6),
+    (37.10, (Photo("014bf49e", 0.12, (0.0, 0.04)), 37.10), "EVERY MACHINE GETS COUNTED", PR, 2.2),
     (40.00, (A24P, 40.00), "SOURCE: ADR / NEW, LOK SABHA 2024 ANALYSIS", "winners who won with less than 50% of the votes polled", -1.2),
+    (53.00, (Photo("9fec62e1", 0.12, (0.04, 0.0)), 53.00), "POLLING OFFICIALS AT WORK", PR, -1.8),
+    (58.30, (Photo("71f5148b", 0.14, (-0.03, 0.02)), 58.30), "EVERY VOTE COUNTS... TOWARDS SOMETHING?", PR, 1.4),
+    (63.00, (Photo("774c7484", 0.10, (0.04, 0.02)), 63.00), "ELECTION DAY CROWD", PR, -2.2),
     (70.80, QUEUE, "THE PEOPLE WHO TURNED UP", "Photo: Al Jazeera English, CC BY-SA 2.0 (2009 general election)", 2.0),
+    (76.40, (Photo("35b1ec4f", 0.12, (0.0, 0.03)), 76.40), "A COUNTING HALL: ONLY THE VOTES CAST GET COUNTED", PR, 1.4),
     (79.90, (ADR4, 79.90), "SOURCE: ADR, LOK SABHA 2014 REPORT · PAGE 5", "\"representativeness\" = winner's votes / ALL registered voters", -1.6),
 ]
 def scale_for(cd): return min(LMAX[0] / cd.width, LMAX[1] / cd.height)
@@ -79,7 +100,7 @@ def draw_pile(cv, t):
         cx = LEFT_C[0] - 60 * (1 - k) - depth * 18; cy = LEFT_C[1] - 240 * (1 - k) + depth * 10
         r = rot + 9 * (1 - k) + depth * 2.5 * (1 if i % 2 else -1)
         put(cv, cd, cx, cy, s * (1 + 0.12 * (1 - k)), r + wob(t, 50 + i, 0.25))
-        if depth == 0 and k >= 1 and not isinstance(PILE[i][1], tuple) and i not in (0, 2):
+        if depth == 0 and k >= 1 and (getattr(PILE[i][1][0], 'tape', False) if isinstance(PILE[i][1], tuple) else True) and i not in (0, 2):
             put(cv, TAPE[i % 3], cx - cd.width * s * 0.33, cy - cd.height * s / 2 + 6, 0.5, 25, 1, False)
             put(cv, TAPE[(i + 1) % 3], cx + cd.width * s * 0.33, cy - cd.height * s / 2 + 6, 0.5, -22, 1, False)
     at, cd, lb, cr, rot = PILE[live[-1]]

@@ -362,3 +362,54 @@ def lofi_beat(t0, t1, add, bpm=86, swing=0.22, energy=0.6, chords=LOFI_CHORDS, k
             for s, dd in ((0, 0.55), (10, 0.3), (14, 0.2)):
                 if T(b, s) < t1 and (s == 0 or energy > 0.4): add(round_bass(r, dd, 0.42), T(b, s), 0)
         b += 1
+
+# ---------- MODERN HIP-HOP kit (owner 2026-12-03, Part 2a: "the music is not engaging ... my voice is a bit dull,
+# the music should be covering for it") : bouncier, switch-ups every few bars, ear candy, still under the voice ----
+def glide808(n0, n1, d=0.6, gain=0.5, glide=0.12):
+    f0, f1 = hz(n0), hz(n1); tt = t_(d); f = f1 + (f0 - f1) * np.exp(-tt / glide)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, tt / 0.004) * env_exp(d, d * 0.7)
+    return np.tanh(2.4 * x) * gain
+def snare_roll(d=0.5, gain=0.35, n=8):                    # a drum fill into the next section (crescendo)
+    out = np.zeros(int(d * SR) + int(0.2 * SR))
+    for k in range(n):
+        s = snare(gain * (0.35 + 0.65 * k / max(1, n - 1))); i = int(k * d / n * SR); out[i:i + len(s)] += s[:len(out) - i]
+    return out
+def hat_roll(d=0.25, gain=0.07, n=6):
+    out = np.zeros(int(d * SR) + int(0.1 * SR))
+    for k in range(n):
+        h = hat(gain * (0.6 + 0.4 * k / n)); i = int(k * d / n * SR); out[i:i + len(h)] += h[:len(out) - i]
+    return out
+def bell_hook(note, d=0.5, gain=0.3):                     # a glassy mallet for the hook riff (cuts through softly)
+    f = hz(note); tt = t_(d)
+    x = np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * 3.01 * f * tt) * np.exp(-tt / 0.08) + 0.2 * np.sin(2 * np.pi * 4.2 * f * tt) * np.exp(-tt / 0.03)
+    return x * np.minimum(1, tt / 0.003) * env_exp(d, d * 0.4) * gain
+
+def hiphop_beat(t0, t1, add, bpm=90, swing=0.14, energy=0.7, chords=None, keys=True, bass=True, drums=True,
+                hats=True, switch=True):
+    """MODERN, bouncy hip-hop pocket (lo-fi warmth + trap hats): kick bounce, clap+rim backbeat, 8th hats with
+    trap ROLLS at the end of every 2nd bar, 808 on the roots with GLIDES, Rhodes chords. switch=True: every 4th bar
+    is a switch-up (drums drop to kick-only + filter-ish thin keys, or a snare fill), so it never loops flat."""
+    chords = chords or LOFI_CHORDS; st_ = 60 / bpm / 4
+    def T(b, s): return t0 + (b * 16 + s) * st_ + (swing * st_ if s % 2 else 0)
+    b = 0
+    while T(b, 0) < t1:
+        ch = chords[b % len(chords)]; nxt = chords[(b + 1) % len(chords)]
+        sw = switch and b % 4 == 3                        # the switch-up bar
+        if keys and energy > 0.15:
+            add(rhodes(ch, min(16 * st_ * 1.05, max(0.2, t1 - T(b, 0) + 0.3)), 0.2 if not sw else 0.12), T(b, 0), -0.2)
+        for s in range(16):
+            t = T(b, s)
+            if t >= t1: break
+            if drums and energy > 0.3:
+                if s in (0, 6, 10) or (s == 3 and energy > 0.75): add(kick(0.55 if s == 0 else 0.45), t, 0)
+                if not sw and s in (4, 12): add(clap(0.32), t, 0.05); add(rim(0.16), t, -0.1)
+                if sw and energy > 0.6 and s == 12: add(snare_roll(4 * st_ * 0.95, 0.3, 8), t, 0.05)
+            if hats and energy > 0.45 and s % 2 == 0 and not (s == 14 and b % 2 == 1):
+                add(hat(0.06 if s % 4 else 0.08, open_=(s == 6 and energy > 0.8)), t, 0.35)
+        if hats and energy > 0.55 and b % 2 == 1 and T(b, 14) < t1: add(hat_roll(2 * st_, 0.06, 6 if energy < 0.85 else 9), T(b, 14), 0.4)
+        if bass and energy > 0.25:
+            r = ch[0][:-1] + "1"; rn = nxt[0][:-1] + "1"
+            for s, dd in ((0, 0.55), (7, 0.25), (10, 0.35)):
+                if T(b, s) < t1: add(sub808(r, dd, 0.42), T(b, s), 0)
+            if energy > 0.6 and T(b, 14) < t1: add(glide808(r, rn, 0.35, 0.4), T(b, 14), 0)   # slide into the next chord
+        b += 1

@@ -95,3 +95,17 @@ should have a groove." The emotion scoring and the theme build stay; the BED bec
   gaps (the 1b opening scratch is the reference), never over his words.
 - Modern: tighter, cleaner low end, sidechain pump on the bed, filter sweeps into sections, tape-stop/turntable
   stops on punchlines. Theme + emotion + build rules unchanged. Part 1c keeps its funk version (locked).
+
+## When the VOICE is low-energy, the MUSIC carries the part (owner, 2026-12-03, Part 2a)
+"The music is not engaging. My voice over in this part is a bit dull. Music should be covering for it."
+Mellow lo-fi was too sleepy under a calm, data-heavy read. Fix (`K.hiphop_beat`, `K.bell_hook`, `K.glide808`,
+`K.snare_roll`, `K.hat_roll`): a bouncy modern hip-hop pocket (~90 bpm, swing, trap hat rolls, 808 glides, a
+switch-up every 4th bar) from the FIRST word, never a bare intro.
+- A **DROP** after every chapter card (stab + full beat on the first word after the card).
+- A catchy **hook riff** (bell, F#-A-B-A / D-B-A) that alternates with the theme, ONLY in the owner's gaps.
+- **Ear candy INTO every section** inside the gap before it: snare roll, scratch, reverse swell (never on words).
+- **Breakdown** for "even worse": keys + 808 + a clock tick, a rewind scratch in the pause, then the beat sneaks back.
+- **Build** to the payoff: the hook goes up, riser, everything in, then the needle rip -> silence -> the punchline.
+- Level: bed ~14 dB under the voice (not 17), with a deeper speech-band carve (`depth_db=9`), so it is present
+  but the words stay clear. Peak ≤ voice −12 dB.
+- Pair it with picture energy: a real photo or capture every ~5–8 s with a slow push-in (`Photo` in p2a_content).
