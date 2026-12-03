@@ -70,3 +70,12 @@ continuous motion; lime accent; mostly AI-generated video — we borrow the craf
 8. **Anti-slop rules:** no AI-generated people, places or "photos"; every image is a real archive item,
    a real capture, or our own hand-made paper piece; human hands and handwriting on screen; imperfect timing
    (on twos); real sound effects; the owner's real voice.
+
+### Tone decision (owner, 2026-12-03): **SPICY satire**
+- Sharp, funny, absurdist about the SYSTEM (FPTP maths, 31% → 100% power, a 1999 fix on a shelf).
+- Guardrails: never mock voters, communities or a party's supporters; jokes about politicians stay on
+  documented actions/numbers; no fake quotes, no doctored photos of real people presented as real;
+  satire is visibly satire (paper props, stamps, typed asides).
+- Signature gag for 002: **the elephant with no seat** — a paper cut-out elephant (generic animal, not the
+  party's official symbol artwork) wandering a paper Parliament where all 543 chairs are taken; it ends up
+  standing in the aisle with a "0 SEATS" tag. Callback at the end ("what was their value?").
