@@ -1,5 +1,12 @@
 # Learnings log (newest first)
 
+## 2026-12-03: signature TV open
+- New skills: screen tracking with OpenCV (threshold the glowing glass → convex hull → corners; clean
+  flicker outliers, smooth), content warped onto the glass with a CRT pass, "dive through the glass" by
+  morphing the screen homography into identity (no ghosting), zoom clamped so frame edges never show.
+- A locked 2D shot can't orbit; use the real camera-move clip, slowed with minterpolate (looked clean).
+- Preview animatic first (cloud, ~1 min render) so the owner directs the pace before the AE build.
+
 ## 2026-12-03: "premium + quirky + human" (owner's reference reel)
 - Instagram reels download fine with yt-dlp from the cloud box (YouTube doesn't). Breakdown: 1 fps contact
   sheets + 5–8 fps strips at transitions + Whisper for wpm.

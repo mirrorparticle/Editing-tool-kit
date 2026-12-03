@@ -31,6 +31,11 @@ Read this file first in every session, then `LEARNINGS.md` (newest lessons win o
    If the request needs many steps, write a small builder .jsx (owner runs it) instead of burning Filmit actions.
    Anything reusable that comes out of it → template/kit function + LEARNINGS.md.
 
+## Signature opening: THE TV OPEN (every video)
+Every video starts on the owner's vintage TV: the video's cold open plays inside the screen, the camera
+arcs/pushes with the voice, and we dive through the glass at a natural pause into the full-screen video.
+Spec, footage, timing rule and tools: `docs/SIGNATURE_TV_OPEN.md`. Always pitch what plays on the TV.
+
 ## House style: RESEARCH DOCUMENTARY (every video, Shorts and long-form)
 The video must feel like **a human is researching the story and finding things out**:
 - Every key claim is shown **at its real source**: browser window → URL types in → the real page/PDF
