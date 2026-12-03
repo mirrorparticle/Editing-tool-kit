@@ -1,5 +1,17 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 1b built (owner: "star picks, max quirk, smooth continuous")
+- Continuity recipe: render Part N+1 frame 0 from Part N's last scene function (same coordinates), then SHRINK the
+  full-screen scene INTO the gag box (crop rect + dest rect interpolate) while the desk + pile slide back in.
+  The old punchline scene becomes the next beat's gag: zero visual cut.
+- Gag swaps inside the box: the new sheet slides down over the old one (0.3 s), never a hard cut.
+- Owner-supplied photos may be agency news photos: use them, but label the credit "owner to confirm" in CREDITS.md.
+- Music rule in practice: K.speech_mask / speech_gaps -> melody notes only in the owner's gaps; K.carve dips
+  300-3000 Hz while he talks (measured: music speech band ~26 dB under the voice). Emotion per beat via
+  instrument + harmony + density; keep section levels within ~2 dB (lift sparse sections, don't let them sink).
+- doc_capture: government sites (ECI) block injected styles by CSP -> context uses bypassCSP.
+- Never circle a real person in an archive photo for a "mystery" beat (implies identity): put the "?" off the faces.
+
 ## 2026-12-03: music must carry the emotion (owner)
 - Owner: the music should make the viewer feel what is being said and direct the feel at each instant, but not be
   loud, distracting or overlapping the voice. -> every beat pitch now carries a mood word + music cue; under

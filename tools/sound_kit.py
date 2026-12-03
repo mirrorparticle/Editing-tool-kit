@@ -213,3 +213,44 @@ def tv_power_on(gain=0.8):
     whine = np.sin(2 * np.pi * 11500 * tt) * np.minimum(1, tt / 0.15) * np.exp(-tt / 0.7) * 0.025
     y += whine
     return y * gain
+
+# ---------- music that scores the EMOTION but stays out of the voice's way (owner rule, 2026-12-03) ----------
+def speech_mask(voice, n, thr_db=-42, hold=0.12):
+    """voice: mono float array at SR. Returns a 0..1 envelope (length n): 1 while the owner is talking."""
+    fr = int(0.02 * SR); m = np.zeros(n, np.float32); v = voice[: len(voice) // fr * fr].reshape(-1, fr)
+    on = 20 * np.log10(np.sqrt((v ** 2).mean(1)) + 1e-9) > thr_db
+    h = int(hold / 0.02); on = np.convolve(on.astype(float), np.ones(2 * h + 1), "same") > 0          # bridge tiny gaps
+    env = np.repeat(on.astype(np.float32), fr)[:n]; m[:len(env)] = env
+    k = int(0.06 * SR); return np.convolve(m, np.ones(k) / k, "same").astype(np.float32)             # smooth edges
+
+def speech_gaps(mask, min_gap=0.3):
+    """(start, end) seconds where the voice is silent for at least min_gap: melody lives here."""
+    q = mask < 0.05; out = []; s = None
+    for i in range(0, len(q), int(0.01 * SR)):
+        if q[i] and s is None: s = i
+        if not q[i] and s is not None:
+            if (i - s) / SR >= min_gap: out.append((s / SR, i / SR))
+            s = None
+    if s is not None and (len(q) - s) / SR >= min_gap: out.append((s / SR, len(q) / SR))
+    return out
+
+def in_gap(t, d, gaps, lead=0.05):
+    """True if a note at t lasting ~d (its attack + body) sits inside a voice gap."""
+    return any(a - lead <= t and t + min(d, 0.6) <= b for a, b in gaps)
+
+def carve(bus, mask, lo=300, hi=3000, depth_db=7):
+    """dip the speech band of the music while the voice talks (dynamic EQ-ish). bus (N,2), mask (N,)"""
+    g = 1 - (1 - 10 ** (-depth_db / 20)) * mask[:len(bus)]
+    out = bus.copy()
+    for c in range(bus.shape[1]):
+        mid = fft_filter(bus[:, c], lo, hi); out[:, c] = bus[:, c] - mid + mid * g
+    return out
+
+def bell(gain=0.3, f=1568):
+    """small racecourse / shop bell: inharmonic partials, fast decay"""
+    tt = t_(1.6); y = sum(a * np.sin(2 * np.pi * f * r * tt) * np.exp(-tt / (0.9 / r)) for r, a in ((1, 1), (2.76, 0.5), (5.4, 0.25), (8.9, 0.12)))
+    return y * np.minimum(1, tt / 0.002) * gain * 0.4
+
+def poof(gain=0.4):
+    """dust puff: soft low noise burst"""
+    tt = t_(0.5); return fft_filter(rng.standard_normal(len(tt)), 120, 1400) * np.exp(-tt / 0.12) * np.minimum(1, tt / 0.01) * gain

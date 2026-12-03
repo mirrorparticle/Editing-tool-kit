@@ -1,4 +1,4 @@
-# Part 1b pitch (VO 46.5 s, transcribed 2026-12-03) - awaiting the owner's direction
+# Part 1b pitch (VO 46.5 s, transcribed 2026-12-03) - DIRECTED by the owner: all star picks, max quirk, owner's 2014 photo in beat 1, chapter card = editor's call (racecourse card + one small bell)
 Starts on Part 1a's last frame (full-screen "0.", elephant on the floor under the spotlight, music silent).
 Ends on the chapter card -> Part 2 ("Let's start with how this even happens") opens from that card.
 

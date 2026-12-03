@@ -59,4 +59,6 @@ about as loud as the voice: it is the one moment where a sound leads.
 
 ## Tools
 - `tools/sound_kit.py`  instruments + FX + bus FX (scratch, needle_rip, tape_stop, tv_speaker).
+- `K.speech_mask` / `K.speech_gaps` / `K.in_gap` (melody only in the voice's gaps), `K.carve` (dip the speech band
+  under the voice), `K.bell`, `K.poof`. Example: `projects/002-.../animatic/p1b_score.py`.
 - `projects/<video>/animatic/<part>_score.py`  the arrangement per part (sections, stops, hits) -> stems + preview mix.
