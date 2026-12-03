@@ -1,5 +1,15 @@
 # Learnings log (newest first)
 
+## 2026-12-03: owner review of the Part 1a animatic v1 -> v2
+- "Visuals boring, gags bland, frames look empty": v1 put one cut-out on an empty paper frame. Fix: the
+  EVIDENCE + GAG split layout and the quirk kit (docs/STYLE_VOX_COLLAGE.md). Something must react in every gag.
+- TV open: show ONLY the year first, then the real photo IN COLOUR inside the TV (not halftone).
+- Owner liked: the full-screen queue and its transition; the newspapers (keep them up longer, 3+ s).
+- Owner wants REAL pictures wherever possible (Parliament House photo, not just a drawn hemicycle):
+  real picture on the left, the explanatory/gag graphic on the right.
+- Transitions between beats must be smooth: keep the layout constant and swap contents, no hard cuts
+  except a deliberate punchline.
+
 ## 2026-12-03: India map = official boundary (owner's rule)
 - The default Natural Earth / world maps draw India WITHOUT PoK and Aksai Chin. Owner: always show India's
   official shape. Use `assets/maps/south_asia_ind.geojson` (Natural Earth "India point of view"); verified:

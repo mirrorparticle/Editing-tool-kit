@@ -388,11 +388,12 @@ def frame(t):
     cv = fn(t).copy(); cv.alpha_composite(GRAIN)
     return cv.convert("RGB")
 
-if arg("still"):
-    frame(float(arg("still"))).save(arg("still-out", "still.png")); sys.exit()
-ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                       "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
-for n in range(int(T0 * FPS), int(T1 * FPS)):
-    ff.stdin.write(frame(n / FPS).tobytes())
-    if n % 60 == 0: print("t", n / FPS, flush=True)
-ff.stdin.close(); ff.wait(); print("content ->", OUT)
+if __name__ == "__main__":
+    if arg("still"):
+        frame(float(arg("still"))).save(arg("still-out", "still.png")); sys.exit()
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                           "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
+    for n in range(int(T0 * FPS), int(T1 * FPS)):
+        ff.stdin.write(frame(n / FPS).tobytes())
+        if n % 60 == 0: print("t", n / FPS, flush=True)
+    ff.stdin.close(); ff.wait(); print("content ->", OUT)

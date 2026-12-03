@@ -79,3 +79,25 @@ continuous motion; lime accent; mostly AI-generated video — we borrow the craf
 - Signature gag for 002: **the elephant with no seat** — a paper cut-out elephant (generic animal, not the
   party's official symbol artwork) wandering a paper Parliament where all 543 chairs are taken; it ends up
   standing in the aisle with a "0 SEATS" tag. Callback at the end ("what was their value?").
+
+
+## Layout: EVIDENCE + GAG split (owner, 2026-12-03)
+The owner's preferred long-form layout between full-screen punches:
+- **Kraft "desk" background.** LEFT (~45 %): a growing **pile of real pictures** (photos, newspapers, research
+  windows). A new one drops on top with a little overshoot + tape; the previous 2 stay underneath, nudged aside.
+  Black label bar + small credit under the top picture.
+- **RIGHT (~42 %): a framed GAG BOX** (cream paper, thick ink border, slight tilt) with a yellow sticky-note tab
+  naming the gag ("THE BALLOT UNIT", "MUSICAL CHAIRS: LOK SABHA EDITION"). Paper-cut motion graphics live here.
+- **Transitions are continuous**: the panels stay; only their contents change. Entering the split: the
+  full-screen photo shrinks onto the pile while the box slides in from the right (0.5 s ease).
+- **Full screen** only for: the TV open, the first real-world shot, and the punchline (with a thud/shake).
+- Stamps (the big red "0") may slap across both panels.
+
+## Quirk kit (use 2-3 per gag, never all at once)
+Googly eyes on objects (EVMs, countries, the elephant: pupils look at the action, go small when shocked),
+speech bubbles in marker font, tiny paper people that march/bob on twos and jump when something happens,
+confetti, sweat drops, dizzy stars, motion lines, a paper hand that yanks things, spotlights, dust puffs +
+screen shake on a fall. Owner feedback: plain cut-outs on an empty frame read as "bland"; every gag needs
+a character reacting.
+Code: projects/002-.../animatic/p1a_content_v2.py (`googly`, `bubble`, `sweat`, `star`, `elephant`, `voter`,
+`paper_hand`, `draw_pile`, `draw_box`). AE versions to be added to the template library when Part 1a locks.
