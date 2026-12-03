@@ -1,5 +1,13 @@
 # Learnings log (newest first)
 
+## 2026-12-03: one project file for all parts (owner asked)
+- AE: master builder + per-part manifest; idempotent, imports edited part .aep files, appends at the FULL comp's
+  last out point. Verified with a stateful simulation (tools/ae_master_sim.js): fresh / rerun / edited-1a cases.
+- Premiere cannot run scripts from a menu -> nest each part sequence at the end of a FULL VIDEO sequence
+  (Filmit pr_placeClip when connected; 2 manual steps otherwise). Never regenerate a full XML: it would
+  duplicate the part sequences and lose the owner's edits.
+- ExtendScript allows File(...) without `new`; simulators must too.
+
 ## 2026-12-03: Part 1b built (owner: "star picks, max quirk, smooth continuous")
 - Continuity recipe: render Part N+1 frame 0 from Part N's last scene function (same coordinates), then SHRINK the
   full-screen scene INTO the gag box (crop rect + dest rect interpolate) while the desk + pile slide back in.

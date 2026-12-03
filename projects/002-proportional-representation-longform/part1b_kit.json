@@ -1,10 +1,66 @@
-{"name": "Part 1b", "win_root": "G:/Claude Projects/002 Proportional Representation",
- "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/content_1b.mp4", "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/vo1/vo1b.wav", "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/stems/music.wav", "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/stems/sfx.wav",
+{
+ "name": "Part 1b",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/content_1b.mp4",
+ "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/vo1/vo1b.wav",
+ "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/stems/music.wav",
+ "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/stems/sfx.wav",
  "end": 46.53,
- "beats": [[0, "In the same election (31 pct)"], [10.42, "So I opened the ECI numbers"], [13.76, "a 56-page report by the ADR"],
-           [20.46, "and the Constituent Assembly debates"], [24.30, "what I found - no accident"], [29.15, "how our system is designed"],
-           [33.60, "Somebody argued against it"], [37.30, "in 1999 the Law Commission - a fix"], [43.10, "still sitting on a shelf"],
-           [44.95, "CHAPTER 1 card - First Past the Post"]],
- "voice_splits": [9.6, 23.75, 32.9, 36.75, 42.3],
- "photos": ["/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/owner_modi2014.webp", "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/Indian_Constituent_Assembly.JPG", "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/files_govt.jpg",
-            "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/dl/adr2014.pdf", "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/dl/lc170.pdf"]}
+ "beats": [
+  [
+   0,
+   "In the same election (31 pct)"
+  ],
+  [
+   10.42,
+   "So I opened the ECI numbers"
+  ],
+  [
+   13.76,
+   "a 56-page report by the ADR"
+  ],
+  [
+   20.46,
+   "and the Constituent Assembly debates"
+  ],
+  [
+   24.3,
+   "what I found - no accident"
+  ],
+  [
+   29.15,
+   "how our system is designed"
+  ],
+  [
+   33.6,
+   "Somebody argued against it"
+  ],
+  [
+   37.3,
+   "in 1999 the Law Commission - a fix"
+  ],
+  [
+   43.1,
+   "still sitting on a shelf"
+  ],
+  [
+   44.95,
+   "CHAPTER 1 card - First Past the Post"
+  ]
+ ],
+ "voice_splits": [
+  9.6,
+  23.75,
+  32.9,
+  36.75,
+  42.3
+ ],
+ "photos": [
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/owner_modi2014.webp",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/Indian_Constituent_Assembly.JPG",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/real/files_govt.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/dl/adr2014.pdf",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p1b/dl/lc170.pdf"
+ ],
+ "order": 2
+}

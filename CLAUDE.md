@@ -19,7 +19,9 @@ Read this file first in every session, then `LEARNINGS.md` (newest lessons win o
   every part starts EXACTLY on the previous part's last frame (same layout, same desk, same pile of photos,
   same music key/tempo) with a smooth transition; every rule from earlier parts applies to all parts; the parts
   are stitched into one video at the end. Per part deliver a kit: `tools/make_part_kit.py` (Premiere XML with
-  V1 beats + A1 voice / A2 music / A3 effects + markers, and an AE builder that saves the .aep).
+  V1 beats + A1 voice / A2 music / A3 effects + markers, and an AE builder). ONE project file per video:
+  the AE builder appends each part to "<project>.aep" / FULL VIDEO comp; in Premiere each part sequence is nested at
+  the end of the FULL VIDEO sequence (docs/WORKFLOW.md "ONE project file").
 - After every upload: **analyse performance + retention**, compare with peers, write
   `analytics/<video>.md`, and turn findings into `LEARNINGS.md` rules (`docs/ANALYTICS.md`).
 - Keep learning: whenever a reference video shows a graphic type we don't have, **build a new

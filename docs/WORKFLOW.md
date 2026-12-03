@@ -65,3 +65,16 @@ Long-form specifics:
 - Part 1a ends on: full-screen "0." scene, the elephant sitting on the floor under a spotlight with dizzy
   stars and the "0 SEATS" sticker, the typed aside "(the elephant would like a word.)", music silent.
 - Beat pitch format (every part): beat | words | visual options (star) | **mood** | music cue | SFX on the hit word.
+
+## ONE project file for the whole video (owner, 2026-12-03)
+- After Effects: every kit ships the same master builder (`tools/ae_master_builder.jsx`, generated per part as
+  "Build <Part>.jsx" + "Build Full Video.jsx" in the main folder) and a `part_manifest.jsx` per part. Running it
+  opens/creates "<project>.aep" in the main folder, adds ONLY missing parts (imports an existing, edited
+  "Part X.aep" instead of rebuilding), appends each part's MASTER comp to the end of "<project> FULL VIDEO"
+  (after the last layer's out point, so retimes are respected) and saves. Test: `node tools/ae_master_sim.js <kit root>`.
+- Premiere (no script menu): ONE .prproj. Import "<Part>.xml" into it; drag the part sequence to the end of the
+  "<project> FULL VIDEO" sequence (a nest, so edits inside the part sequence flow through). First time: right-click
+  the Part 1a sequence > New Sequence From Clip, rename it "<project> FULL VIDEO". When Premiere is connected to
+  Filmit, Claude does it: pr_importFiles (xml) -> pr_placeClip(item=part sequence, sequence=FULL, mode insert at end).
+- Kits are zipped relative to the MAIN folder (Part folders + Build Full Video.jsx), so extracting adds files
+  next to the earlier parts.

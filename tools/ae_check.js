@@ -21,8 +21,9 @@ function P(name){ // generic proxy
   });
 }
 const proj=P('project');
-global.app={project:proj,beginUndoGroup(){},endUndoGroup(){},newProject(){}};
-global.confirm=()=>true; global.$={fileName:'builder.jsx'}; global.alert=(m)=>console.log('ALERT',m);
+global.app={project:proj,beginUndoGroup(){},endUndoGroup(){},newProject(){},open(){}};
+global.Folder=Object.assign(function(){return P('folder')},{});
+global.confirm=()=>true; global.$={fileName:'builder.jsx',evalFile:()=>P('manifest')}; global.alert=(m)=>console.log('ALERT',m);
 global.File=Object.assign(function(){return P('file')},{saveDialog:()=>null});
 global.PropertyValueType={TwoD_SPATIAL:6,ThreeD_SPATIAL:7};
 global.ParagraphJustification={CENTER_JUSTIFY:1,LEFT_JUSTIFY:2,RIGHT_JUSTIFY:3};
