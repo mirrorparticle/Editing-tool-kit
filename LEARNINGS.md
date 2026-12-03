@@ -1,5 +1,14 @@
 # Learnings log (newest first)
 
+## 2026-12-03: Part 2b music: "engaging cinematic like Hans Zimmer / A R Rahman, emotionally connecting, modern"
+- New kit (tools/sound_kit.py): epic(), choir(), bansuri(), piano_dry(), dhol(), big_snare(), hybrid_kick(), hall().
+- Rule: make the owner's LONGEST pause the emotional peak (the full theme on the lead instrument), and end a part that
+  asks a question on an UNRESOLVED chord (sus4) so the cliffhanger is felt.
+- Process: when the owner directs only the music, deliver a MUSIC PREVIEW (VO + score over a slate listing the cues)
+  together with the visual pitch, and build visuals after direction.
+- Analysis trick: measure the music's band split (20-120 / 120-500 / 500-2k / 2-8k / 8k+): my synth orchestra came out
+  dark (<2% above 2 kHz), so add high violins + a shaker for air.
+
 ## 2026-12-03: Part 2a v3: "much more suspenseful, serious ... tension ... cinematic" (it's a serious issue)
 - Rule: the music's GENRE follows the subject's weight. Serious data (the system is broken) = cinematic suspense
   (`K.tension`: string pulse + drone + taikos + clock/heartbeat + braams), not a groove. The pulse keeps it engaging;

@@ -118,3 +118,12 @@ keeps it moving (the "engaging" part), with a bowed drone, taikos that grow with
 and a high semitone `cluster` when it tightens. Phrygian `K.DARK` (Eb over D) for "unfair". The theme turns MINOR on a
 dark `K.piano`, only in the gaps. Hits: `K.taiko` on numbers, `K.braam` on stamps and the punchline; hard cut to
 silence before the punchline. Level arc: open −17, investigation −15, pressure −13, dread −16, build −13 dB re voice.
+
+## EPIC + EMOTIONAL + MODERN (owner, 2026-12-03, Part 2b: "engaging cinematic, like Hans Zimmer's or A R Rahman's")
+The STYLE, never anyone's melody: our theme + our chords. `K.epic` = a Zimmer-style layered build (piano/spiccato
+8th ostinato on vi-IV-I-V that gains a layer per beat: sub pulse -> hybrid kick -> trailer snare -> toms -> choir),
+fused with Rahman colours: `K.bansuri` (meend slides, delayed vibrato) singing the theme ONLY in the owner's pauses,
+`K.choir` (formant aah/ooh), `K.tanpura`, `K.dhol` groove. Modern = sub808 pump + 16th shaker + `K.hall` on the bus.
+Emotion map: wonder (wide chord) -> momentum (build) -> held breath (strings only) -> memory (tanpura/dhol) -> the
+owner's longest pause = the emotional peak (whole theme on bansuri) -> everything in -> hush -> UNRESOLVED sus chord
+as the cliffhanger into the next part. Check the band balance (not only dark lows): violins high + shaker for air.

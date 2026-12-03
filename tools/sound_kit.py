@@ -478,3 +478,79 @@ def tension(t0, t1, add, bpm=100, energy=0.6, chords=TENSE, pulse=True, perc=Tru
             if perc and energy > 0.45 and st == 0: add(taiko(0.42 * energy), t, 0.0)
             if perc and energy > 0.7 and st == 10: add(taiko(0.3 * energy, False), t, -0.2)
             if perc and energy > 0.85 and b % 2 == 1 and st >= 12: add(taiko(0.18 * energy, False), t, 0.2 * (st % 2 * 2 - 1))
+
+# ---------- EPIC / EMOTIONAL kit (owner, Part 2b: "engaging cinematic, like Hans Zimmer or A R Rahman ...
+# emotionally connecting ... modern"). The STYLE, not anyone's melodies: our own theme + chords throughout.
+# Everything here is DRY: put a hall on the whole bus with hall() (FFT convolution, fast). ----------
+EPIC = [("B1", "F#2", "B2", "D3", "F#3"), ("G1", "D2", "G2", "B2", "D3"), ("D2", "A2", "D3", "F#3", "A3"),
+        ("A1", "E2", "A2", "C#3", "E3")]                    # vi IV I V in D: the "emotional epic" turn
+def hall(bus, size=2.6, wet=0.28, seed=3):
+    """fast stereo hall reverb for a whole (N,2) bus"""
+    import scipy.signal as _ss
+    r = np.random.default_rng(seed); n = int(size * SR); tt = np.arange(n) / SR
+    out = bus * (1 - wet * 0.5)
+    for ch in range(2):
+        ir = r.standard_normal(n) * np.exp(-tt / (size / 6.5)); ir = fft_filter(ir, 180, 6500); ir /= np.sqrt((ir ** 2).sum())
+        out[:, ch] += _ss.fftconvolve(bus[:, ch], ir)[:len(bus)] * wet * 3.0
+    return out.astype(np.float32)
+VOWEL = {"a": ((800, 1.0), (1150, 0.5), (2900, 0.25)), "o": ((450, 1.0), (800, 0.45), (2830, 0.12)),
+         "u": ((325, 1.0), (700, 0.3), (2530, 0.08))}
+def choir(notes, d=3.0, gain=0.2, vowel="a", att=0.6, rel=1.0):
+    """a soft choir 'aah/ooh' (detuned saws through vowel formants, slow vibrato)"""
+    tt = t_(d); x = np.zeros(len(tt)); vib = 1 + 0.004 * np.sin(2 * np.pi * 5.0 * tt + 1.3) * np.minimum(1, tt / 0.8)
+    for n in notes: x += _saws(hz(n) * vib, tt, 6, 0.22)
+    y = sum(fft_filter(x, f / 1.18, f * 1.18) * g for f, g in VOWEL[vowel])
+    a = np.minimum(1, tt / att) ** 1.5 * np.minimum(1, np.maximum(0, d - tt) / rel)
+    return (y / len(notes) * a * gain * 8.0).astype(np.float32)
+def bansuri(note, d=0.6, gain=0.3, slide_from=None, slide=0.12, vib=0.006):
+    """bamboo flute: pure tone + breath, a meend (slide) into the note, delayed vibrato"""
+    tt = t_(d); f = np.full(len(tt), hz(note))
+    if slide_from: k = np.minimum(1, tt / slide); f = hz(slide_from) * (hz(note) / hz(slide_from)) ** (k * k * (3 - 2 * k))
+    f = f * (1 + vib * np.sin(2 * np.pi * 5.6 * tt) * np.clip((tt - 0.18) / 0.3, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.07 * np.sin(3 * ph)
+    breath = fft_filter(rng.standard_normal(len(tt)), hz(note) * 0.8, hz(note) * 3.5) * 0.12
+    a = np.minimum(1, tt / 0.07) * np.minimum(1, np.maximum(0, d - tt) / 0.14) * (1 + 0.15 * np.sin(np.pi * np.minimum(1, tt / d)))
+    return ((tone + breath) * a * gain).astype(np.float32)
+def piano_dry(note, d=1.4, gain=0.3):                         # felt piano for the ostinato (no reverb: bus hall)
+    tt = t_(d); f = hz(note)
+    x = sum(np.sin(2 * np.pi * f * k * 1.0005 ** k * tt) * np.exp(-tt / (0.7 / k)) / k ** 1.5 for k in range(1, 6))
+    return (fft_filter(x, 40, 3500) * np.minimum(1, tt / 0.003) * np.minimum(1, (d - tt) / 0.1) * gain).astype(np.float32)
+def dhol(gain=0.5, low=True):                               # dagga (low, bends down) / tilli (high crack)
+    if low:
+        d = 0.5; tt = t_(d); f = 70 + 70 * np.exp(-tt / 0.04)
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_exp(d, 0.18) + fft_filter(rng.standard_normal(len(tt)), 100, 900) * env_exp(d, 0.02) * 0.5
+    else:
+        d = 0.18; tt = t_(d); x = fft_filter(rng.standard_normal(len(tt)), 900, 6000) * env_exp(d, 0.03) + np.sin(2 * np.pi * 420 * tt) * env_exp(d, 0.04) * 0.5
+    return (np.tanh(1.5 * x) * gain).astype(np.float32)
+def big_snare(gain=0.5):                                    # modern trailer snare/clap (dry; the bus hall makes it big)
+    d = 0.5; tt = t_(d); n = fft_filter(rng.standard_normal(len(tt)), 300, 7000) * env_exp(d, 0.09)
+    body = np.sin(2 * np.pi * 190 * tt) * env_exp(d, 0.05)
+    return (np.tanh(1.8 * (n + 0.6 * body)) * gain).astype(np.float32)
+def hybrid_kick(gain=0.7): return (np.tanh(1.3 * (kick(0.8) + np.pad(taiko(0.5)[:int(0.45 * SR)], (0, 0)))) * gain).astype(np.float32)
+def epic(t0, t1, add, bpm=104, energy=0.6, chords=EPIC, ost=True, strings_on=True, choir_on=None, sub=True,
+         drums=True, dhol_on=False, pulse=True, bars_per_chord=1):
+    """Zimmer-style layered build: piano/spiccato 8th ostinato on the chord, a sub pulse that pumps, strings,
+    a choir when energy > 0.7, hybrid drums by energy (kick -> + trailer snare -> + toms), optional dhol groove."""
+    step = 60 / bpm / 4; bar = 16 * step; nb = int(np.ceil((t1 - t0) / bar)); choir_on = energy > 0.7 if choir_on is None else choir_on
+    for b in range(nb):
+        tb = t0 + b * bar; ch = chords[(b // bars_per_chord) % len(chords)]; L = min(bar * bars_per_chord, t1 - tb) + 0.4
+        if b % bars_per_chord == 0:
+            if strings_on: add(strings(ch[1:], L, 0.12 + 0.1 * energy, att=0.35, rel=0.5, bright=5200), tb, 0.0)
+            if strings_on and energy > 0.55: add(strings(ch[3:], L, 0.11 * energy, att=0.5, rel=0.5, bright=9000, trem=0.0), tb, 0.35)   # violins up high: air
+            if choir_on: add(choir(ch[2:], L, 0.08 + 0.08 * energy, "a" if energy > 0.85 else "o"), tb, 0.0)
+        arp = [ch[2], ch[3], ch[4], ch[3]]
+        for st in range(0, 16, 2):
+            t = tb + st * step
+            if t >= t1: break
+            if ost: add(piano_dry(arp[(st // 2) % 4][:-1] + str(int(arp[(st // 2) % 4][-1]) + 1), 0.7, 0.16 + 0.1 * energy), t, 0.3 if st % 4 else -0.3)
+            if pulse and energy > 0.5: add(spiccato(ch[1], 0.12, 0.14 + 0.12 * energy), t, -0.2)
+            if sub and st % 4 == 0: add(sub808(ch[0][:-1] + str(int(ch[0][-1]) + 0), 60 / bpm * 0.9, 0.15 + 0.1 * energy), t, 0.0)
+        for st in range(16):
+            t = tb + st * step
+            if t >= t1: break
+            if drums and energy > 0.4 and st in (0, 10): add(hybrid_kick(0.35 + 0.35 * energy), t)
+            if drums and energy > 0.65 and st in (4, 12): add(big_snare(0.2 + 0.3 * energy), t, 0.05)
+            if drums and energy > 0.85 and st in (13, 14, 15) and b % 2 == 1: add(taiko(0.2, False), t, 0.3 * (st - 14))
+            if energy > 0.5: add(hat(0.07 + 0.1 * energy * (1.0 if st % 4 == 2 else 0.6)), t, 0.35 if st % 2 else -0.35)   # modern 16th shaker
+            if dhol_on and st % 2 == 0: add(dhol(0.22 + 0.15 * energy, st in (0, 6, 10)), t + (0.02 if st % 4 == 2 else 0), 0.15)
