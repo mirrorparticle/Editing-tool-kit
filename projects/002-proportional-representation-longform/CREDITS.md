@@ -133,3 +133,15 @@ present and voting: 363/529 = 68.6%), Rajya Sabha 177-65 (LiveLaw, Bar & Bench).
 | Constituent Assembly photo | Wikimedia Commons "Indian_Constituent_Assembly.JPG" | public domain (India) |
 Fact checks: Swiss Federal Council = 7 members; "magic formula" since 1959 (2-2-2-1); composition since 2003/2015:
 SVP 2, SP 2, FDP 2, Centre (ex-CVP) 1; 2023 National Council vote: SVP 27.9%, SP 18.3%, FDP 14.3%, Centre 14.1%.
+
+## Part 6b (PART 6 · CLOSING + OUTRO)
+| Used for | Source | Licence |
+|---|---|---|
+| Evidence board: every capture card of the video (Wikipedia 2014/2019/2024 elections, ECI results, ADR reports, Constitution debates 4 Jan + 25 Nov 1949, Law Commission 170th report, UK 2024 election, LiveLaw) | captures, see Parts 1-5 | public pages, shown as research |
+| Constituent Assembly photo (board, split screen THEN) | Wikimedia Commons "Indian_Constituent_Assembly.JPG" | public domain (India) |
+| Voters' queue (split screen NOW, board) | Al Jazeera English, Flickr 3528072737 | CC BY-SA 2.0 |
+| Dr B. R. Ambedkar portrait | Wikimedia Commons, "Dr._Bhimrao_Ambedkar.jpg" | public domain (India) |
+| Board photos: inked finger 2014, Westminster, Beehive (NZ), Federal Palace (CH) | see Parts 1a, 4, 6a | as credited there |
+| The TV (reverse open) | owner's own footage | owner |
+| Memory reel | frames of our own Parts 1-6a | own work |
+| Music + sound | synthesized (tools/sound_kit.py) | own work |

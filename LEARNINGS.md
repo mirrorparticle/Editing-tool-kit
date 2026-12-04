@@ -1,5 +1,18 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 6b (CLOSING + OUTRO): how to END a video
+- Close the loop with the SIGNATURE: the video opened by diving into the owner's TV, so it ends by flying back OUT
+  of the glass (the TV open track played in reverse) while a memory reel of the whole video flashes on the screen,
+  accelerating on the beat. Viewers feel the whole journey in 9 seconds.
+- Save the THEME for the end: it played only in fragments (gaps, minor, music box) for six parts; the outro is the
+  first and only time it plays in full as a melody (bansuri over the Part 1 funk band, climbing) = the earworm.
+  Then a hush (music box) and a soft lo-fi loop of it under the end card so it keeps playing in the head.
+- Recap = a camera move over an EVIDENCE BOARD built from every real source of the video (strings to the desk).
+- Ask once, warmly, tied to the story: "If this story stays with you, pass it on." + SHARE / SUBSCRIBE / bell,
+  each landing on a beat; leave 2 empty END-SCREEN slots (YouTube end screen, 20 s max) for the owner.
+- Neutral CTA: the FPTP switch is never flipped; the last word is "YOUR MOVE." (the viewer decides).
+- Half-filled hollow text = "the second half of the promise" in one image.
+
 ## 2026-12-04: Part 6a (CHAPTER 7 · THE THOUGHT)
 - Break picked from the words: "just a thought" = a THOUGHT BUBBLE that swells from an idea bulb into the title;
   Switzerland = a POP-UP STORYBOOK (cardboard flats stand up from the page: scale-y from the base, e_back), with
