@@ -844,3 +844,44 @@ def thunder(d=2.2, gain=0.5, crack=False):
     tt = t_(d); x = fft_filter(rng.standard_normal(len(tt)), 30, 260 if not crack else 1800) * np.exp(-tt / (d * 0.35))
     x *= 1 + 0.6 * np.sin(2 * np.pi * 3.1 * tt) * np.exp(-tt / 0.6)
     return (np.tanh(2 * x) * np.minimum(1, tt / (0.01 if crack else 0.15)) * gain).astype(np.float32)
+
+# ---------- dream / alpine storybook kit (video 002 Part 6a) ----------
+def music_box(note, d=1.2, gain=0.2):
+    """a tiny steel comb: bright, inharmonic shimmer, fast decay"""
+    f = hz(note); tt = t_(d)
+    x = np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * 3.01 * f * tt) * np.exp(-tt / 0.15) + 0.25 * np.sin(2 * np.pi * 5.4 * f * tt) * np.exp(-tt / 0.05)
+    return (x * np.exp(-tt / (d * 0.4)) * np.minimum(1, tt / 0.002) * gain / 1.6).astype(np.float32)
+def harp(note, d=1.4, gain=0.22):
+    f = hz(note); tt = t_(d); x = sum(np.sin(2 * np.pi * k * f * tt) * np.exp(-tt * (1.5 + k)) / k for k in range(1, 6))
+    return (x * np.minimum(1, tt / 0.003) * gain).astype(np.float32)
+def harp_gliss(notes, d=0.9, gain=0.2, note_d=1.6):
+    """an upward harp glissando over the given scale notes (the dream / thought dissolve)"""
+    n = len(notes); out = np.zeros(int((d + note_d) * SR), np.float32)
+    for i, nt in enumerate(notes):
+        s = int(i * d / n * SR); h = harp(nt, note_d, gain); out[s:s + len(h)] += h
+    return out
+def alphorn(note, d=1.6, gain=0.3):
+    """a soft, breathy alphorn: low harmonics, slow attack, a little pitch scoop"""
+    f = hz(note); tt = t_(d); fi = f * (1 - 0.03 * np.exp(-tt / 0.12))
+    ph = 2 * np.pi * np.cumsum(fi) / SR; x = np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph) + 0.12 * np.sin(4 * ph)
+    x += 0.05 * fft_filter(rng.standard_normal(len(tt)), 300, 2500)
+    return (np.tanh(x) * np.minimum(1, tt / 0.12) * np.minimum(1, (d - tt) / 0.3) * gain).astype(np.float32)
+def cuckoo(gain=0.3):
+    """cuck-oo: two soft whistled notes a major third apart"""
+    def w(f, d):
+        tt = t_(d); return np.sin(2 * np.pi * f * tt) * np.sin(np.pi * tt / d) ** 0.6
+    return (np.concatenate([w(hz("E6"), 0.14), np.zeros(int(0.05 * SR)), w(hz("C6"), 0.22)]) * gain).astype(np.float32)
+ALPINE = [("D2", "F#3", "A3", "D4"), ("A1", "E3", "G3", "C#4"), ("G1", "D3", "G3", "B3"), ("A1", "E3", "A3", "C#4")]   # D A7 G A
+def waltz(t0, t1, add, bpm=150, energy=0.5, chords=ALPINE, box=True):
+    """a light storybook waltz in 3/4: bass on 1, pizzicato-ish harp chords on 2 and 3, music-box tune on top"""
+    beat = 60 / bpm; b = 0
+    while t0 + b * 3 * beat < t1:
+        ch = chords[(b // 2) % len(chords)]; tb = t0 + b * 3 * beat
+        add(round_bass(ch[0], beat * 0.9, 0.3 + 0.1 * energy), tb, 0)
+        for k in (1, 2):
+            if tb + k * beat < t1:
+                for n in ch[1:]: add(harp(n, beat * 1.2, 0.06 + 0.04 * energy), tb + k * beat, 0.1)
+        if box and energy > 0.3:
+            n = ch[1 + b % (len(ch) - 1)]; add(music_box(n[:-1] + str(int(n[-1]) + 2), 1.0, 0.07 + 0.05 * energy), tb, -0.3)
+            if b % 2: add(music_box(ch[-1][:-1] + str(int(ch[-1][-1]) + 2), 0.8, 0.05), tb + 2 * beat, 0.3)
+        b += 1

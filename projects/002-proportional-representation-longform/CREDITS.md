@@ -122,3 +122,14 @@ Fact checks: Israel held 5 general elections Apr 2019 - Nov 2022; Italy's Meloni
 1946; Germany 5% threshold on the party vote; literacy 18.33% (1951) -> 74.04% (2011 census); Law Commission 170th report
 (1999): +25% seats by list PR; 132nd Amendment Bill: Lok Sabha up to 850, Lok Sabha vote 363-166 (two-thirds of those
 present and voting: 363/529 = 68.6%), Rajya Sabha 177-65 (LiveLaw, Bar & Bench). Date on the Sansad TV ticker: 01/12/26.
+
+## Part 6a (CHAPTER 7 · THE THOUGHT)
+| Used for | Source | Licence |
+|---|---|---|
+| Federal Palace, Bern (pop-up book) | Flooffy, Flickr 3769416836 | CC BY 2.0 |
+| Federal Palace, Bern, at night (pile) | jan.remund, Flickr (Openverse b2ec95ea) | CC BY 2.0 |
+| Baig's amendment to draft Article 61, 30 Dec 1948 ("fifteen ministers elected ... by proportional representation by means of a single transferable vote") | constitutionofindia.net/debates/30-dec-1948/ (capture) | public record |
+| Baig, 3 Jan 1949, quoting on Switzerland ("its first duty is to elect an Executive. The Swiss parliament is elected by proportional representation") | constitutionofindia.net/debates/03-jan-1949/ (capture) | public record |
+| Constituent Assembly photo | Wikimedia Commons "Indian_Constituent_Assembly.JPG" | public domain (India) |
+Fact checks: Swiss Federal Council = 7 members; "magic formula" since 1959 (2-2-2-1); composition since 2003/2015:
+SVP 2, SP 2, FDP 2, Centre (ex-CVP) 1; 2023 National Council vote: SVP 27.9%, SP 18.3%, FDP 14.3%, Centre 14.1%.

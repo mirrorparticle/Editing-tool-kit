@@ -1,5 +1,13 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 6a (CHAPTER 7 · THE THOUGHT)
+- Break picked from the words: "just a thought" = a THOUGHT BUBBLE that swells from an idea bulb into the title;
+  Switzerland = a POP-UP STORYBOOK (cardboard flats stand up from the page: scale-y from the base, e_back), with
+  Swiss props that carry facts (cuckoo clock counts 1959 -> today for "for decades"; a spirit level for "stable").
+- A new METRE is a strong sound break: the alpine waltz is in 3/4 after five parts in 4/4.
+- Always read the real debate before trusting a date in the VO: Baig's cabinet-by-PR amendment is 30 Dec 1948
+  (he cited Switzerland on 3 Jan 1949): show the real dates on screen, flag the VO.
+
 ## 2026-12-04: Part 5 (CHAPTER 6 · WOULD IT WORK HERE?) + Part 4 v2 with real pictures
 - Owner: "use more real pictures wherever suitable" (also asked to re-do Part 4): real photos now sit INSIDE the
   breaks too, not only on the pile: pixelated photo cards in the 8-bit game, a dimmed real chamber behind a seat chart,
