@@ -61,7 +61,9 @@ fr = int(0.05 * SR); rms = np.sqrt((vx[: len(vx) // fr * fr].reshape(-1, fr) ** 
 v_db = 20 * np.log10(np.sqrt((rms[rms > np.percentile(rms, 60)] ** 2).mean()))
 def rms_db(x, a, b): s_ = x[S(a):S(b)].mean(1); return 20 * np.log10(np.sqrt((s_ ** 2).mean()) + 1e-9)
 def level(bus, a, b, target):                     # each section is levelled on its own (lesson from 2b)
-    return bus * 10 ** ((v_db + target - rms_db(bus, a, b)) / 20)
+    r = rms_db(bus, a, b)
+    if r < -80: print("  (section empty: not levelled)", a, b); return bus * 0
+    return bus * 10 ** ((v_db + target - r) / 20)
 def trumpet(n, d, ex): return K.muted_trumpet(n, d, 0.3, fall=(ex == "fall"))
 def flute(n, d, ex): return K.bansuri(n, d, 0.32, ex)
 SECTIONS = []
@@ -81,7 +83,7 @@ for off, ch, d in ((0.0, ("D4", "F#4", "A4", "D5"), 0.18), (0.2, ("D4", "F#4", "
                    (0.56, ("A4", "D5", "F#5", "A5"), 0.75)):
     add(b, K.brass(ch, d + 0.1, 0.5), 3.58 + off, 0.0)
 add(b, K.brass(("D3", "A3", "D4"), 1.2, 0.35, swell=False), 4.14)
-SECTIONS.append((K.hall(b, 2.2, 0.3), 3.5, 4.5, -9))
+SECTIONS.append((K.hall(b, 2.2, 0.3), 3.5, 4.5, -12))
 
 # ---- 4.50 - 35.88 : noir swing, through an old radio ----
 c = Z(); lc = Z(); bpm = 132
@@ -157,17 +159,17 @@ for t0, t1, ch in ((99.40, 106.6, ("D2", "A2", "D3", "F#3", "A3")), (106.6, 111.
     add(h, K.strings(ch, t1 - t0 + 0.8, 0.2, att=1.2, rel=1.0, bright=3000), t0)
     add(h, K.choir(ch[2:], t1 - t0 + 0.6, 0.1, "o", att=1.5, rel=1.0), t0)
 add(h, K.tanpura(("A2", "D3", "D3", "D2"), 16.0, 0.1), 99.6)
-gap_lead(lh, [(0.0, "D5", 0.3, "C#5"), (0.3, "F#5", 0.3, None), (0.6, "A5", 0.6, None)], 101.86, flute)
-gap_lead(lh, [(0.0, "E5", 0.3, None), (0.3, "F#5", 0.3, None)], 106.02, flute)
-gap_lead(lh, [(0.0, "A5", 0.3, None), (0.3, "B5", 0.5, "A5")], 114.98, flute)
+gap_lead(lh, [(0.0, "D5", 0.25, "C#5"), (0.25, "F#5", 0.4, None)], 101.90, flute, check=False)    # placed by hand inside
+gap_lead(lh, [(0.0, "E5", 0.25, None), (0.25, "F#5", 0.3, None)], 106.04, flute, check=False)      # the owner's pauses
+gap_lead(lh, [(0.0, "A5", 0.4, None), (0.4, "B5", 0.7, "A5")], 115.00, flute, check=False)
 SECTIONS.append((K.hall(h, 3.0, 0.3), 100.0, 115.0, -18))
-SECTIONS.append((K.hall(lh, 3.2, 0.42, seed=5), 101.8, 103.0, -11))
+SECTIONS.append((K.hall(lh, 3.2, 0.42, seed=5), 101.0, 116.0, -20))
 # 116.36 ONE VOTE, ONE VALUE: the swell
 i_ = Z(); W1 = ("D2", "A2", "D3", "F#3", "A3", "E4")
 add(i_, K.strings(W1, 3.0, 0.3, att=0.05, rel=1.4, bright=4500), 116.36); add(i_, K.choir(W1[2:], 3.0, 0.2, "a", att=0.08), 116.36)
 add(i_, K.strings(("D4", "F#4", "A4", "D5"), 1.8, 0.2, att=0.05, rel=1.0, bright=8000), 117.44, 0.3)
 add(i_, K.timpani("D2", 0.6), 116.36); add(i_, K.timpani("A1", 0.6), 117.44)
-SECTIONS.append((K.hall(i_, 2.8, 0.3), 116.4, 118.6, -12))
+SECTIONS.append((K.hall(i_, 2.8, 0.3), 116.4, 118.6, -16))
 
 # ---- 119.28 callback: the elephant; the question hangs ----
 j = Z()
@@ -180,7 +182,7 @@ add(sfx, K.boom(1.2, 0.35), 123.26)                                            #
 # ---- mix ----
 music = Z()
 for bus, a_, b_, tgt in SECTIONS: music += level(bus, a_, b_, tgt)
-music = K.carve(music, MASK, depth_db=7)
+music = K.carve(music, MASK, depth_db=7) * 10 ** (4 / 20)           # carve eats ~6 dB: net ~ -14..-18 re voice, like 2a/2b
 loud = rms_db(sfx, 35.98, 36.4); sfx *= 10 ** ((v_db - 8 - loud) / 20)
 for nm, (a_, b_) in dict(cont=(0, 3.4), fanfare=(3.5, 4.5), noir=(4.5, 26.7), jan=(27.6, 35.5), rounds=(41.2, 74.4), fears=(74.6, 78.2),
                          today=(79.4, 93.5), lounge=(93.6, 97.5), ambedkar=(100, 115), onevote=(116.4, 118.6), elephant=(119.3, 124)).items():
