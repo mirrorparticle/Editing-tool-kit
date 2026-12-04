@@ -127,3 +127,10 @@ fused with Rahman colours: `K.bansuri` (meend slides, delayed vibrato) singing t
 Emotion map: wonder (wide chord) -> momentum (build) -> held breath (strings only) -> memory (tanpura/dhol) -> the
 owner's longest pause = the emotional peak (whole theme on bansuri) -> everything in -> hush -> UNRESOLVED sus chord
 as the cliffhanger into the next part. Check the band balance (not only dark lows): violins high + shaker for air.
+
+## A period chapter gets the period's sound (Part 3, 1949: "a different mood, the same quality")
+When the picture changes era (newsreel), the music changes with it: newsreel brass fanfare + timpani for the title,
+a noir/swing trio (`sound_kit.swing`) through `old_radio` for the archive section, a muted trumpet for theme licks in
+the owner's gaps, ring bells for "rounds". When the picture returns to today, the music returns to today (jazz-hop =
+`hiphop_beat` with `JAZZ_BRIGHT` chords) so the two worlds are linked by harmony. Emotional peaks (Ambedkar) still use
+the strings + choir + bansuri theme: the channel's voice stays the same under every costume.

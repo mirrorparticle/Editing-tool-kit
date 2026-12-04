@@ -554,3 +554,110 @@ def epic(t0, t1, add, bpm=104, energy=0.6, chords=EPIC, ost=True, strings_on=Tru
             if drums and energy > 0.85 and st in (13, 14, 15) and b % 2 == 1: add(taiko(0.2, False), t, 0.3 * (st - 14))
             if energy > 0.5: add(hat(0.07 + 0.1 * energy * (1.0 if st % 4 == 2 else 0.6)), t, 0.35 if st % 2 else -0.35)   # modern 16th shaker
             if dhol_on and st % 2 == 0: add(dhol(0.22 + 0.15 * energy, st in (0, 6, 10)), t + (0.02 if st % 4 == 2 else 0), 0.15)
+
+# ---------- NEWSREEL + NOIR-JAZZ kit (owner, Part 3: "music also can be in a different mood now, but the quality same") ----------
+# 1940s newsreel brass + timpani, a noir/swing jazz trio (walking upright bass, brushes, ride, piano comping),
+# a harmon-muted trumpet for the theme licks, vibraphone, boxing bell, an 'old radio' bus. All synthesized: ours.
+JAZZ_NOIR = [("D2", "F3", "A3", "B3", "E4"), ("Bb1", "Ab3", "D4", "F4", "G4"), ("E2", "D3", "G3", "Bb3", "C4"), ("A1", "G3", "C#4", "F4", "Bb4")]   # Dm6/9  Bb13  Em7b5  A7b9
+JAZZ_BRIGHT = [("D2", "F#3", "A3", "C#4", "E4"), ("B1", "A3", "D#4", "F#4", "G#4"), ("E2", "D3", "G3", "B3", "D4"), ("A1", "G3", "C#4", "E4", "B4")]   # Dmaj9  B13  Em9  A13
+def upright(note, d=0.5, gain=0.5):
+    """upright bass: low pluck + a round sine fundamental, finger thump, quick-ish decay"""
+    tt = t_(d); f = hz(note); ph = 2 * np.pi * f * tt
+    body = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.exp(-tt / 0.45)
+    thump = fft_filter(rng.standard_normal(len(tt)), 60, 600) * env_exp(d, 0.012) * 0.6
+    return (np.tanh(1.2 * (body + thump)) * np.minimum(1, tt / 0.004) * np.minimum(1, (d - tt) / 0.04) * gain).astype(np.float32)
+def brush(gain=0.2, sweep=False):
+    """brush on a snare: a short slap (sweep=False) or a long swish (sweep=True)"""
+    d = 0.32 if sweep else 0.14; tt = t_(d); n = fft_filter(rng.standard_normal(len(tt)), 1200, 7000)
+    e = np.sin(np.pi * tt / d) ** 1.5 if sweep else np.minimum(1, tt / 0.004) * np.exp(-tt / 0.05)
+    return (n * e * gain).astype(np.float32)
+def ride(gain=0.12, bell_=False):
+    """jazz ride cymbal: inharmonic metal + airy wash"""
+    d = 1.1; tt = t_(d); f0 = 520 if not bell_ else 760
+    m = sum(np.sin(2 * np.pi * f0 * r * tt + r) * a for r, a in ((1, 0.5), (1.48, 0.4), (2.31, 0.35), (3.73, 0.3), (5.1, 0.25), (7.9, 0.2)))
+    w = fft_filter(rng.standard_normal(len(tt)), 5000, 14000)
+    return ((m * 0.3 * np.exp(-tt / 0.5) + w * np.exp(-tt / 0.35)) * np.minimum(1, tt / 0.001) * gain).astype(np.float32)
+def jpiano(notes, d=0.3, gain=0.18):
+    """jazz piano comp: a short chord stab (left-hand voicing), slightly rolled"""
+    out = np.zeros(int((d + 0.5) * SR), np.float32)
+    for i, n in enumerate(notes):
+        x = piano_dry(n, d + 0.45, gain / len(notes) ** 0.5); s = int(i * 0.006 * SR); out[s:s + len(x)] += x[:len(out) - s]
+    return out
+def muted_trumpet(note, d=0.4, gain=0.25, fall=False, bend_in=True):
+    """harmon-muted trumpet (the noir 'wah' colour): buzzy saw through a nasal formant, scoop in, vibrato, optional fall-off"""
+    tt = t_(d); f = np.full(len(tt), hz(note))
+    if bend_in: f *= 2 ** (-0.6 / 12 * np.exp(-tt / 0.05))
+    if fall: f *= 2 ** (-5 / 12 * np.clip((tt - d * 0.6) / (d * 0.4), 0, 1) ** 2)
+    f *= 1 + 0.005 * np.sin(2 * np.pi * 5.5 * tt) * np.clip((tt - 0.15) / 0.2, 0, 1)
+    ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
+    y = fft_filter(saw, 900, 2600) * 1.4 + fft_filter(saw, 2600, 5200) * 0.4
+    a = np.minimum(1, tt / 0.03) * np.minimum(1, np.maximum(0, d - tt) / 0.06)
+    return (np.tanh(1.5 * y) * a * gain).astype(np.float32)
+def brass(notes, d=0.6, gain=0.35, swell=False):
+    """newsreel brass section stab / fanfare chord: bright saws with a fast brightness envelope"""
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes: x += _saws(hz(n), tt, 3, 0.08)
+    a = (np.minimum(1, tt / 0.5) ** 2 if swell else np.minimum(1, tt / 0.015)) * np.minimum(1, np.maximum(0, d - tt) / 0.08)
+    br = fft_filter(x, 150, 2400) + fft_filter(x, 2400, 7000) * (0.6 * np.exp(-tt / 0.15) + 0.15)
+    return (np.tanh(1.3 * br / len(notes) ** 0.5) * a * gain).astype(np.float32)
+def timpani(note="D2", gain=0.6, roll=0.0):
+    """orchestral timpani hit (or a roll of `roll` seconds ending in a hit)"""
+    def hit(g):
+        d = 1.6; tt = t_(d); f = hz(note) * (1 + 0.04 * np.exp(-tt / 0.08))
+        x = sum(np.sin(2 * np.pi * f * r * tt) * a for r, a in ((1, 1), (1.5, 0.5), (1.98, 0.3), (2.44, 0.15))) * np.exp(-tt / 0.6)
+        return (x + fft_filter(rng.standard_normal(len(tt)), 80, 1500) * env_exp(d, 0.01) * 0.5) * g
+    if roll <= 0: return (np.tanh(hit(1.0)) * gain).astype(np.float32)
+    out = np.zeros(int((roll + 1.6) * SR)); k = 0
+    for t in np.arange(0, roll, 0.055):
+        g = 0.15 + 0.6 * (t / roll) ** 1.5; s = int(t * SR); h = hit(g * (0.85 + 0.3 * rng.random())); out[s:s + len(h)] += h[:len(out) - s]
+    h = hit(1.0); s = int(roll * SR); out[s:s + len(h)] += h[:len(out) - s]
+    return (np.tanh(out) * gain).astype(np.float32)
+def vibes(note, d=1.2, gain=0.22, trem=5.5):
+    """vibraphone: sine + 4th partial, motor tremolo (the lounge colour)"""
+    tt = t_(d); f = hz(note)
+    x = (np.sin(2 * np.pi * f * tt) * np.exp(-tt / 1.0) + 0.3 * np.sin(2 * np.pi * f * 3.98 * tt) * np.exp(-tt / 0.2))
+    return (x * (1 - 0.35 * (0.5 + 0.5 * np.sin(2 * np.pi * trem * tt))) * np.minimum(1, tt / 0.002) * gain).astype(np.float32)
+def ring_bell(gain=0.5, n=2):
+    """boxing ring bell: ding-ding"""
+    out = np.zeros(int((0.25 * n + 1.6) * SR), np.float32)
+    for k in range(n):
+        x = bell(gain, 1046) + bell(gain * 0.6, 1568); s = int(k * 0.22 * SR); out[s:s + len(x)] += x[:len(out) - s]
+    return out
+def old_radio(bus, amount=1.0, crackle_gain=0.02):
+    """1940s speaker: band-limit 220-4200 Hz, light saturation, record crackle (operates on an (N,2) bus)"""
+    y = np.stack([fft_filter(bus[:, c], 220, 4200) for c in range(2)], 1)
+    y = np.tanh(1.6 * y) / 1.2; y = y.mean(1, keepdims=True) * np.ones((1, 2))       # mono, like the era
+    cr = crackle(len(bus) / SR, crackle_gain)[:len(bus)]
+    out = bus * (1 - amount) + (y + cr[:, None]) * amount
+    return out.astype(np.float32)
+def swing(t0, t1, add, bpm=132, energy=0.6, chords=JAZZ_NOIR, bass=True, drums=True, comp=True, bars_per_chord=1, ride_on=True):
+    """noir/swing jazz trio: walking upright bass (4 to the bar, chromatic approach to the next root), ride in the
+    swing pattern, brushes on 2 and 4 (+ sweeps), piano comping on the 'Charleston' (1, and-of-2) by energy."""
+    beat = 60 / bpm; bar = 4 * beat; sw = beat * 2 / 3      # swung 8th: 2/3 of the beat
+    nb = int(np.ceil((t1 - t0) / bar))
+    for b in range(nb):
+        tb = t0 + b * bar; ch = chords[(b // bars_per_chord) % len(chords)]; nx = chords[((b + 1) // bars_per_chord) % len(chords)]
+        r = ch[0]; rr = r[:-1] + "2" if r[-1] == "1" else r
+        if bass and energy > 0.15:
+            line = [rr, ch[1][:-1] + "2" if ch[1][-1] == "3" else ch[1], ch[2][:-1] + "2" if ch[2][-1] == "3" else ch[2], None]
+            nr = nx[0][:-1] + "2" if nx[0][-1] == "1" else nx[0]; f_ap = hz(nr) * 2 ** (1 / 12)           # approach: a half step above
+            for k, n in enumerate(line):
+                t = tb + k * beat
+                if t >= t1: break
+                add(upright(n if n else f_ap_note(f_ap), beat * 0.95, 0.42 + 0.12 * energy), t, -0.1)
+        for k in range(4):
+            t = tb + k * beat
+            if t >= t1: break
+            if drums and ride_on and energy > 0.25:
+                add(ride(0.07 + 0.06 * energy), t, 0.35)
+                if k in (1, 3) and t + sw < t1: add(ride(0.05 + 0.04 * energy), t + sw, 0.35)   # ding, ding-ga, ding...
+            if drums and k in (1, 3): add(brush(0.10 + 0.12 * energy), t, -0.15)
+            if drums and k == 0 and energy > 0.3: add(brush(0.05 + 0.06 * energy, True), t, -0.25)
+            if drums and k == 0 and energy > 0.6: add(soft_kick(0.25), t, 0)
+        if comp and energy > 0.3:
+            for t in (tb, tb + beat + sw):
+                if t < t1: add(jpiano(ch[1:], 0.28, 0.12 + 0.12 * energy), t, 0.2)
+def f_ap_note(f):
+    """nearest note name for a frequency (for the walking bass's approach note)"""
+    names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; m = int(round(69 + 12 * np.log2(f / 440)))
+    return names[m % 12] + str(m // 12 - 1)

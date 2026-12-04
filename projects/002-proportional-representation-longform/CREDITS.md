@@ -67,3 +67,19 @@ votes / ALL registered voters; only 4 of 543 winners above 50% in 2014. Hemicycl
 Fact checks: BJP 2014 31.0% / 282 of 543 (51.9%); 2019 37.36% / 303 (55.8%); 2024 36.56% / 240 (44.2%); Congress 1984
 404 of 514 seats polled in Dec 1984 (78.6%, "about three quarters"); ~48% (ECI, Dec 1984 polls; Wikipedia's 49.10%
 includes the 1985 polls). "CASE FILE 1949" is a drawn graphic, not a document.
+
+## Part 3 (CHAPTER 4 · 1949)
+| Used for | Source | Licence |
+|---|---|---|
+| The Constituent Assembly in session (newsreel + print on the pile) | Wikimedia Commons, "Indian_Constituent_Assembly.JPG" | public domain (India, pre-1958 photo) |
+| Dr B. R. Ambedkar portrait (quote card) | Wikimedia Commons, "Dr._Bhimrao_Ambedkar.jpg" | public domain (India) |
+| Parliament House / Council House photo | Deepak Gupta (Wikimedia Commons, already used in Part 1) | CC BY-SA |
+| Debates 4 Jan 1949 (Baig's amendment; "sections having different views ... returned"; "accepted yesterday ... Council of States") | constitutionofindia.net/debates/04-jan-1949/ (screen captures) | quoted for commentary (Constituent Assembly Debates are public record) |
+| Article 80(4), Article 55(3) | constitutionofindia.net/articles/... (screen captures) | Constitution of India: public record |
+| Ambedkar, 25 Nov 1949 ("one man one vote and one vote one value") | constitutionofindia.net/debates/25-nov-1949/ | public record |
+Fact checks: 1951 census literacy 18.33% ("fewer than one in five"); Rajya Sabha by PR-STV (Art. 80(4)); President by
+PR-STV (Art. 55(3)); Vice-President by PR-STV (Art. 66(1)). Spelling on screen: "Mahboob Ali Baig" (the Debates' spelling).
+OPEN FLAGS for the owner: (1) the line "he told the House he knew it wasn't in favour" is NOT on the 4 Jan 1949 page we
+captured: it is shown as a paraphrase without quote marks; send me the date if you have it. (2) Ambedkar's verbatim
+words are "one man one vote and one vote one value"; the VO says "one man, one vote and one value": the card shows the
+verbatim text. (3) No free photo of Baig: he is named over the Assembly photo, never drawn as a likeness.

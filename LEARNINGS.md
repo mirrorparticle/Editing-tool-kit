@@ -1,5 +1,18 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 3 "funkier, more quirk, break patterns and get back" (CHAPTER 4 · 1949)
+- PATTERN BREAK that is RELEVANT: the year IS the style. 1949 plays as a 1940s newsreel (p3_content.newsreel(): sepia,
+  flicker, gate weave, scratches, dust, vignette, rounded gate; intertitles; film-leader countdown; Art-Deco sunburst).
+  Get BACK to the pattern with a motivated exit: THE END? card -> the film burns through to the desk on the VO's turn.
+- Keep the researcher in the present: research windows stay in COLOUR on top of the sepia world.
+- A list of reasons = BOXING ROUNDS (bell + round card + slam title): turns a list into a fight, and the bell is a
+  sound ON the hit word, not in a pause.
+- "He lost." = the hardest cut: black frame + one stamp + tape-stop silence. Use once per video.
+- NEW sound kit (sound_kit.py): JAZZ_NOIR / JAZZ_BRIGHT chords, upright, brush, ride, jpiano, muted_trumpet, brass,
+  timpani (with roll), vibes, ring_bell, old_radio (bus), swing() (walking bass + ride + brushes + Charleston comp).
+- Mixing: level each music section on its own window (SECTIONS list in p3_score.py) instead of one global gain.
+- Quotes: show the VERBATIM source text even when the VO paraphrases, and flag the difference to the owner.
+
 ## 2026-12-04: Part 2a rescored + Part 2b built ("this music is good ... for 2a as well ... bring real pictures")
 - One music language across a chapter pair: 2a now uses the 2b epic kit (same 104 BPM, same theme) so the join flows.
 - doc_capture: Wikipedia hover previews (.mwe-popups) covered the infobox when the cursor crossed a link -> hidden by CSS.
