@@ -1,0 +1,74 @@
+{
+ "name": "Part 2a",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "order": 4,
+ "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/content_2a.mp4",
+ "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/stems/Voice_over_part_2a (head+tail trimmed).wav",
+ "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/stems/music.wav",
+ "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/stems/sfx.wav",
+ "end": 91.6333,
+ "beats": [
+  [
+   0,
+   "how often - the real number"
+  ],
+  [
+   5.8833,
+   "CHAPTER 2 THE DATA card"
+  ],
+  [
+   7.4133,
+   "ADR 2014 - 331 of 543"
+  ],
+  [
+   27.8333,
+   "61 pct of parliament"
+  ],
+  [
+   31.3933,
+   "2024 - 263 of 542"
+  ],
+  [
+   39.4533,
+   "every party - 58 86 31"
+  ],
+  [
+   54.6733,
+   "voted against the person"
+  ],
+  [
+   66.4333,
+   "even worse - who turned up"
+  ],
+  [
+   75.8733,
+   "count every registered voter - 4 MPs"
+  ],
+  [
+   90.1533,
+   "Four"
+  ]
+ ],
+ "voice_splits": [
+  6.233,
+  13.633,
+  30.133,
+  38.533,
+  51.033,
+  53.933,
+  65.633,
+  69.633,
+  75.133,
+  89.133
+ ],
+ "photos": [
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/0210cbb3.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/6b997887.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/5a02df90.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/014bf49e.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/9fec62e1.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/71f5148b.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/774c7484.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/35b1ec4f.jpg"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "name": "Part 2b",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "order": 5,
+ "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2b/content_2b.mp4",
+ "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2b/stems/Voice_over_part_2b.wav",
+ "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2b/stems/music.wav",
+ "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2b/stems/sfx.wav",
+ "end": 59.6667,
+ "beats": [
+  [
+   0,
+   "zoom out - CHAPTER 3 VOTES vs SEATS"
+  ],
+  [
+   3.94,
+   "2014 - 31 pct votes 52 pct seats"
+  ],
+  [
+   11.46,
+   "2019 - 37 56"
+  ],
+  [
+   18.1,
+   "2024 - seats fall to 44"
+  ],
+  [
+   25.26,
+   "same votes - different power"
+  ],
+  [
+   30.2,
+   "not about one party"
+  ],
+  [
+   34.3,
+   "1984 - Congress 400 plus seats"
+  ],
+  [
+   45.34,
+   "hall of fame - pause"
+  ],
+  [
+   48.14,
+   "every side - both ends"
+  ],
+  [
+   52.36,
+   "who chose this system"
+  ]
+ ],
+ "voice_splits": [
+  3.5,
+  11.0,
+  17.7,
+  25.0,
+  29.8,
+  33.5,
+  46.5,
+  56.3
+ ],
+ "photos": [
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/7754da22.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/fccbf28c.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/658ea5d0.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/a60f3e1e.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/ecd53ed9.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/photos/500f5978.jpg"
+ ]
+}
