@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-04: RULE: break patterns often, in different ways, then come back (owner)
+- Visual AND sound patterns. A different kind of break each time, relevant to the content, with a motivated return
+  to the base pattern. Menu + rotation log in docs/PATTERN_BREAKS.md; CLAUDE.md has the rule. Check the log before
+  pitching each part.
+- Part 3 kit (order 6) packed: master sim ALL PASS with 6 parts (FULL VIDEO 418.6 s).
+
 ## 2026-12-04: Part 3 "funkier, more quirk, break patterns and get back" (CHAPTER 4 · 1949)
 - PATTERN BREAK that is RELEVANT: the year IS the style. 1949 plays as a 1940s newsreel (p3_content.newsreel(): sepia,
   flicker, gate weave, scratches, dust, vignette, rounded gate; intertitles; film-leader countdown; Art-Deco sunburst).

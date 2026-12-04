@@ -1,0 +1,104 @@
+{
+ "name": "Part 3",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "order": 6,
+ "video": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p3/content_3.mp4",
+ "voice": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p3/stems/Voice_over_part_3.wav",
+ "music": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p3/stems/music.wav",
+ "sfx": "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p3/stems/sfx.wav",
+ "end": 124.6667,
+ "beats": [
+  [
+   0,
+   "case file opens - film leader"
+  ],
+  [
+   3.0,
+   "CHAPTER 4 1949 newsreel title"
+  ],
+  [
+   4.5,
+   "Mahboob Ali Baig - amendments"
+  ],
+  [
+   14.16,
+   "his argument - small groups no voice"
+  ],
+  [
+   26.78,
+   "January 1949 - brought it back"
+  ],
+  [
+   35.88,
+   "He lost - LOST stamp"
+  ],
+  [
+   37.3,
+   "the case against PR - 3 rounds"
+  ],
+  [
+   40.08,
+   "ROUND 1 literacy"
+  ],
+  [
+   51.64,
+   "ROUND 2 stability"
+  ],
+  [
+   61.26,
+   "ROUND 3 division"
+  ],
+  [
+   74.6,
+   "reasonable fears in 1949"
+  ],
+  [
+   78.22,
+   "THE END - film burns back to the desk"
+  ],
+  [
+   81.24,
+   "didnt reject PR - used it"
+  ],
+  [
+   93.64,
+   "PR lounge - not for us"
+  ],
+  [
+   99.58,
+   "Ambedkar 25 Nov 1949"
+  ],
+  [
+   116.36,
+   "one vote one value"
+  ],
+  [
+   119.28,
+   "back to the elephant - value 0"
+  ]
+ ],
+ "voice_splits": [
+  4.0,
+  14.0,
+  26.2,
+  35.5,
+  37.0,
+  40.0,
+  51.5,
+  61.0,
+  74.3,
+  78.0,
+  81.0,
+  86.2,
+  93.3,
+  99.2,
+  106.3,
+  116.1,
+  119.0
+ ],
+ "photos": [
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/real1b/Indian_Constituent_Assembly.JPG",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/real3/ambedkar.jpg",
+  "/tmp/claude-0/-home-user/46e372ba-c654-5ea5-a556-c8a7a4a36797/scratchpad/p2a/assets/real/parl_deepak.jpg"
+ ]
+}

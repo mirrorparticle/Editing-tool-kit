@@ -55,6 +55,12 @@ The video must feel like **a human is researching the story and finding things o
 - **Update this repo whenever we learn a new motion-graphics, editing or analysis skill**:
   new template / tool / rule → code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, then commit + push.
 
+## Break the pattern, then come back (owner's rule, 2026-12-04)
+Viewers get bored of any pattern. In every part, **break the visual AND sound patterns often, in DIFFERENT ways each
+time, then return to the base pattern** (our desk + gag box + evidence pile; our groove/theme). A break must be
+unexpected but RELEVANT to the story (the year, the idea, the joke). Never reuse the same break twice in a row.
+Menu + rotation log: `docs/PATTERN_BREAKS.md` (check which breaks earlier parts used before pitching a new part).
+
 ## Maps of India: ALWAYS the official boundary (owner's rule, 2026-12-03)
 Every India map (any video, any style) shows the shape India officially uses: **including Pakistan-occupied
 Kashmir (PoK/Gilgit-Baltistan) and Aksai Chin**. Never use a default world map (Natural Earth "de facto",
