@@ -1,5 +1,12 @@
 # Learnings log (newest first)
 
+## 2026-12-04: the FULL-VIDEO Premiere handoff (owner: "video however you give it, but voice / music / effects separate")
+- tools/make_full_premiere.py: V1 = all part videos joined frame-exact (video-only concat FILTER; the concat DEMUXER
+  adds frames when a part's audio runs longer than its picture), A1 Voice (untouched), A2 Music, A3 Effects, a marker
+  per part. Each part's sound starts on its own first frame. Music stem = mix - voice - effects = the music exactly as
+  heard (ducking included). Check: stems sum ~ approved mix (corr > 0.99), frame count = sum of the parts.
+- FCP XML pathurl: keep the drive colon ("file://localhost/G:/..."), never "G%3A".
+
 ## 2026-12-04: THE GLIMPSE v4 (owner: "I am not looking great ... shorter ... best frames ... guitar in frame ... straight")
 - Shorter is more flattering AND more suspenseful: use only the best ~2.5 s (eye contact), not the whole clip.
 - Show a person on the TV from the STRAIGHT-ON view; a 3/4 view skews the face. Crop 16:9 footage to the glass shape

@@ -1,0 +1,57 @@
+{
+ "name": "002 FULL",
+ "win_root": "G:/Claude Projects/002 Proportional Representation",
+ "parts": [
+  {
+   "name": "Part 1a",
+   "mp4": "<scratch>/rm/Part 1a v2.mp4",
+   "stems": "<scratch>/rm/m1a"
+  },
+  {
+   "name": "Part 1b",
+   "mp4": "<scratch>/rm/Part 1b v2.mp4",
+   "stems": "<scratch>/rm/m1b"
+  },
+  {
+   "name": "Part 1c",
+   "mp4": "<scratch>/rm/Part 1c v2.mp4",
+   "stems": "<scratch>/rm/m1c"
+  },
+  {
+   "name": "Part 2a",
+   "mp4": "<scratch>/rm/Part 2a v2.mp4",
+   "stems": "<scratch>/rm/m2a"
+  },
+  {
+   "name": "Part 2b",
+   "mp4": "<scratch>/rm/Part 2b v2.mp4",
+   "stems": "<scratch>/rm/m2b"
+  },
+  {
+   "name": "Part 3",
+   "mp4": "<scratch>/p3/Part 3.mp4",
+   "stems": "<scratch>/p3/stems"
+  },
+  {
+   "name": "Part 4",
+   "mp4": "<scratch>/p4/Part 4 v2.mp4",
+   "stems": "<scratch>/p4/stems"
+  },
+  {
+   "name": "Part 5",
+   "mp4": "<scratch>/p5/Part 5.mp4",
+   "stems": "<scratch>/p5/stems"
+  },
+  {
+   "name": "Part 6a",
+   "mp4": "<scratch>/p6/Part 6a.mp4",
+   "stems": "<scratch>/p6/stems"
+  },
+  {
+   "name": "Part 6b",
+   "mp4": "<scratch>/p7/Part 6b.mp4",
+   "stems": "<scratch>/p7/stems"
+  }
+ ],
+ "crf": 22
+}
