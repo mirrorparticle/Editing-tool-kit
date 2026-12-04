@@ -147,7 +147,7 @@ add(sfx, K.thud(0.7), 44.54)                                            # "shelf
 add(sfx, K.swish(0.25), 44.92, 0.2); add(sfx, K.bell(0.5), 45.02, 0.1)
 
 # ---- bus FX, silences, levels ----
-music = K.lofi(music).astype(np.float32)
+music = (K.hall(K.lofi(music, 0.0, 16000, 0.004), 1.6, 0.14) if os.environ.get("MODERN") else K.lofi(music)).astype(np.float32)   # MODERN (remaster 2026-12-04): no tape wobble, open top, short hall
 for a_, b_ in ((8.57, 10.40), (25.64, 26.30), (27.9, 29.15), (44.92, DUR)):   # silence stays silent (after the tape bus)
     music[S(a_):S(b_)] = 0
 music = K.carve(music, MASK)                                            # out of the voice's band while it talks

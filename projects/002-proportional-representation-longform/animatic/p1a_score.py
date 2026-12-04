@@ -140,7 +140,7 @@ add(sfx, K.thud(0.8), 20.42)                           # the elephant hits the f
 for k, t in enumerate([21.1, 21.22, 21.31, 21.47, 21.58, 21.72, 21.8, 21.95]): add(sfx, K.type_click(0.12), t)
 
 # ---- write stems + preview mix (voice untouched; music ducks under the voice) ----
-music = K.lofi(music).astype(np.float32)               # desi LO-FI: tape wobble, warm top, crackle
+music = (K.hall(K.lofi(music, 0.0, 16000, 0.004), 1.6, 0.14) if os.environ.get("MODERN") else K.lofi(music)).astype(np.float32)   # MODERN (remaster 2026-12-04): no tape wobble, open top, short hall
 for a_, b_ in ((6.72, 8.86), (15.32, 17.9), (11.80, 13.34)):   # keep the hard stops hard after the tape bus
     music[S(a_):S(b_)] = 0
 # levels are set RELATIVE TO THE VOICE (which is never touched): music bed ~15 dB under the speech,

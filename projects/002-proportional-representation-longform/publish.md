@@ -1,0 +1,68 @@
+# 002 · Publishing package (title, thumbnail, description, growth plan) · 2026-12-04
+
+Full video (sketch v1): 11:45. Channel: **Unkempt**.
+
+## Title (pick one; ⭐ = recommendation)
+| # | Title | Why |
+|---|---|---|
+| ⭐1 | **2.3 Crore Votes. 0 Seats. How India Actually Elects Its Government** | A shocking, TRUE number contrast that makes people click to resolve it; the second half carries search ("how India elects"). |
+| 2 | 31% of the Votes, a Full Majority: India's Election Has a Design Flaw | Data hook; "design flaw" = curiosity without naming a party |
+| 3 | Your Vote Isn't Equal. Here's Why (Since 1949) | Personal ("your"), pairs with thumbnail C |
+| 4 | The 1949 Decision That Still Decides Who Rules India | History hook, good for the storytelling brand |
+| 5 | Why Most of India's MPs Won With Less Than Half the Votes | Pure search/explainer title, the safest for SEO |
+
+Rules used: under 70 characters, a number, a question the video answers, no party named, no clickbait the video does not pay off.
+A/B test: upload with title 1 + thumbnail A; if CTR < 4 % after 48 h, switch to title 2 + thumbnail B (YouTube "Test & compare" can test 3 thumbnails at once: use A, B, C).
+
+## Thumbnail (files: thumb_A/B/C, 1280x720)
+- ⭐ **A · "2.3 CRORE VOTES | 0 SEATS"**: real voters' queue (CC BY-SA, credited in the description) vs a giant red 0 + our paper elephant. The 0 still reads at phone size.
+- B · "31% → FULL MAJORITY · HOW?": Parliament House behind, the most "explainer" look.
+- C · "YOUR VOTE ISN'T EQUAL · SINCE 1949": the signature TV with ONE VOTE. ONE VALUE. on its screen: the most "brand" look (builds a recognisable series style).
+Neutrality: the elephant is our running character from Part 1 (the 2014 example); the title names no party.
+
+## Description (paste)
+In 2014, 2.3 crore Indians pressed the same button. They elected nobody. In the same election, 31% of the votes won a full majority.
+This isn't about one party: it's how our voting system, first past the post, is designed. I went through the Election Commission's numbers, ADR's reports and the Constituent Assembly debates of 1949 to find out who chose this system, what the alternatives are, and whether it could ever change.
+
+Should India switch? Tell me in the comments.
+
+CHAPTERS
+0:00 2.3 crore votes, 0 seats
+0:21 This was no accident
+1:05 Chapter 1 · First past the post
+2:27 Chapter 2 · The data
+3:55 Chapter 3 · Votes vs seats
+4:52 Chapter 4 · 1949
+6:57 Chapter 5 · The alternative
+8:22 Chapter 6 · Would it work here?
+9:55 Chapter 7 · The thought
+10:28 So, where are we?
+(chapter times are from sketch v1: re-check them after the final cut in Premiere)
+
+SOURCES (all shown on screen)
+Election Commission of India: results.eci.gov.in · ADR, Lok Sabha 2014 vote-share report and 2024 analysis · Wikipedia: 1984, 2014, 2019, 2024 Indian general elections · Constituent Assembly Debates (4 Jan 1949, 30 Dec 1948, 3 Jan 1949, 25 Nov 1949), constitutionofindia.net · Law Commission of India, 170th Report (1999) · Sansad TV (Lok Sabha) · LiveLaw.
+PHOTOS: see the credits list (CREDITS.md) → paste the photo lines (author, source, licence) here.
+Music and sound: original, made for this channel.
+
+#India #Elections #Democracy
+
+## Pinned comment (post right after publishing)
+"Ambedkar promised one vote, one value. 75+ years later: should India switch to proportional representation, a mixed system, or keep first past the post? Reply with your one-line answer 👇 (I read all of them, and the best arguments go into the next video.)"
+
+## Tags
+first past the post, proportional representation, Indian elections, Lok Sabha, election system India, vote share vs seats, 2024 election, Ambedkar one vote one value, Constituent Assembly debates, electoral reform India, MMP
+
+## Making it travel (the plan)
+1. Shorts from the video (script-v3.md lists them): "2.3 crore votes, 0 seats" (Part 1a, 0:00-0:21, already a perfect 20-s hook), "31% = full majority", "Only 4 MPs out of 543", "He lost (1949)", "One vote, one value". Post one a day for 5 days BEFORE + after the upload, each ending "full story on the channel" (link the long video as the Short's related video).
+2. Upload time: Saturday/Sunday 6-8 pm IST (Indian audience on phones).
+3. First 24 h: share the TV-open clip + the end card to WhatsApp/X/Reddit (r/india, r/IndianPolitics: post as a discussion question, not a link drop).
+4. End screen: next video + subscribe (elements sit on the right, clear of the TV).
+5. Reply to every comment in the first 48 h (comments = the "Tell me in the comments" loop).
+6. After upload: analytics/002.md (retention dips, CTR) → LEARNINGS (docs/ANALYTICS.md).
+
+## Channel name
+**Unkempt** works: one word, memorable, ownable, and it literally describes our look (a messy researcher's desk, kraft paper, pinned evidence: "unkempt" = untidy but real). What it does NOT say is the topic, so carry that in the tagline + banner:
+- Handle: @UnkemptStories (or @unkempt.in if taken)
+- Tagline: "Messy questions. Real sources." / "The untidy truth, one story at a time."
+- Keep the TV open + the evidence desk as the channel's visual signature (every video opens on the TV).
+Alternatives only if Unkempt is taken/confusing: "Paper Trail", "The Evidence Desk", "Loose Threads".

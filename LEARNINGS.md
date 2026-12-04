@@ -1,5 +1,21 @@
 # Learnings log (newest first)
 
+## 2026-12-04: REMASTER of Parts 1a-2b (owner: apply the later rules to the early parts, then sketch the full video)
+- Don't rebuild approved parts: `animatic/remaster_early.py` reads the APPROVED preview frames and draws only the
+  break windows on top (timing, continuity and first/last frames stay identical). 12 breaks, each relevant:
+  1a Sri Lanka = full-screen real Colombo photo; 1b crash-zoom "56 PAGES", FREEZE "WAIT. SOMEBODY ARGUED AGAINST IT?",
+  real govt-files photo "STILL ON THE SHELF"; 1c real photo-finish "FIRST PAST THE POST", black TEXT beat "THE OTHER
+  65% ?", PHOTO-FINISH freeze "CLOSE RACE"; 2a crash-zoom "61%", the frame turns UPSIDE DOWN on "more against than
+  for", real crowd "COUNT EVERYONE"; 2b real Raisina Hill "SAME VOTES. DIFFERENT POWER.", zoom "THE BIG QUESTION".
+- Breaking on-twos: the base stays stop-motion (12 fps); every break moves SMOOTHLY at 30 fps (whips, pushes,
+  crash zooms) and then the stop-motion returns: the change of motion texture itself reads as a break.
+- Why the early music sounded dated: K.lofi() low-passes at 4.8 kHz + tape wobble. Re-rendered the same scores with
+  MODERN=1 (no wobble, open top, short hall) + `remaster_audio.py` (smile EQ, M/S width, parallel saturation, glue hall,
+  level-matched) + one SOUND break per visual break (under-water low-pass, crash whoosh + sub, scratch-stop,
+  tape-stop to silence, varispeed spin-down).
+- Full-video join: Parts 3-6 previews are mono, 1a-2b stereo -> concat filter with aresample + stereo.
+- Titles/thumbnails: projects/002-*/publish.md (true number contrast as the hook, no party named).
+
 ## 2026-12-04: Part 6b (CLOSING + OUTRO): how to END a video
 - Close the loop with the SIGNATURE: the video opened by diving into the owner's TV, so it ends by flying back OUT
   of the glass (the TV open track played in reverse) while a memory reel of the whole video flashes on the screen,
