@@ -2,10 +2,26 @@
 
 FINAL upload file: 11:33 ("Unkempt - 2.3 Crore Votes. 0 Seats (UPLOAD).mp4", studio voice, -14 LUFS). Channel: **Unkempt**.
 
-## FINAL CHOICE (2026-12-04)
-- Title: **2.3 Crore Votes. 0 Seats. How India Actually Elects Its Government** (61 characters)
-- Thumbnail: **thumb_A_votes_zero.jpg**; also load B and C into YouTube "Test & compare" (it picks the winner by watch time)
+## FINAL CHOICE (v2, 2026-12-04 evening, replaces the first pick)
+- Title: **2.3 Crore Votes, 0 Seats: Why Indian Votes Aren't Equal** (55 characters)
+- Thumbnail ⭐ **thumb_E_ambedkar.jpg** + Test & compare with **thumb_A2_votes_zero_stamp.jpg** and **thumb_D_your_vote_zero.jpg**
+  (YouTube shows each to a share of viewers and keeps the one with the most WATCH TIME).
 - Publish: **Sunday 6 Dec 2026, 6:30 PM IST** (upload Saturday as Private + Schedule; see "When to upload")
+
+## Thumbnails v2: why (research 2026-12-04)
+- One focal point, ideally a FACE: E uses Dr Ambedkar (public-domain portrait, the video's emotional core, his own words).
+- <= 4 words, huge contrast, tested at phone size (246x138): E, D, A2 all readable; the v1 split layouts were busier.
+- The title ADDS to the thumbnail: thumbnail = the promise ("one vote, one value?"), title = the shock number + the why.
+- Specific + true beats vague: a 3,357-video study found vague "curiosity" titles slightly under-perform; numbers the
+  video proves are our hook. D says "= 0?" (a question: it is true only for votes for a losing candidate).
+- F (31% -> 52% bars) is kept for the community post / Short 4 cover, not the video.
+| file | what | pair it with |
+|---|---|---|
+| ⭐ thumb_E_ambedkar | Ambedkar + ONE VOTE. ONE VALUE? + "STILL WAITING" | 2.3 Crore Votes, 0 Seats: Why Indian Votes Aren't Equal |
+| thumb_A2_votes_zero_stamp | the voters' queue + 2.3 CRORE VOTES + red stamp 0 SEATS | Why Indian Votes Aren't Equal (Since 1949) |
+| thumb_D_your_vote_zero | inked finger circled + YOUR VOTE = 0? | Why Your Vote Might Elect Nobody (India's Election Flaw) |
+| thumb_F_31_52 | 31% VOTES -> 52% SEATS bars over Parliament | 31% of Votes, 52% of Seats: The Flaw in How India Votes |
+Alt title (if E wins and you want to lean in): "Ambedkar Promised One Vote, One Value. 75 Years Later, We're Still Waiting" (73: long, test only).
 
 ## Title (pick one; ⭐ = recommendation)
 | # | Title | Why |
