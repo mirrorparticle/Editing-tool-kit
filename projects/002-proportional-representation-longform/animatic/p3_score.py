@@ -135,15 +135,15 @@ SECTIONS.append((K.hall(e, 2.4, 0.35), 74.6, 78.2, -17))
 add(sfx, K.needle_rip(K.fft_filter(K.rng.standard_normal(SR), 300, 4000) * 0.3, 0.38, 0.5), 78.30)
 add(sfx, K.whoosh(0.9, 0.35, 200, 2500), 78.55); add(sfx, K.crackle(0.8, 0.25), 78.6)   # the film burns
 f = Z()
-K.hiphop_beat(79.40, 84.70, A(f), 88, 0.65, K.JAZZ_BRIGHT)
-K.hiphop_beat(85.22, 93.50, A(f), 88, 0.72, K.JAZZ_BRIGHT)
+K.hiphop_beat(79.40, 84.70, A(f), bpm=88, energy=0.65, chords=K.JAZZ_BRIGHT)
+K.hiphop_beat(85.22, 93.50, A(f), bpm=88, energy=0.72, chords=K.JAZZ_BRIGHT)
 for t, n in ((86.56, "A5"), (91.28, "B5"), (92.40, "D6")): add(sfx, K.bell_hook(n, 0.5, 0.22), t, 0.2)    # one ding per PR card
 SECTIONS.append((K.hall(f, 1.2, 0.12), 79.4, 93.5, -15))
 add(sfx, K.scratch(f[S(80):S(81)].mean(1), 0.32, 0.35), 85.00)                 # drop back in on "used"
 
 # ---- 93.64 the PR LOUNGE: vibraphone; STOP on "for us" ----
 g = Z()
-K.hiphop_beat(93.50, 97.50, A(g), 88, 0.45, K.JAZZ_BRIGHT, bass=True, keys=False)
+K.hiphop_beat(93.50, 97.50, A(g), bpm=88, energy=0.45, chords=K.JAZZ_BRIGHT, bass=True, keys=False)
 for i, (o, n) in enumerate(((0.0, "F#5"), (0.36, "A5"), (0.72, "C#6"), (1.1, "E6"), (1.84, "D6"), (2.2, "B5"), (2.56, "A5"), (2.9, "F#5"))):
     add(g, K.vibes(n, 0.9, 0.2), 93.64 + o, 0.25)
 g = window(g, 93.5, 97.54, 0.05, 0.02)
@@ -171,7 +171,7 @@ SECTIONS.append((K.hall(i_, 2.8, 0.3), 116.4, 118.6, -12))
 
 # ---- 119.28 callback: the elephant; the question hangs ----
 j = Z()
-K.hiphop_beat(119.28, 122.70, A(j), 88, 0.5, K.JAZZ_BRIGHT, keys=True)
+K.hiphop_beat(119.28, 122.70, A(j), bpm=88, energy=0.5, chords=K.JAZZ_BRIGHT, keys=True)
 add(j, K.strings(SUS, 2.2, 0.26, att=0.02, rel=1.4), 122.76); add(j, K.choir(SUS[2:], 2.0, 0.16, "a", att=0.05), 122.76)
 add(j, K.muted_trumpet("B4", 0.9, 0.3, fall=False), 123.56, 0.15)              # after the last word: unresolved
 SECTIONS.append((K.hall(j, 2.0, 0.2), 119.3, 122.7, -15))
