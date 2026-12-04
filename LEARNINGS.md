@@ -1,5 +1,12 @@
 # Learnings log (newest first)
 
+## 2026-12-04: the FINAL UPLOAD master (owner: "studio quality voice, shouldn't sound different ... perfect balance for YouTube")
+- Raw voice stems sit near -33 LUFS (we never master unasked), so a sketch sounds ~20 dB quieter than YouTube (-14).
+- When asked: tools/studio_voice.py on the full voice stem (tone kept: within +-1 dB below 2.5 kHz, +2..3 dB presence/air),
+  then tools/master_youtube.py: re-align the voice (DeepFilterNet adds ~10 ms latency!), give music + effects the SAME
+  gain as the voice, -14 LUFS / < -1 dBTP with a transparent limiter (it touched 0.01 % of samples in 002).
+- Upload file must be < 400 MB to send: 2-pass ~3.9 Mbps H.264 slow + AAC 320k for an 11.5-min 1080p30 video.
+
 ## 2026-12-04: the FULL-VIDEO Premiere handoff (owner: "video however you give it, but voice / music / effects separate")
 - tools/make_full_premiere.py: V1 = all part videos joined frame-exact (video-only concat FILTER; the concat DEMUXER
   adds frames when a part's audio runs longer than its picture), A1 Voice (untouched), A2 Music, A3 Effects, a marker
