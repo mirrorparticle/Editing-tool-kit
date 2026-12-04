@@ -1,4 +1,7 @@
-# story-studio
+# Storytelling Toolkit
+
+My signature storytelling style, as a toolkit: everything Claude needs to make my videos without re-instructing.
+**New video? Start a new chat, attach the asset pack zip, and Claude follows `docs/HOW_WE_MAKE_A_VIDEO.md`.**
 
 Editing system for my storytelling channel: long-form and Shorts. Claude builds editable After
 Effects motion graphics, I assemble in Premiere. Everything we learn goes back into this repo.
@@ -6,6 +9,7 @@ Effects motion graphics, I assemble in Premiere. Everything we learn goes back i
 | Folder | What's in it |
 |---|---|
 | `CLAUDE.md` | Rules Claude follows in every session (read first) |
+| `docs/HOW_WE_MAKE_A_VIDEO.md` | The whole pipeline, voiceover → upload, with the command for each step |
 | `LEARNINGS.md` | Running log of lessons: what worked, what broke, what to change |
 | `docs/STYLE_GUIDE.md` | The visual language: palette, type, motion, layout, sound |
 | `docs/WORKFLOW.md` | Script → voiceover → beats → graphics kit → Premiere (Shorts + long-form part by part) |

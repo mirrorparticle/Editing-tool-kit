@@ -20,7 +20,7 @@ video more, gets enchanted, the music and the story linger, they share it and su
         story is already on the desk"); "YOUR MOVE." lands over the owner (61.55); 62.50 click off, a dot; END 64.8.
   python3 p6b_content.py --assets <dir> --clip <p5 clip jpgs> --tv <tvintro dir> --reel <reel dir> --me <owner clip, 60 fps> --out content_6b.mp4
 """
-import glob, json, math, subprocess, sys
+import glob, json, math, os, subprocess, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 import p6a_content as P6
@@ -233,7 +233,7 @@ def tv_init():
         ok, f = cap.read()
         if not ok: break
         fr.append(cv2.resize(f, (W, H)))
-    TVQ = np.array(json.load(open("/home/user/editing-tool-kit/assets/tv_open/move_slow.track.json"))["quads"], np.float32)
+    TVQ = np.array(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../assets/") + "tv_open/move_slow.track.json"))["quads"], np.float32)
     n = min(len(fr), len(TVQ)); TVF = fr[:n]; TVQ = TVQ[:n]
     REELIM = [cv2.imread(p) for p in sorted(glob.glob(f"{REEL}/*.jpg"))]
     global MEF

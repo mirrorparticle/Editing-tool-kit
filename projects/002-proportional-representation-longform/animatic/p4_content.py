@@ -15,7 +15,7 @@ rule "break the patterns often, in different ways, and get back" (docs/PATTERN_B
            165 FPTP + 110 PR. Last frame = the Nepal hemicycle (Part 5 "would it work here" starts on it).
   python3 p4_content.py --assets <dir> --out content_4.mp4 [--from 0 --to 85.45] [--still a,b --still-out f_{}.png]
 """
-import json, math, subprocess, sys
+import json, math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
 import p3_content as P3
@@ -28,7 +28,7 @@ BLUE = (70, 110, 190); TEAL = (60, 150, 150); PURP = (140, 90, 160); ORNG = (230
 PARTY = [ORNG, BLUE, TEAL, PURP]                          # generic parties A-D (no real party colours)
 
 # ---------- the official world map (India incl. PoK + Aksai Chin; Natural Earth 10m, India point of view) ----------
-WJ = json.load(open("/home/user/editing-tool-kit/assets/maps/world_ind.geojson"))
+WJ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../assets/") + "maps/world_ind.geojson"))
 WORLD = [(f["properties"]["ADM0_A3"], [np.array(p[0]) for p in f["geometry"]["coordinates"]]) for f in WJ["features"]]
 def world_img(w, h, lon0, lon1, lat0, lat1, sea, land, hi=None, edge=None):
     im = Image.new("RGBA", (w, h), sea + (255,)); d = ImageDraw.Draw(im)

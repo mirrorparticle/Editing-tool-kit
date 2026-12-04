@@ -373,3 +373,10 @@
 **Open questions**
 - Which YouTube channel is ours (vidIQ shows several)? → needed for analytics.
 - Owner to try the page recorder output in an edit and give feedback.
+
+## 2026-12-04 · The repo is now the STORYTELLING TOOLKIT (owner: "build my videos quickly without having to instruct")
+- One chat per video; the repo carries the memory. Start: `tools/setup_session.sh <asset zip>` → `tools/new_video.py` →
+  `docs/HOW_WE_MAKE_A_VIDEO.md` (the whole pipeline with commands). Owner's brief only lists what DIFFERS from the defaults.
+- Big/personal assets (TV footage, the owner's glimpse clip, paper kit, cut-outs) live in "Storytelling Toolkit ASSETS.zip"
+  on the owner's PC, never in git; fonts (OFL/Apache) are in `assets/fonts/`.
+- No absolute /home/user paths in scripts: resolve from `__file__` (fresh sessions may clone elsewhere).

@@ -1,8 +1,15 @@
-# CLAUDE.md: how to work in story-studio
+# CLAUDE.md: how to work in the Storytelling Toolkit
 
 This repo is the editing system for the owner's **storytelling channel** (politics, history and
 anything else: the brand is the *storytelling*, not one niche). Long-form (16:9) and Shorts (9:16).
 Read this file first in every session, then `LEARNINGS.md` (newest lessons win over older text).
+
+## START HERE: a new video (owner, 2026-12-04: "build my videos quickly without having to instruct")
+One chat per video; the repo is the memory. At the start of a new chat:
+1. `bash tools/setup_session.sh <attached "Storytelling Toolkit ASSETS.zip">` (no zip attached → ask for it: it holds
+   the TV footage, the owner's glimpse clip, the paper kit; never commit those).
+2. `python3 tools/new_video.py <NNN> <slug> "<title>"`, then follow `docs/HOW_WE_MAKE_A_VIDEO.md` step by step.
+   All the rules below apply by default; the owner only states what is DIFFERENT for this video (brief.md).
 
 ## The deal with the owner
 - **Do not deliver a finished, baked video** unless asked. Deliver **editable building blocks**:
