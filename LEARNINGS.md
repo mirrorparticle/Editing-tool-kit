@@ -1,5 +1,18 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 5 (CHAPTER 6 · WOULD IT WORK HERE?) + Part 4 v2 with real pictures
+- Owner: "use more real pictures wherever suitable" (also asked to re-do Part 4): real photos now sit INSIDE the
+  breaks too, not only on the pile: pixelated photo cards in the 8-bit game, a dimmed real chamber behind a seat chart,
+  real parliament photos as "parliament cams" in a weather report, the real Assembly photo as EXHIBIT A.
+- Owner-supplied broadcast clips (Sansad TV): REMOVE logos by CROPPING (logo, LIVE bug, tickers), never inpaint a
+  watermark; add our own credit "Video: Sansad TV"; jump-cut to the lines that matter (find them with faster-whisper,
+  language hi, numpy input); our own English subtitles + a graphic panel beside the footage (division board).
+  The clip's sound goes on the EFFECTS layer so the owner's voice file is never touched; no music under real footage.
+- A topical callback (a bill just passed) is fact-checked twice: the clip audio (363/166) and a news source (LiveLaw),
+  and the claim on screen stays narrow ("up to 850 seats; same system: FPTP").
+- New sound kit: smooth_jazz (weather-channel), crickets (the silence gag), gavel, tape_rewind, static_burst, thunder.
+- "Nothing happened." = the strongest sound break so far: everything stops, only crickets, colour drains for 1.3 s.
+
 ## 2026-12-04: Part 4 (CHAPTER 5 · THE ALTERNATIVE): three new breaks, a new sound world
 - Breaks chosen from the CONTENT: "the alternative" = a game-show door; "two votes + top-up" = a video game where
   falling blocks fill each party to its vote line (the mechanism IS the game); "even Britain" = the FPTP crate comes

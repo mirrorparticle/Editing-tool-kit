@@ -790,3 +790,57 @@ def creak(d=0.7, gain=0.25):
     tt = t_(d); f = 180 + 120 * np.sin(2 * np.pi * 1.3 * tt) ** 2
     x = _pulse(f, tt, 0.1) * (0.6 + 0.4 * rng.random(len(tt)))
     return (fft_filter(x, 300, 2500) * np.sin(np.pi * tt / d) * gain * 0.5).astype(np.float32)
+
+# ---------- weather-report / courtroom / silence kit (video 002 Part 5) ----------
+SMOOTH = [("D2", "F#3", "A3", "C#4", "E4"), ("G2", "F#3", "B3", "D4", "E4"), ("E2", "D3", "G3", "B3", "F#4"), ("A1", "G3", "C#4", "E4", "B4")]   # Dmaj9 Gmaj9 Em9 A13
+SMOOTH_DARK = [("B1", "A3", "D4", "F#4"), ("G1", "F#3", "B3", "D4"), ("E2", "D3", "G3", "B3"), ("F#2", "E3", "A#3", "C#4")]  # Bm7 Gmaj7 Em7 F#7
+def smooth_jazz(t0, t1, add, bpm=92, energy=0.5, chords=SMOOTH, vib=True):
+    """WEATHER-CHANNEL smooth jazz: Rhodes on 1 and the 'and' of 2, fretless-ish round bass walking roots/fifths,
+    soft kick + rim + shaker, a vibes answer every other bar. Polite, glossy, slightly cheesy (that is the joke)."""
+    st = 60 / bpm / 4; b = 0
+    while t0 + b * 16 * st < t1:
+        ch = chords[b % len(chords)]; tb = t0 + b * 16 * st
+        for s in range(16):
+            t = tb + s * st
+            if t >= t1: break
+            if s in (0, 6): add(rhodes(ch[1:], st * (6 if s == 0 else 10), 0.16 + 0.06 * energy), t, -0.15)
+            if s in (0, 6, 8, 14):
+                r = ch[0]; n = r if s in (0, 8) else (r[:-1] + str(int(r[-1]) + 1))
+                add(round_bass(n, st * 1.8, 0.26 + 0.1 * energy), t, 0)
+            if energy > 0.3:
+                if s in (0, 10): add(soft_kick(0.38), t, 0)
+                if s in (4, 12): add(rim(0.14 + 0.06 * energy), t, 0.15)
+                add(fft_filter(rng.standard_normal(int(0.05 * SR)), 5000, 11000) * env_exp(0.05, 0.012) * (0.05 if s % 2 else 0.03), t, 0.4)
+        if vib and b % 2 == 1:
+            for k, n in enumerate(ch[2:5]): add(vibes(n[:-1] + str(int(n[-1]) + 1), 0.8, 0.07), tb + (10 + 2 * k) * st, 0.3)
+        b += 1
+def crickets(d=1.5, gain=0.12, seed=3):
+    """night crickets: 4.5 kHz chirps in groups of 3, two insects (the 'nothing happened' silence)"""
+    r = np.random.default_rng(seed); x = np.zeros(int(d * SR)); tt = t_(0.018)
+    chirp = np.sin(2 * np.pi * 4500 * tt) * np.sin(np.pi * tt / 0.018)
+    for f0, off, per in ((4500, 0.05, 0.42), (4900, 0.27, 0.55)):
+        t = off
+        while t < d - 0.12:
+            for k in range(3):
+                s = int((t + k * 0.03) * SR); c = np.sin(2 * np.pi * f0 * tt) * np.sin(np.pi * tt / 0.018)
+                x[s:s + len(c)] += c[:len(x) - s] * (0.7 + 0.3 * r.random())
+            t += per * (0.9 + 0.2 * r.random())
+    return (x * gain).astype(np.float32)
+def gavel(gain=0.7):
+    """a wooden gavel on its block: a dry knock + a short low body + a little room"""
+    d = 0.35; tt = t_(d)
+    knock = fft_filter(rng.standard_normal(len(tt)), 600, 4000) * env_exp(d, 0.012)
+    body = np.sin(2 * np.pi * (180 + 80 * np.exp(-tt / 0.02)) * tt) * env_exp(d, 0.06)
+    return reverb(np.tanh(2 * (knock + 0.8 * body)) * gain, 0.3, 0.2)
+def tape_rewind(d=1.2, gain=0.3):
+    """VHS rewind: a fast squeal rising + a motor hum + flutter"""
+    tt = t_(d); f = 600 + 2400 * (tt / d) ** 0.7
+    squeal = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * tt))
+    hum = fft_filter(rng.standard_normal(len(tt)), 200, 1200) * 0.6
+    return (fft_filter(squeal * 0.5 + hum, 150, 6000) * np.minimum(1, tt / 0.05) * np.minimum(1, (d - tt) / 0.08) * gain).astype(np.float32)
+def static_burst(d=0.25, gain=0.3):
+    tt = t_(d); return (fft_filter(rng.standard_normal(len(tt)), 800, 9000) * np.minimum(1, (d - tt) / 0.05) * gain).astype(np.float32)
+def thunder(d=2.2, gain=0.5, crack=False):
+    tt = t_(d); x = fft_filter(rng.standard_normal(len(tt)), 30, 260 if not crack else 1800) * np.exp(-tt / (d * 0.35))
+    x *= 1 + 0.6 * np.sin(2 * np.pi * 3.1 * tt) * np.exp(-tt / 0.6)
+    return (np.tanh(2 * x) * np.minimum(1, tt / (0.01 if crack else 0.15)) * gain).astype(np.float32)

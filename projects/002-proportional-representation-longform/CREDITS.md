@@ -95,3 +95,30 @@ Fact checks: NZ 1978 Labour 40.4% / 40 seats vs National 39.8% / 51; 1981 Labour
 Nepal House of Representatives 275 = 165 FPTP + 110 PR. Germany: two votes (Erststimme / Zweitstimme). Note for the owner:
 since Germany's 2023 reform (first used 2025) a constituency winner can occasionally miss a seat if the party vote does not
 cover it, so "you keep your local MP" is exact for New Zealand and nearly always true for Germany.
+
+## Part 4 v2 (real pictures added)
+| Used for | Source | Licence |
+|---|---|---|
+| New Zealand Parliament ("the Beehive"), pile + pixel game card | Andrew Currie, Flickr 1135952376 | CC BY 2.0 |
+| Reichstag / Bundestag, pixel game card (and Part 5) | Francisco Antunes, Flickr 11844763585 | CC BY 2.0 |
+| Palace of Westminster | Gary Lee Todd, Flickr 36412115456 | CC0 |
+| House of Commons chamber (behind the UK seats) | UK Parliament, Wikimedia Commons curid 56761074 | CC BY 3.0 |
+
+## Part 5 (CHAPTER 6 · WOULD IT WORK HERE?)
+| Used for | Source | Licence |
+|---|---|---|
+| Lok Sabha division on the Constitution (132nd Amendment) Bill, 2026 (Speaker announces 363 / 166) | Sansad TV broadcast, clip supplied by the owner; cropped (channel logo, LIVE bug, tickers removed), credited "Video: Sansad TV" | Parliament broadcast, used for news/commentary: owner to confirm Sansad TV reuse terms |
+| Camera dei Deputati (Montecitorio), Rome | Simone Ramella, Flickr 1434660979 | CC BY 2.0 |
+| Binnenhof, The Hague | Christopher A. Dominic, Flickr 8338572357 | CC BY-SA 2.0 |
+| Storting, Oslo | laszlo-photo, Flickr 4997898054 | CC BY 2.0 |
+| Voters in line (India) | Al Jazeera English, Flickr 3528072737 | CC BY-SA 2.0 |
+| EVMs (pile) | Public.Resource.Org (Indian elections set) | CC BY 2.0 |
+| Parliament House, New Delhi | Deepak Gupta, Flickr 2890266853 | CC BY-SA 2.0 |
+| Constituent Assembly photo (EXHIBIT A) | Wikimedia Commons "Indian_Constituent_Assembly.JPG" | public domain (India) |
+| Law Commission of India, 170th Report (1999), "present strength should be increased by 25%" | lawcommissionofindia.nic.in (PDF capture) | Government of India report, quoted |
+| LiveLaw: "Lok Sabha passes Constitution 132nd Amendment Bill by 363-166" (up to 850 seats) | livelaw.in/top-stories/delimitation-lok-sabha-passes-constitution-132nd-amendment-bill-by-363-166-560828 (capture) | quoted for commentary |
+| Europe map (weather report) | assets/maps/world_ind.geojson (Natural Earth, India point of view) | public domain |
+Fact checks: Israel held 5 general elections Apr 2019 - Nov 2022; Italy's Meloni government (Oct 2022) is the 68th since
+1946; Germany 5% threshold on the party vote; literacy 18.33% (1951) -> 74.04% (2011 census); Law Commission 170th report
+(1999): +25% seats by list PR; 132nd Amendment Bill: Lok Sabha up to 850, Lok Sabha vote 363-166 (two-thirds of those
+present and voting: 363/529 = 68.6%), Rajya Sabha 177-65 (LiveLaw, Bar & Bench). Date on the Sansad TV ticker: 01/12/26.

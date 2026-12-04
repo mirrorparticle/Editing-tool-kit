@@ -228,9 +228,12 @@ UK = warped("P4UK", "en.m.wikipedia.org/wiki/2024_United_Kingdom_general_electio
 try: NP = warped("P4NP", "en.m.wikipedia.org/wiki/House_of_Representatives_(Nepal)", [(75.40, 0), (80.78, 3.13), (83.0, 4.9)])
 except Exception: NP = None
 R6_END = P3.R6.window(TC4, 102.58); R1_END = P3.R1_LAST
+Photo = P2A.Photo
 PILE = [(-2.0, R6_END, "", "", -1.2), (-1.0, R1_END, "", "", 1.8),
+        (36.08, (Photo("nz_beehive", 0.12, (0.0, -0.02)), 36.08), "NEW ZEALAND'S PARLIAMENT, WELLINGTON ('THE BEEHIVE')", "Photo: Andrew Currie, CC BY 2.0 (Flickr)", -1.6),
         (41.92, (NZ78, 41.92), "SOURCE: WIKIPEDIA, 1978 NEW ZEALAND GENERAL ELECTION", "Labour 40.4% of the votes -> 40 seats; National 39.8% -> 51 seats", 1.4),
         (43.74, (NZ81, 43.74), "SOURCE: WIKIPEDIA, 1981 NEW ZEALAND GENERAL ELECTION", "Labour 39.0% -> 43 seats; National 38.8% -> 47 seats", -1.5),
+        (57.36, (Photo("uk_westminster", 0.12, (0.03, 0.0)), 57.36), "THE PALACE OF WESTMINSTER, LONDON: WHERE FPTP CAME FROM", "Photo: Gary Lee Todd, CC0 (Flickr)", 1.5),
         (72.30, (UK, 60.06), "SOURCE: WIKIPEDIA, 2024 UNITED KINGDOM GENERAL ELECTION", "Labour 33.7% of the votes -> 411 of 650 seats; Reform UK 14.3% -> 5", 1.6)]
 if NP: PILE.append((75.40, (NP, 75.40), "SOURCE: WIKIPEDIA, HOUSE OF REPRESENTATIVES (NEPAL)", "275 members: 165 first past the post + 110 proportional", -1.4))
 def draw_pile(cv, t):
@@ -245,6 +248,7 @@ GW, GH = W // 4, H // 4
 SCAN = Image.new("RGBA", (GW, GH), (0, 0, 0, 0))
 for _y in range(0, GH, 2): ImageDraw.Draw(SCAN).line((0, _y, GW, _y), fill=(0, 0, 0, 50))
 PIX_MAP = None
+PIXP = {}
 def ptext(s, size, col):                                   # pixel text: tiny render, no smoothing
     im = text(s, "i9", size, col, 2); return im
 def game(t):
@@ -261,6 +265,14 @@ def game(t):
             x, y = pr([(lon, lat)])[0]; y += 20; on = int(q12(t) * 6) % 2 == 0
             d.polygon([(x, y), (x - 4, y - 8), (x + 4, y - 8)], fill=(255, 80, 80) if on else (255, 200, 80)); d.rectangle((x - 3, y - 12, x + 3, y - 7), fill=(255, 80, 80))
             tx = ptext(nm, 10, (255, 236, 120)); cv.alpha_composite(tx, (int(min(GW - tx.width, x + 4)), int(y - 22)))
+        for pid, at, (px, py), cap_ in (("de_reichstag", 18.30, (6, 70), "BUNDESTAG"), ("nz_beehive", 18.98, (GW - 76, 64), "BEEHIVE")):
+            if t >= at:                                    # REAL photos, pixelated into the game world
+                ph = PIXP.get(pid)
+                if ph is None:
+                    ph = Image.open(f"{A}/photos/{pid}.jpg").convert("RGB"); ph.thumbnail((70, 48)); ph = ph.quantize(24).convert("RGBA"); PIXP[pid] = ph
+                k = min(1, (t - at) / 0.25); hh = max(1, int(ph.height * k))
+                d.rectangle((px - 2, py - 2, px + ph.width + 1, py + hh + 11), fill=(255, 255, 255)); cv.alpha_composite(ph.crop((0, 0, ph.width, hh)), (px, py))
+                if k >= 1: cv.alpha_composite(ptext(cap_, 7, INK), (px, py + ph.height))
         if t >= 20.02: cv.alpha_composite(ptext("1UP: TWO VOTES", 12, (120, 255, 160)), (GW - 110, 2))
     elif t < 25.96:                                        # PLAYER 1: two votes on one ballot
         cv.alpha_composite(ptext("PLAYER 1  ·  YOU GET 2 VOTES", 12, (255, 255, 255)), (40, 6))
@@ -309,10 +321,15 @@ def s_game(t):
 # ---------- 60.06 - 72.34 : BREAK 3, the SCALE JUMP (UK 2024, full screen) ----------
 UKH = P2A.hemicycle(650, 1200, 760, 260, 560, 14); UK_ORDER = np.argsort(UKH[:, 0])
 NIGHT = (22, 30, 56)
+COMMONS = None
 def s_uk(t):
-    cv = Image.new("RGBA", (W, H), NIGHT + (255,)); d = ImageDraw.Draw(cv)
-    for k in range(0, W, 60): d.line((k, 0, k, H), fill=(30, 40, 70))
-    for k in range(0, H, 60): d.line((0, k, W, k), fill=(30, 40, 70))
+    global COMMONS
+    if COMMONS is None:                                    # the REAL chamber, dimmed into the night board
+        im = Image.open(f"{A}/photos/uk_commons.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
+        COMMONS = Image.blend(im, Image.new("RGB", (W, H), NIGHT), 0.78).convert("RGBA")
+    z = 1 + 0.06 * e_io(prog(t, 60.06, 72.3)); cw, ch = W / z, H / z
+    cv = COMMONS.resize((W, H), Image.LANCZOS, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)); d = ImageDraw.Draw(cv)
+    put(cv, credit("Photo: House of Commons chamber, UK Parliament, CC BY 3.0"), 1600, 1060, 1, 0, 1, False)
     put(cv, label("UNITED KINGDOM · 2024 · 650 SEATS", 34, NIGHT, (240, 236, 220)), 1200, 90, pop(t, 60.1, 0.2), -1)
     lab_on = 65.02; ref = 67.32
     n_lab = int(411 * e_out(prog(q12(t), 65.02, 66.2)))
