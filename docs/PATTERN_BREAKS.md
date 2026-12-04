@@ -31,4 +31,6 @@ hit word; half-time feel; a beat that drops out and comes back on the punch word
 | 2a | real-photo pile, tension gags | cinematic tension -> epic |
 | 2b | zoom-out to 1 of 543 tiles; sepia 1984 flashback | epic build, braam cliffhanger |
 | 3 | film leader -> 1949 NEWSREEL; LOST black cut; BOXING ROUNDS; THE END? film burn back to the desk; velvet-rope lounge; dimmed Ambedkar card | newsreel fanfare; noir swing on old radio; tape-stop silence; ring bells; sad-trumpet wah-wah; jazz-hop return; vibraphone gag; strings/choir; unresolved sus |
-Next part: avoid period film and boxing; try e.g. a game-show / quiz, a courtroom, a split screen, a scale jump.
+| 4 | GAME SHOW curtain + marquee; 8-BIT GAME (pixel map, ballot, falling-block top-up); SCALE JUMP UK (650 seats + magnifier); mini: crate RETURN TO SENDER, sports scoreboard, door opening on a map | game-show drum roll + ta-da + applause; 80s synth-pop; chiptune; oom-pah brass band; stadium organ + buzzer stop; stomp-clap; dark synthwave; madal |
+Next part (5): avoid game show, 8-bit, newsreel, boxing; try e.g. a courtroom, split screen, a recipe/cookery show, a weather report, a cardboard diorama.
+Older note: try e.g. a game-show / quiz, a courtroom, a split screen, a scale jump.

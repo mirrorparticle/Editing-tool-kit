@@ -1,5 +1,18 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 4 (CHAPTER 5 · THE ALTERNATIVE): three new breaks, a new sound world
+- Breaks chosen from the CONTENT: "the alternative" = a game-show door; "two votes + top-up" = a video game where
+  falling blocks fill each party to its vote line (the mechanism IS the game); "even Britain" = the FPTP crate comes
+  back stamped RETURN TO SENDER; "5 seats" = a scale jump with a magnifier.
+- New `assets/maps/world_ind.geojson` (Natural Earth 10m, India point of view, simplified 0.05 deg, 3.7 MB): any world
+  map. Even an 8-bit (1/4-res, NEAREST) map keeps the full Kashmir crown: check a crop.
+- doc_capture now hides Wikipedia fundraising banners/modals (#centralNotice, .frb...). Wikimedia "robot policy"
+  blocks: alternate en. and en.m., wait 1-3 min, retry in a background loop (p4/retry.sh).
+- PIL: ImageDraw with an RGBA fill REPLACES alpha (scanlines made the game screen transparent): draw overlays on
+  a separate layer and alpha_composite.
+- NEW sound kit: POP/POP_DARK, synth_bass, gated_snare, fm_bell, poly_brass, synth_pad, chip/chip_noise/coin/blip/
+  level_up, chiptune(), synthpop(), tuba + oompah(), organ, buzzer, applause, madal, creak.
+
 ## 2026-12-04: RULE: break patterns often, in different ways, then come back (owner)
 - Visual AND sound patterns. A different kind of break each time, relevant to the content, with a motivated return
   to the base pattern. Menu + rotation log in docs/PATTERN_BREAKS.md; CLAUDE.md has the rule. Check the log before

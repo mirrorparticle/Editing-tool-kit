@@ -661,3 +661,132 @@ def f_ap_note(f):
     """nearest note name for a frequency (for the walking bass's approach note)"""
     names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; m = int(round(69 + 12 * np.log2(f / 440)))
     return names[m % 12] + str(m // 12 - 1)
+
+# ---------- RETRO SYNTH-POP + ARCADE kit (owner, Part 4: "different mood in the music, but quality high. Quirk high") ----------
+# 80s synth-pop (gated-reverb snare, octave synth bass, DX-style FM bells, poly-synth brass, arps), an 8-bit CHIPTUNE
+# band (pulse waves + noise drums + game blips), an OOM-PAH brass band (tuba + march snare) for British gags,
+# a stadium organ, a sports buzzer, madal (Nepali drum). All synthesized here: copyright-free.
+POP = [("D2", "D3", "F#3", "A3", "E4"), ("B1", "D3", "F#3", "B3", "C#4"), ("G1", "D3", "G3", "B3", "F#4"), ("A1", "C#3", "E3", "A3", "E4")]   # Dadd9 Bm(add9) Gmaj7 A
+POP_DARK = [("B1", "D3", "F#3", "B3"), ("G1", "D3", "G3", "B3"), ("D2", "D3", "F#3", "A3"), ("A1", "C#3", "E3", "A3")]                 # Bm G D A
+def _pulse(f, tt, duty=0.5):
+    ph = np.cumsum(np.broadcast_to(f, tt.shape)) / SR % 1.0; return np.where(ph < duty, 1.0, -1.0)
+def synth_bass(note, d=0.22, gain=0.4, cutoff=900):
+    """80s octave synth bass: two detuned saws, a plucky filter envelope"""
+    tt = t_(d); f = hz(note); x = _saws(f, tt, 2, 0.05) + 0.5 * np.sin(2 * np.pi * f / 2 * tt)
+    lo = fft_filter(x, None, cutoff * 2.2); hi_ = fft_filter(x, cutoff * 2.2, None)
+    y = lo + hi_ * np.exp(-tt / 0.04)
+    return (np.tanh(1.4 * y) * np.minimum(1, tt / 0.003) * np.minimum(1, (d - tt) / 0.02) * gain).astype(np.float32)
+def gated_snare(gain=0.4):
+    """the 80s gated-reverb snare: crack + a big noise tail that is CUT off"""
+    d = 0.32; tt = t_(d); n = fft_filter(rng.standard_normal(len(tt)), 400, 9000)
+    gate = np.where(tt < 0.22, 1.0, np.maximum(0, 1 - (tt - 0.22) / 0.03))
+    body = np.sin(2 * np.pi * 200 * tt) * np.exp(-tt / 0.04)
+    return (np.tanh(1.6 * (n * (0.35 + 0.65 * np.exp(-tt / 0.05)) * gate + 0.7 * body)) * gain).astype(np.float32)
+def fm_bell(note, d=1.2, gain=0.25, ratio=3.5, index=2.5):
+    """DX-style FM bell / e-piano"""
+    tt = t_(d); f = hz(note); I = index * np.exp(-tt / 0.25)
+    y = np.sin(2 * np.pi * f * tt + I * np.sin(2 * np.pi * f * ratio * tt)) * np.exp(-tt / 0.6)
+    return (y * np.minimum(1, tt / 0.002) * gain).astype(np.float32)
+def poly_brass(notes, d=0.5, gain=0.3, swell=0.03):
+    """80s poly-synth brass stab (saws, filter opens then closes)"""
+    tt = t_(d); x = sum(_saws(hz(n), tt, 3, 0.12) for n in notes) / len(notes) ** 0.5
+    y = fft_filter(x, 120, 1800) + fft_filter(x, 1800, 6000) * np.exp(-tt / 0.12)
+    a = np.minimum(1, tt / swell) * np.minimum(1, np.maximum(0, d - tt) / 0.06)
+    return (np.tanh(1.2 * y) * a * gain).astype(np.float32)
+def synth_pad(notes, d=3.0, gain=0.15, att=0.4, rel=0.8):
+    tt = t_(d); x = sum(_saws(hz(n), tt, 4, 0.2) for n in notes) / len(notes) ** 0.5
+    a = np.minimum(1, tt / att) * np.minimum(1, np.maximum(0, d - tt) / rel)
+    return (fft_filter(x, 150, 2600) * a * gain).astype(np.float32)
+def chip(note, d=0.12, gain=0.18, duty=0.25, slide=0.0):
+    """8-bit pulse-wave note (optional pitch slide in semitones)"""
+    tt = t_(d); f = hz(note) * 2 ** (slide * tt / d / 12)
+    return (_pulse(f, tt, duty) * np.minimum(1, (d - tt) / 0.01) * gain).astype(np.float32)
+def chip_noise(gain=0.15, d=0.06, hi=True):
+    """8-bit noise drum (LFSR-ish: sample-and-hold noise)"""
+    n = int(d * SR); step = 3 if hi else 24; x = np.repeat(rng.uniform(-1, 1, n // step + 1), step)[:n]
+    return (x * np.exp(-t_(d) / (d / 3)) * gain).astype(np.float32)
+def coin(gain=0.2): return np.concatenate([chip("B5", 0.06, gain), chip("E6", 0.22, gain)])
+def blip(note="A5", gain=0.15): return chip(note, 0.07, gain, 0.5)
+def level_up(gain=0.2):
+    return np.concatenate([chip(n, 0.08, gain, 0.5) for n in ("D5", "F#5", "A5", "D6", "F#6", "A6")] + [chip("D7", 0.4, gain * 0.8, 0.25)])
+def chiptune(t0, t1, add, bpm=140, energy=0.6, chords=POP, lead=None):
+    """8-bit band: pulse bass on 8ths, a fast arpeggio (the classic chip chord), noise hats + 'kick' on beats"""
+    st = 60 / bpm / 4; b = 0
+    while t0 + b * 16 * st < t1:
+        ch = chords[b % len(chords)]; tb = t0 + b * 16 * st
+        for s in range(16):
+            t = tb + s * st
+            if t >= t1: break
+            if s % 2 == 0: add(chip(ch[0][:-1] + str(int(ch[0][-1]) + 1), st * 1.8, 0.16, 0.5), t, -0.2)
+            if energy > 0.35: n = ch[1 + s % (len(ch) - 1)]; add(chip(n[:-1] + str(int(n[-1]) + 2), st * 0.9, 0.07 + 0.05 * energy, 0.125), t, 0.25)
+            if s % 4 == 0: add(chip_noise(0.22, 0.09, False), t, 0)
+            if s % 8 == 4 and energy > 0.4: add(chip_noise(0.2, 0.12, True), t, 0.1)
+            if energy > 0.55 and s % 2 == 1: add(chip_noise(0.06, 0.03, True), t, 0.3)
+        b += 1
+def synthpop(t0, t1, add, bpm=112, energy=0.6, chords=POP, arp=True, drums=True, bass=True, pad=True):
+    """80s synth-pop band: octave 8th synth bass, gated snare on 2+4, LinnDrum-ish kick + 16th hats, FM bell arp, pad"""
+    st = 60 / bpm / 4; b = 0
+    while t0 + b * 16 * st < t1:
+        ch = chords[b % len(chords)]; tb = t0 + b * 16 * st; L = min(16 * st, t1 - tb) + 0.2
+        if pad and energy > 0.2: add(synth_pad(ch[1:], L, 0.08 + 0.06 * energy, 0.2, 0.3), tb, 0)
+        for s in range(16):
+            t = tb + s * st
+            if t >= t1: break
+            r = ch[0]
+            if bass and s % 2 == 0: add(synth_bass(r if s % 4 == 0 else r[:-1] + str(int(r[-1]) + 1), st * 1.7, 0.3 + 0.12 * energy), t, 0)
+            if drums and energy > 0.3:
+                if s in (0, 8) or (s == 10 and energy > 0.7): add(kick(0.5), t, 0)
+                if s in (4, 12): add(gated_snare(0.25 + 0.15 * energy), t, 0.05)
+                if energy > 0.45: add(hat(0.05 + 0.04 * energy * (1 if s % 2 == 0 else 0.6)), t, 0.35)
+            if arp and energy > 0.4 and s % 2 == 0:
+                n = ch[1 + (s // 2) % (len(ch) - 1)]; add(fm_bell(n[:-1] + str(int(n[-1]) + 1), 0.4, 0.06 + 0.06 * energy), t, -0.3)
+        b += 1
+def tuba(note, d=0.3, gain=0.4):
+    tt = t_(d); f = hz(note); ph = 2 * np.pi * f * tt
+    x = np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph) + 0.1 * np.sin(4 * ph)
+    a = np.minimum(1, tt / 0.03) * np.minimum(1, np.maximum(0, d - tt) / 0.05)
+    return (np.tanh(1.3 * x) * a * gain).astype(np.float32)
+def oompah(t0, t1, add, bpm=112, chords=(("D2", "F#3", "A3", "D4"), ("A1", "E3", "A3", "C#4")), energy=0.6):
+    """a cheeky brass-band march: tuba on 1 and 3 (root, fifth), brass 'pah' chords on 2 and 4, march snare + cymbal"""
+    beat = 60 / bpm; b = 0
+    while t0 + b * 4 * beat < t1:
+        ch = chords[b % len(chords)]; tb = t0 + b * 4 * beat
+        for k in range(4):
+            t = tb + k * beat
+            if t >= t1: break
+            if k % 2 == 0:
+                r = ch[0] if k == 0 else (hz(ch[0]) * 1.5); add(tuba(r if isinstance(r, str) else f_ap_note(r), beat * 0.8, 0.45), t, -0.1)
+                add(kick(0.25), t, 0)
+            else:
+                add(brass(ch[1:], beat * 0.45, 0.22 + 0.1 * energy), t, 0.15); add(snare(0.2 + 0.1 * energy), t, 0.1)
+            if energy > 0.5: add(snare(0.08, ghost=True), t + beat / 2, 0.1)
+        b += 1
+def organ(notes, d=1.0, gain=0.2):
+    """stadium/church-ish organ: drawbar sines + leslie wobble"""
+    tt = t_(d); x = np.zeros(len(tt))
+    for n in notes:
+        f = hz(n); w = 1 + 0.003 * np.sin(2 * np.pi * 6.5 * tt)
+        for h, a in ((0.5, 0.6), (1, 1), (2, 0.6), (3, 0.3), (4, 0.25)): x += a * np.sin(2 * np.pi * f * h * np.cumsum(w) / SR)
+    a = np.minimum(1, tt / 0.01) * np.minimum(1, np.maximum(0, d - tt) / 0.04)
+    return (x / len(notes) * a * gain * 0.4).astype(np.float32)
+def buzzer(d=0.7, gain=0.35):
+    """sports buzzer / quiz 'wrong' horn"""
+    tt = t_(d); x = np.sign(np.sin(2 * np.pi * 110 * tt)) + 0.6 * np.sign(np.sin(2 * np.pi * 116 * tt))
+    return (fft_filter(x, 100, 3000) * np.minimum(1, np.maximum(0, d - tt) / 0.03) * gain * 0.5).astype(np.float32)
+def applause(d=1.5, gain=0.25):
+    out = np.zeros(int(d * SR))
+    for k in range(int(d * 60)):
+        c = clap(rng.uniform(0.1, 0.3)); s = int(rng.uniform(0, d - 0.3) * SR); out[s:s + len(c)] += c[:len(out) - s]
+    return (out * np.minimum(1, t_(d) / 0.15) * np.minimum(1, (d - t_(d)) / 0.5) * gain).astype(np.float32)
+def madal(gain=0.4, low=True):
+    """Nepali madal: deep 'dhin' (low head) / bright 'ta' (high head)"""
+    if low:
+        d = 0.4; tt = t_(d); f = 90 + 40 * np.exp(-tt / 0.03); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.15)
+    else:
+        d = 0.15; tt = t_(d); x = np.sin(2 * np.pi * 380 * tt) * np.exp(-tt / 0.05) + fft_filter(rng.standard_normal(len(tt)), 1500, 6000) * np.exp(-tt / 0.01) * 0.5
+    return (np.tanh(1.4 * x) * gain).astype(np.float32)
+def creak(d=0.7, gain=0.25):
+    """door creak: a slow, scratchy pitch wobble"""
+    tt = t_(d); f = 180 + 120 * np.sin(2 * np.pi * 1.3 * tt) ** 2
+    x = _pulse(f, tt, 0.1) * (0.6 + 0.4 * rng.random(len(tt)))
+    return (fft_filter(x, 300, 2500) * np.sin(np.pi * tt / d) * gain * 0.5).astype(np.float32)

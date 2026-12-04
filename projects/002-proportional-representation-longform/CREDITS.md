@@ -83,3 +83,15 @@ OPEN FLAGS for the owner: (1) the line "he told the House he knew it wasn't in f
 captured: it is shown as a paraphrase without quote marks; send me the date if you have it. (2) Ambedkar's verbatim
 words are "one man one vote and one vote one value"; the VO says "one man, one vote and one value": the card shows the
 verbatim text. (3) No free photo of Baig: he is named over the Assembly photo, never drawn as a likeness.
+
+## Part 4 (CHAPTER 5 · THE ALTERNATIVE)
+| Used for | Source | Licence |
+|---|---|---|
+| 1978 / 1981 New Zealand general election infoboxes | en.m.wikipedia.org/wiki/1978_ and 1981_New_Zealand_general_election (captures) | CC BY-SA 4.0 text, quoted for commentary |
+| UK 2024 ("Labour won 63% of seats (411) with only 33.7% of the vote ... Reform won under 0.8% of seats (5) with 14.3%") | en.m.wikipedia.org/wiki/2024_United_Kingdom_general_election (capture) | CC BY-SA 4.0 |
+| World / South Asia maps | assets/maps/world_ind.geojson (Natural Earth 10m admin-0, India point of view: official boundary) | public domain |
+Fact checks: NZ 1978 Labour 40.4% / 40 seats vs National 39.8% / 51; 1981 Labour 39.0% / 43 vs National 38.8% / 47;
+1993 referendum adopted MMP (first used 1996); UK 2024 Labour 33.7% -> 411 of 650 (63%), Reform UK 14.3% -> 5 (0.8%);
+Nepal House of Representatives 275 = 165 FPTP + 110 PR. Germany: two votes (Erststimme / Zweitstimme). Note for the owner:
+since Germany's 2023 reform (first used 2025) a constituency winner can occasionally miss a seat if the party vote does not
+cover it, so "you keep your local MP" is exact for New Zealand and nearly always true for Germany.
