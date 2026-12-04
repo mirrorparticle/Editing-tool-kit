@@ -1,5 +1,15 @@
 # Learnings log (newest first)
 
+## 2026-12-04: Part 2a rescored + Part 2b built ("this music is good ... for 2a as well ... bring real pictures")
+- One music language across a chapter pair: 2a now uses the 2b epic kit (same 104 BPM, same theme) so the join flows.
+- doc_capture: Wikipedia hover previews (.mwe-popups) covered the infobox when the cursor crossed a link -> hidden by CSS.
+  Wikimedia blocks the cloud box after a few requests ("robot policy" page / API 429): retry on en.m.wikipedia.org,
+  space requests out, and keep a list of what to fetch later.
+- Wikipedia election infoboxes END WITH A DE-FACTO INDIA MAP: crop captures above it (warped(..., crop=500)).
+- Openverse throttles for hours after ~15 searches: search once, save raw.jsonl, choose from it.
+- A zoom-out chapter card: the whole desk shrinks into ONE tile of 543 on the official map (p2b_content.s_zoom); the
+  owner's own words ("Now zoom out ...") ARE the card, no pause needed.
+
 ## 2026-12-03: Part 2b music: "engaging cinematic like Hans Zimmer / A R Rahman, emotionally connecting, modern"
 - New kit (tools/sound_kit.py): epic(), choir(), bansuri(), piano_dry(), dhol(), big_snare(), hybrid_kick(), hall().
 - Rule: make the owner's LONGEST pause the emotional peak (the full theme on the lead instrument), and end a part that

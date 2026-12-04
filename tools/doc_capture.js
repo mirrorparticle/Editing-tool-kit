@@ -194,6 +194,7 @@ const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="4
     if (found < finds.length) console.warn(`found ${found}/${finds.length} passages`);
   }
   await page.addStyleTag({ content: `::-webkit-scrollbar{display:none} html{scroll-behavior:auto!important}
+    .mwe-popups,.mwe-popups-container,.vector-popup,.cdx-popover{display:none!important}  /* Wikipedia hover previews: never cover the evidence */
     .__hlbox{background:linear-gradient(90deg,${HL},${HL}) no-repeat;background-size:0% 100%;mix-blend-mode:multiply;border-radius:4px;pointer-events:none;z-index:2147483640}` });
   await page.evaluate(cursorJS, CURSOR_SVG);
   const sync = () => page.evaluate(() => {

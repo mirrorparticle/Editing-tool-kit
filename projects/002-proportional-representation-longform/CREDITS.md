@@ -53,3 +53,17 @@ The A-E numbers (35/25/20/12/8) are the owner's hypothetical. 31% / 282 = BJP 20
 | Photos (v2 pile): voter at EVM (W-0431L), desert polling site (W-0755L), counting hall (W-0878L), rows of EVMs (W-0865L), polling officials (W-0869L), elderly voter (W-0408L), crowd at polling station (W-0507L), busy counting hall (W-0510L) | Public.Resource.Org, Flickr 8212496@N06: photos 27423990272, 27423961832, 26914445033, 27423952862, 27488215306, 27450553341, 27423989772, 27450512891 | CC BY 2.0 |
 Fact checks: 2024 analysis covers 542 of 543 seats (Surat: elected unopposed). "Representativeness" (p.5) = winner's
 votes / ALL registered voters; only 4 of 543 winners above 50% in 2014. Hemicycle seat positions are illustrative.
+
+## Part 2b
+| Used for | Source | Licence |
+|---|---|---|
+| 2014 / 2019 / 2024 infobox captures (votes %, seats won) | en.wikipedia.org/wiki/2014_, 2019_, 2024_Indian_general_election (screen captures; the infobox MAPS are cropped out: de-facto boundary) | CC BY-SA 4.0 text, quoted for commentary |
+| 1984 page capture ("404 of the 514 seats elected in 1984", "more than 400 seats") | en.m.wikipedia.org/wiki/1984_Indian_general_election | CC BY-SA 4.0 text, quoted for commentary |
+| Raisina Hill / Rashtrapati Bhavan photo; North Block photo | Christian Haugen, Flickr 3291806989, 3292641100 | CC BY 2.0 |
+| Voter holding her ID, 2009 general election | Diganta Talukdar, Flickr 3467576731 | CC BY 2.0 |
+| Voting ink on a finger | Tracy Hunter, Flickr 313995939 | CC BY 2.0 |
+| Polling officials (W-0180L, W-0760L) | Public.Resource.Org, Flickr 27488258156, 26914448923 | CC BY 2.0 |
+| India map (zoom-out) | assets/maps/south_asia_ind.geojson (Natural Earth 10m, India point of view: official boundary) | public domain |
+Fact checks: BJP 2014 31.0% / 282 of 543 (51.9%); 2019 37.36% / 303 (55.8%); 2024 36.56% / 240 (44.2%); Congress 1984
+404 of 514 seats polled in Dec 1984 (78.6%, "about three quarters"); ~48% (ECI, Dec 1984 polls; Wikipedia's 49.10%
+includes the 1985 polls). "CASE FILE 1949" is a drawn graphic, not a document.

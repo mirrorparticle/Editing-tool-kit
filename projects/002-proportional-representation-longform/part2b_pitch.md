@@ -4,6 +4,10 @@ Music (owner): "engaging cinematic, like Hans Zimmer's or A R Rahman's ... emoti
 -> `animatic/p2b_score.py` (K.epic + bansuri/choir/tanpura/dhol), built FIRST as a music preview; visuals after direction.
 ⭐ = recommendation. Running gags kept: 31% weightlifter, detective elephant. Party numbers in ONE neutral colour.
 
+**STATUS 2026-12-04:** owner approved the music and asked to render 2a + 2b together with real pictures -> built with
+all star options (p2b_content.py); title CHAPTER 3 · VOTES vs SEATS. No 1984 / 1949 photo: Wikimedia blocked the box
+(the 1984 beat uses the real Wikipedia page; 1949 = a drawn CASE FILE graphic).
+
 **Title:** ⭐ CHAPTER 3 · VOTES vs SEATS (then 1949 becomes Chapter 4) · or CHAPTER 2, PART II · VOTES vs SEATS.
 Placement: the owner's words "Now zoom out to the whole country" ARE the card (no pause may be added before them).
 

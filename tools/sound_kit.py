@@ -539,7 +539,7 @@ def epic(t0, t1, add, bpm=104, energy=0.6, chords=EPIC, ost=True, strings_on=Tru
             if strings_on: add(strings(ch[1:], L, 0.12 + 0.1 * energy, att=0.35, rel=0.5, bright=5200), tb, 0.0)
             if strings_on and energy > 0.55: add(strings(ch[3:], L, 0.11 * energy, att=0.5, rel=0.5, bright=9000, trem=0.0), tb, 0.35)   # violins up high: air
             if choir_on: add(choir(ch[2:], L, 0.08 + 0.08 * energy, "a" if energy > 0.85 else "o"), tb, 0.0)
-        arp = [ch[2], ch[3], ch[4], ch[3]]
+        arp = [ch[-3], ch[-2], ch[-1], ch[-2]]
         for st in range(0, 16, 2):
             t = tb + st * step
             if t >= t1: break

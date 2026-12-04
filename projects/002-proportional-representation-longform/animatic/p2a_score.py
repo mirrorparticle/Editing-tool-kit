@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Part 2a SCORE v3: CINEMATIC SUSPENSE (owner, 2026-12-03: "I want a much suspenseful serious kind of music here
-because it's a serious issue. Some tension please, maybe cinematic.")
-(v2 hip-hop was "engaging" but too playful for the subject; v1 lo-fi was too sleepy.)
+"""Part 2a SCORE v4: EPIC + EMOTIONAL + MODERN, the Part 2b language (owner, 2026-12-04: "this music is good. Now I want
+this kind of music for 2a as well"). v3 cinematic suspense / v2 hip-hop / v1 lo-fi are in git history.
+K.epic (Zimmer-style layered build: piano/spiccato ostinato, sub pump, hybrid drums, choir) + Rahman colours (bansuri
+in the owner's pauses only, tanpura, dhol). The arc and hit words are unchanged; darker chords (K.DARK) for "against",
+a dread drop (K.tension) for "even worse", silence before "Four.". 104 BPM like Part 2b, so the join flows.
 
   python3 p2a_score.py --voice vo2a.wav --out-dir stems_2a/ --trim-head 0.366667 --end 92.0
 
-Bed = K.tension (D minor, i-VI-iv-V, 100 BPM): spiccato string pulse (3-3-2), bowed drone, taikos by energy, clock,
-heartbeat, a high semitone cluster when it tightens. The THEME turns minor (D F A E F A Bb D) on a dark piano, only
-in the owner's gaps. One sound ON the hit word; nothing in his pauses except the score itself.
-  beat / feeling                 music                                                   ON the hit word
-  0.72 OFTEN  unease             drone + heartbeat + clock                               -
-  6.25 CARD   (pause)            a braam + taiko as the card lands                       (braam)
-  7.78 331    investigation      the pulse starts (energy 0.5)                           taiko on "331", braam on "61%"
- 31.76 2024   tightening         + taikos, the high cluster                              low piano on "half"
- 39.82 PARTY  pressure           energy 0.75                                             a low hit per number, braam on EVERY PARTY
- 55.04 AGAINST unfair            Phrygian (Eb over D), darker, heartbeat                 taiko on "against"
- 66.80 WORSE  dread              everything drops: drone + clock + heartbeat; pulse returns at 70.76
- 76.24 ALL    build              energy 0.8 -> 1.0, riser, everything in                 one high piano note on "4"
- 89.07        (pause)            hard cut to SILENCE
- 90.52 FOUR   punchline          the biggest braam + boom, rings out alone               boom on "Four"
+  0.72 OFTEN    unease          tanpura + a sparse piano ostinato, no drums
+  6.25 CARD     (pause)         wide chord + choir, taiko as the card lands, the theme's opening on bansuri
+  7.78 331      investigation   the build starts; taiko on "331", braam on "61%"; bansuri licks in the gaps
+ 31.76 2024     tightening      + layers; low piano on "half"
+ 39.82 PARTY    pressure        + dhol + trailer drums; a hit per number; braam on EVERY PARTY
+ 55.04 AGAINST  unfair          dark chords (Eb over D), choir 'ooh'
+ 66.80 WORSE    dread           drops to drone + clock + heartbeat; the ostinato creeps back at 70.76
+ 76.24 ALL -> 4 the build       everything in, riser; one cold high note on "4"
+ 89.07          (pause)         hard cut to silence
+ 90.52 FOUR     punchline       braam + boom + a low string chord rings alone
 """
 import os, sys, subprocess
 import numpy as np, soundfile as sf, scipy.signal as ss
@@ -28,11 +26,10 @@ import sound_kit as K
 def arg(n, d=None): return sys.argv[sys.argv.index("--" + n) + 1] if "--" + n in sys.argv else d
 VOICE, OUTD = arg("voice"), arg("out-dir", "stems_2a"); os.makedirs(OUTD, exist_ok=True)
 SR = K.SR; DUR = sf.info(VOICE).duration; N = int(DUR * SR)
-music = np.zeros((N, 2), np.float32); sfx = np.zeros((N, 2), np.float32)
+music = np.zeros((N, 2), np.float32); lead = np.zeros((N, 2), np.float32); sfx = np.zeros((N, 2), np.float32)
 vx, vsr = sf.read(VOICE); vx = vx.mean(1) if vx.ndim > 1 else vx
 if vsr != SR: vx = ss.resample_poly(vx, SR, vsr)
 MASK = K.speech_mask(vx.astype(np.float32), N); GAPS = K.speech_gaps(MASK, 0.3)
-
 def add(bus, x, t, pan=0.0, gain=1.0):
     x = np.asarray(x, np.float32); x = K.stereo(x, pan) if x.ndim == 1 else x
     s = int(t * SR); e = min(N, s + len(x))
@@ -43,99 +40,90 @@ def window(bus, a, b, fi=0.03, fo=0.03):
     fi_, fo_ = int(fi * SR), int(fo * SR); g[sa:sa + fi_] = np.linspace(0, 1, fi_)[:len(g[sa:sa + fi_])]
     if sb - fo_ > 0: g[sb - fo_:sb] = np.linspace(1, 0, fo_)[:len(g[sb - fo_:sb])]
     return bus * g[:, None]
-def beat(bus, t0, t1, **kw): K.lofi_beat(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan), **kw)
-
-STEP = 60 / 86 / 4
-def swing(st): return st * STEP + (0.22 * STEP if st % 2 else 0)
-THEME = [(0, "D5"), (2, "F#5"), (4, "A5"), (6, "E5"), (8, "F#5"), (10, "A5"), (12, "B5"), (14, "D6")]
-def melody(bus, t0, t1, notes=THEME, gain=0.7, up=0, inst="pluck", pan=0.0):
-    b = 0
-    while t0 + b * 16 * STEP < t1:
-        for st, n in notes:
-            t = t0 + b * 16 * STEP + swing(st)
-            if t >= t1 or not K.in_gap(t, 0.4, GAPS): continue
-            n = n[:-1] + str(int(n[-1]) + up)
-            add(bus, K.pluck(n, 0.5, gain * 0.5, 0.7) if inst == "pluck" else K.rhodes((n,), 0.6, gain * 0.6), t, pan - 0.2 + 0.2 * (st % 3))
-        b += 1
-SCR_SRC = np.concatenate([K.rhodes(("D4", "F#4", "A4", "C#5"), 0.5, 0.8), K.rhodes(("B3", "D4", "F#4", "A4"), 0.5, 0.8)])
-def scratch_fill(bus, t, d=0.3, g=0.5):                   # a DJ scratch, ONLY where the owner is not talking
-    if K.in_gap(t, d, GAPS): add(bus, K.scratch(SCR_SRC, d, g), t, 0.15)
-
+def ep(bus, t0, t1, **kw): K.epic(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan), **kw)
+def flute(phrase, t0, gain=0.32, check=True):
+    """phrase = [(offset, note, dur, slide_from)] ; each note plays only if it fits in the owner's pause"""
+    for off, n, d, sl in phrase:
+        t = t0 + off
+        if not check or K.in_gap(t, d * 0.8, GAPS): add(lead, K.bansuri(n, d, gain, sl), t, 0.15)
+WIDE = ("D2", "A2", "D3", "F#3", "A3", "E4")
 def tn(bus, t0, t1, **kw): K.tension(t0, t1, lambda x, t, pan=0.0: add(bus, x, t, pan), **kw)
-TSTEP = 60 / 100 / 4
-MTHEME = [(0, "D4"), (2, "F4"), (4, "A4"), (6, "E4"), (8, "F4"), (10, "A4"), (12, "Bb4"), (14, "D5")]   # the theme, in minor
-def dark_theme(bus, t0, t1, gain=0.5, up=0):
-    b = 0
-    while t0 + b * 32 * TSTEP < t1:
-        for st, n in MTHEME:
-            t = t0 + b * 32 * TSTEP + st * 2 * TSTEP
-            if t < t1 and K.in_gap(t, 0.45, GAPS): add(bus, K.piano(n[:-1] + str(int(n[-1]) + up), 2.0, gain * 0.5), t, 0.2)
-        b += 1
 
-# ---- 0.72 OFTEN: unease ----
+# ---- 0.72 OFTEN ----
 a = np.zeros((N, 2), np.float32)
-tn(a, 0.72, 6.25, energy=0.3, pulse=False, perc=False, clock=True, heart=True)
-music += window(a, 0.4, 6.25, 0.4, 0.1) * 0.7
+add(a, K.tanpura(("A2", "D3", "D3", "D2"), 6.0, 0.25), 0.5)
+ep(a, 0.72, 6.25, energy=0.3, drums=False, sub=False, pulse=False, bars_per_chord=2)
+music += window(a, 0.5, 6.4, 0.4, 0.2)
 # ---- 6.25 CARD ----
-add(sfx, K.braam(("D1", "D2", "A2"), 2.2, 0.5), 6.56); add(sfx, K.taiko(0.6), 6.56)
-add(music, K.reverse_swell(0.9, 0.25), 7.78 - 0.92)
+add(music, K.strings(WIDE, 2.2, 0.3, att=0.15, rel=0.9, bright=3200) * 4, 6.30)
+add(music, K.choir(WIDE[2:], 2.0, 0.2, "a", att=0.15) * 4, 6.30)
+add(sfx, K.taiko(0.6), 6.56); add(sfx, K.boom(1.2, 0.4), 6.56)
+flute([(0.0, "D5", 0.35, "C#5"), (0.35, "F#5", 0.35, None), (0.7, "A5", 0.6, "G5")], 6.65, 0.34, check=False)
 
-# ---- 7.78 331 / 2014: the investigation pulse ----
+# ---- 7.78 331 / 2014 ----
 b = np.zeros((N, 2), np.float32)
-tn(b, 7.78, 31.76, energy=0.5, clock=True)
-dark_theme(b, 7.78, 31.76)
+ep(b, 7.78, 20.0, energy=0.5)
+ep(b, 20.0, 31.76, energy=0.58)
 music += window(b, 7.78, 31.76, 0.05, 0.1)
-add(sfx, K.taiko(0.7), 15.06)                                             # "331"
-add(sfx, K.braam(("D1", "A1", "D2", "F2"), 2.4, 0.6), 28.22)              # "61%": the stamp
+add(sfx, K.taiko(0.6), 15.06); add(sfx, K.braam(("D1", "A1", "D2", "F#2"), 2.2, 0.5), 28.22)
+flute([(0.0, "E5", 0.3, None), (0.3, "F#5", 0.3, None), (0.6, "A5", 0.5, "F#5")], 13.85)
+flute([(0.0, "B5", 0.35, "A5"), (0.35, "A5", 0.5, None)], 25.95)
+flute([(0.0, "D5", 0.3, "C#5"), (0.3, "F#5", 0.3, None), (0.6, "A5", 0.6, None)], 30.45)
 
-# ---- 31.76 2024 / 39.82 EVERY PARTY: tightening ----
+# ---- 31.76 2024 / 39.82 EVERY PARTY ----
 c = np.zeros((N, 2), np.float32)
-tn(c, 31.76, 39.82, energy=0.62, high=True)
-tn(c, 39.82, 55.04, energy=0.76)
-dark_theme(c, 31.76, 55.04, 0.55)
+ep(c, 31.76, 39.82, energy=0.66)
+ep(c, 39.82, 55.04, energy=0.8, dhol_on=True)
 add(c, K.riser(1.0, 0.18), 38.83)
 music += window(c, 31.76, 55.04, 0.05, 0.12)
-add(sfx, K.piano("D2", 2.5, 0.5), 38.44)                                   # "half"
-for t in (43.30, 45.70, 49.20): add(sfx, K.taiko(0.35, False), t, 0.1)     # 58 / 86 / 31 land
-add(sfx, K.braam(("D1", "D2", "A2", "F3"), 2.4, 0.55), 52.60)              # IT'S EVERY PARTY
+add(sfx, K.piano("D2", 2.5, 0.5), 38.44)
+for t in (43.30, 45.70, 49.20): add(sfx, K.taiko(0.32, False), t, 0.1)
+add(sfx, K.braam(("D1", "D2", "A2", "F#3"), 2.4, 0.55), 52.60)
+flute([(0.0, "E5", 0.3, "F#5"), (0.3, "D5", 0.5, None)], 33.45)
+flute([(0.0, "F#5", 0.3, None), (0.3, "A5", 0.5, "F#5")], 38.90)
+flute([(0.0, "B5", 0.3, "A5"), (0.3, "D6", 0.45, "B5")], 54.25)
 
-# ---- 55.04 AGAINST: unfair, Phrygian ----
+# ---- 55.04 AGAINST ----
 d = np.zeros((N, 2), np.float32)
-tn(d, 55.04, 66.8, energy=0.6, chords=K.DARK, heart=True)
-music += window(d, 55.04, 66.8, 0.1, 0.25) * 0.65
-add(sfx, K.taiko(0.55), 60.50)                                            # "against"
+ep(d, 55.04, 66.8, energy=0.6, chords=K.DARK, choir_on=True)
+music += window(d, 55.04, 66.8, 0.1, 0.25) * 0.85
+add(sfx, K.taiko(0.55), 60.50)
+flute([(0.0, "F5", 0.3, "E5"), (0.3, "D5", 0.5, None)], 63.40)
 
-# ---- 66.80 EVEN WORSE: dread, then the pulse creeps back ----
+# ---- 66.80 EVEN WORSE ----
 e = np.zeros((N, 2), np.float32)
 tn(e, 66.8, 70.76, energy=0.25, chords=K.DARK, pulse=False, perc=False, clock=True, heart=True, high=True)
-tn(e, 70.76, 76.24, energy=0.58, chords=K.DARK, clock=True)
+ep(e, 70.76, 76.24, energy=0.55, chords=K.DARK, drums=False)
 music += window(e, 66.8, 76.24, 0.15, 0.1)
 
-# ---- 76.24 ALL -> 4: the build ----
+# ---- 76.24 ALL -> 4 ----
 f = np.zeros((N, 2), np.float32)
-tn(f, 76.24, 82.0, energy=0.82, high=True)
-tn(f, 82.0, 89.07, energy=1.0, high=True, heart=True)
-dark_theme(f, 76.24, 89.07, 0.6, 1)
+ep(f, 76.24, 82.0, energy=0.85)
+ep(f, 82.0, 89.07, energy=1.0, dhol_on=True)
 add(f, K.riser(3.0, 0.22), 86.07)
-music += window(f, 76.24, 89.07, 0.05, 0.02) * 0.62
-add(sfx, K.piano("D6", 2.5, 0.35), 82.02, 0.2)                             # "4": one cold high note
+music += window(f, 76.24, 89.07, 0.05, 0.02) * 1.15
+add(sfx, K.piano("D6", 2.5, 0.35), 82.02, 0.2)
+flute([(0.0, "A5", 0.25, None), (0.25, "B5", 0.4, "A5")], 85.50)
 
-# ---- bus FX, silences, levels ----
-music[S(89.08):] = 0
-music = K.carve(music, MASK, depth_db=9)                                # deeper carve: the bed is more present
+# ---- bus FX, levels ----
+music = K.hall(music, 2.6, 0.26); lead = K.hall(lead, 3.2, 0.42, seed=5)
+music[S(89.08):] = 0; lead[S(89.6):] = 0
+music = K.carve(music, MASK, depth_db=8)
 fr = int(0.05 * SR); rms = np.sqrt((vx[: len(vx) // fr * fr].reshape(-1, fr) ** 2).mean(1))
 v_db = 20 * np.log10(np.sqrt((rms[rms > np.percentile(rms, 60)] ** 2).mean()))
 def rms_db(x, a, b): s_ = x[S(a):S(b)].mean(1); return 20 * np.log10(np.sqrt((s_ ** 2).mean()) + 1e-9)
-music *= 10 ** ((v_db - 15 - rms_db(music, 7.8, 31.7)) / 20)             # present, tense, never over the words
+music *= 10 ** ((v_db - 15 - rms_db(music, 7.8, 31.7)) / 20)
+lead *= 10 ** ((v_db - 9 - rms_db(lead, 6.6, 7.8)) / 20)
+music = music + lead
 peak = rms_db(music, 82.0, 89.0)
-if peak > v_db - 12: music *= 10 ** ((v_db - 12 - peak) / 20)
-# "Four.": one boom + a low chord that rings alone
-ch = K.strings(("D2", "A2", "D3", "F3", "A3"), 3.2, 0.5, att=0.05, rel=2.0)
+if peak > v_db - 11: music *= 10 ** ((v_db - 11 - peak) / 20)
+# "Four.": braam + boom + a low string chord rings alone
+ch = K.strings(("D2", "A2", "D3", "F#3", "A3"), 3.2, 0.5, att=0.05, rel=2.0)
 add(music, ch * 10 ** ((v_db - 16 - 20 * np.log10(np.sqrt((ch[:SR] ** 2).mean()) + 1e-9)) / 20), 90.52)
 add(sfx, K.boom(1.4, 0.7), 90.52); add(sfx, K.braam(("D1", "D2", "A2", "D3"), 3.0, 0.7), 90.52)
-loud = max(rms_db(sfx, 28.22, 28.7), rms_db(sfx, 90.52, 91.0))
-sfx *= 10 ** ((v_db - 6 - loud) / 20)
-for nm, (a_, b_) in dict(often=(0.8, 6.2), d2014=(7.8, 31.7), party=(39.9, 55.0), against=(55.1, 66.7), worse=(66.9, 76.2), build=(82.0, 89.0)).items():
+loud = max(rms_db(sfx, 28.22, 28.7), rms_db(sfx, 90.52, 91.0)); sfx *= 10 ** ((v_db - 6 - loud) / 20)
+for nm, (a_, b_) in dict(often=(0.8, 6.2), card=(6.3, 7.7), d2014=(7.8, 31.7), y2024=(31.8, 39.8), party=(39.9, 55.0),
+                         against=(55.1, 66.7), worse=(66.9, 76.2), build=(76.3, 89.0)).items():
     print(f"  music {nm:8s} {rms_db(music, a_, b_) - v_db:6.1f} dB re voice")
 HEAD, END = float(arg("trim-head", 0)), float(arg("end", DUR))           # owner rule: only head/tail silence trimmed
 music, sfx, vo = music[S(HEAD):S(END)], sfx[S(HEAD):S(END)], vx[S(HEAD):S(END)]
