@@ -1,0 +1,6 @@
+{
+  "_doc": "tools/make_part_kit.py config: see docs/WORKFLOW.md (copy the shape from projects/002-*/part1a_kit.json)",
+  "project": "003 Seven Samurai - my review",
+  "win_root": "G:/Claude Projects/003 Seven Samurai - my review",
+  "part": "Part 1"
+}

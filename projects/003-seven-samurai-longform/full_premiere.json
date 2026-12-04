@@ -1,0 +1,12 @@
+{
+  "name": "003 FULL",
+  "win_root": "G:/Claude Projects/003 Seven Samurai - my review",
+  "crf": 21,
+  "parts": [
+    {
+      "name": "Part 1",
+      "mp4": "path/to/Part 1.mp4",
+      "stems": "path/to/part1 stems dir"
+    }
+  ]
+}
