@@ -332,7 +332,7 @@ def endcard(cv, t):
             put(cv, bl, 465, 710, pop(t, 67.5, 0.2), 18 * math.sin((t - 67.5) * 18) * math.exp(-(t - 67.5) * 2.5), 1, True)
     if t >= 68.0: put(cv, text("the next story is already on the desk", "type", 26, (230, 220, 200)), 300, 820, 1, 0, 1, False)
     if t >= 64.4:                                           # where the YouTube end-screen elements go (owner places them)
-        for (x0, y0, x1, y1, s) in ((1380, 150, 1860, 420, "END SCREEN: NEXT VIDEO"), (1380, 470, 1860, 740, "END SCREEN: PLAYLIST")):
+        for (x0, y0, x1, y1, s) in ((1450, 120, 1890, 368, "END SCREEN: NEXT VIDEO"), (1450, 400, 1890, 648, "END SCREEN: PLAYLIST")):
             for x in range(x0, x1, 24): d.line((x, y0, x + 12, y0), fill=(240, 230, 210), width=3); d.line((x, y1, x + 12, y1), fill=(240, 230, 210), width=3)
             for y in range(y0, y1, 24): d.line((x0, y, x0, y + 12), fill=(240, 230, 210), width=3); d.line((x1, y, x1, y + 12), fill=(240, 230, 210), width=3)
             cv.alpha_composite(text(s, "i7", 20, (240, 230, 210), 0), (x0 + 16, y0 + 14))
