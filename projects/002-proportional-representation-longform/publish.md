@@ -1,6 +1,11 @@
 # 002 · Publishing package (title, thumbnail, description, growth plan) · 2026-12-04
 
-Full video (sketch v1): 11:45. Channel: **Unkempt**.
+FINAL upload file: 11:33 ("Unkempt - 2.3 Crore Votes. 0 Seats (UPLOAD).mp4", studio voice, -14 LUFS). Channel: **Unkempt**.
+
+## FINAL CHOICE (2026-12-04)
+- Title: **2.3 Crore Votes. 0 Seats. How India Actually Elects Its Government** (61 characters)
+- Thumbnail: **thumb_A_votes_zero.jpg**; also load B and C into YouTube "Test & compare" (it picks the winner by watch time)
+- Publish: **Sunday 6 Dec 2026, 6:30 PM IST** (upload Saturday as Private + Schedule; see "When to upload")
 
 ## Title (pick one; ⭐ = recommendation)
 | # | Title | Why |
@@ -28,16 +33,16 @@ Should India switch? Tell me in the comments.
 
 CHAPTERS
 0:00 2.3 crore votes, 0 seats
-0:21 This was no accident
+0:20 This was no accident
 1:05 Chapter 1 · First past the post
 2:27 Chapter 2 · The data
 3:55 Chapter 3 · Votes vs seats
-4:52 Chapter 4 · 1949
-6:57 Chapter 5 · The alternative
+4:55 Chapter 4 · 1949
+7:00 Chapter 5 · The alternative
 8:22 Chapter 6 · Would it work here?
-9:55 Chapter 7 · The thought
-10:28 So, where are we?
-(chapter times are from sketch v1: re-check them after the final cut in Premiere)
+9:58 Chapter 7 · The thought
+10:27 So, where are we?
+(checked on the final upload file: each time = the chapter card)
 
 SOURCES (all shown on screen)
 Election Commission of India: results.eci.gov.in · ADR, Lok Sabha 2014 vote-share report and 2024 analysis · Wikipedia: 1984, 2014, 2019, 2024 Indian general elections · Constituent Assembly Debates (4 Jan 1949, 30 Dec 1948, 3 Jan 1949, 25 Nov 1949), constitutionofindia.net · Law Commission of India, 170th Report (1999) · Sansad TV (Lok Sabha) · LiveLaw.
@@ -51,6 +56,15 @@ Music and sound: original, made for this channel.
 
 ## Tags
 first past the post, proportional representation, Indian elections, Lok Sabha, election system India, vote share vs seats, 2024 election, Ambedkar one vote one value, Constituent Assembly debates, electoral reform India, MMP
+
+## When to upload (decided 2026-12-04, a Friday evening)
+- NOT tonight: Friday night is the weakest slot, and the first 1-2 hours decide how far YouTube pushes a new video.
+- Saturday 5 Dec: upload as PRIVATE (let the HD version finish processing), add title, description + chapters,
+  thumbnail A (+ B, C in Test & compare), end screen (subscribe + a playlist), check the auto-captions, then SCHEDULE.
+- Publish **Sunday 6 Dec, 6:30 PM IST**: Indian audience is on phones after 6 PM, Sunday evening is the longest
+  viewing session of the week; 6:30 (not 7:00) gives YouTube ~30 min to test the video before the 7-10 PM peak.
+- Saturday evening + Sunday morning: post the first Short ("2.3 crore votes, 0 seats", Part 1a 0:00-0:20) as the teaser.
+- Sunday 6:30-8:30 PM: be online; reply to every comment, pin the comment below, share to WhatsApp/X/Reddit.
 
 ## Making it travel (the plan)
 1. Shorts from the video (script-v3.md lists them): "2.3 crore votes, 0 seats" (Part 1a, 0:00-0:21, already a perfect 20-s hook), "31% = full majority", "Only 4 MPs out of 543", "He lost (1949)", "One vote, one value". Post one a day for 5 days BEFORE + after the upload, each ending "full story on the channel" (link the long video as the Short's related video).
