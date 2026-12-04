@@ -1,5 +1,14 @@
 # Learnings log (newest first)
 
+## 2026-12-04: THE GLIMPSE (owner's signature appearance, at the very end, inside the TV)
+- A face shown late, briefly and half-hidden creates more pull than a face shown early: set it up with 3-frame
+  flashes inside the memory reel ("who was that?"), pay it off after the end card (the TV clicks back on: him).
+- Put the video's last line OVER him ("YOUR MOVE."): the narrator appears exactly when he hands the move to the viewer.
+- Lift the end with a slow camera push toward the TV during the glimpse (12 %, ease in-out) and resolve the theme
+  only after the click off. Spec: docs/SIGNATURE_GLIMPSE.md; rule in CLAUDE.md.
+- Memory: four parallel full-HD renders + the score ran out of RAM (one renderer was killed): run at most 3 renders
+  while scoring.
+
 ## 2026-12-04: REMASTER of Parts 1a-2b (owner: apply the later rules to the early parts, then sketch the full video)
 - Don't rebuild approved parts: `animatic/remaster_early.py` reads the APPROVED preview frames and draws only the
   break windows on top (timing, continuity and first/last frames stay identical). 12 breaks, each relevant:

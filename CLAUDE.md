@@ -42,6 +42,13 @@ Every video starts on the owner's vintage TV: the video's cold open plays inside
 arcs/pushes with the voice, and we dive through the glass at a natural pause into the full-screen video.
 Spec, footage, timing rule and tools: `docs/SIGNATURE_TV_OPEN.md`. Always pitch what plays on the TV.
 
+## Signature closing: THE GLIMPSE (every video, owner 2026-12-04)
+The owner's own 2.4-s clip ("Meeeeee.mp4": him behind a ring light, silent) is a STANDARD, like the TV open. He never
+appears early: the work speaks first. Recipe (spec: docs/SIGNATURE_GLIMPSE.md): SETUP = two 3-frame flashes of him
+inside the fast memory reel on the TV; PAYOFF = after the end card's last line the dark TV clicks back on and it is
+HIM (full 2.4 s, CRT look, a slow camera push toward the TV), the video's last words land over him ("YOUR MOVE."),
+click off. Keep it a glimpse: never longer, never with his voice, never at the start. Keep the clip out of git.
+
 ## House style: RESEARCH DOCUMENTARY (every video, Shorts and long-form)
 The video must feel like **a human is researching the story and finding things out**:
 - Every key claim is shown **at its real source**: browser window → URL types in → the real page/PDF

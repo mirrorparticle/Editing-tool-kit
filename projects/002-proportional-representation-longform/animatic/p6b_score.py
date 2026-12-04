@@ -21,7 +21,7 @@ import sound_kit as K
 
 def arg(n, d=None): return sys.argv[sys.argv.index("--" + n) + 1] if "--" + n in sys.argv else d
 VOICE, OUTD = arg("voice"), arg("out-dir", "stems_6b"); os.makedirs(OUTD, exist_ok=True)
-SR = K.SR; DUR = 77.0; N = int(DUR * SR)
+SR = K.SR; DUR = 78.2; N = int(DUR * SR)
 sfx = np.zeros((N, 2), np.float32)
 vx, vsr = sf.read(VOICE); vx = vx.mean(1) if vx.ndim > 1 else vx
 if vsr != SR: vx = ss.resample_poly(vx, SR, vsr)
@@ -147,8 +147,13 @@ add(h, K.synth_pad(("D3", "A3", "E4", "F#4"), 2.6, 0.14, 0.3, 1.2), 74.4)
 fo = np.ones(N, np.float32); fo[S(73.4):S(75.4)] = np.linspace(1, 0.25, S(75.4) - S(73.4)); fo[S(75.4):] = 0.25; h = h * fo[:, None]
 SECTIONS.append((K.hall(h, 1.6, 0.2), 63.7, 73.0, -7))
 add(sfx, K.bell(0.25, 1568), 67.5)                                                 # the subscribe bell
-add(sfx, K.tick(0.5, True), 75.6); add(sfx, K.tv_power_on(0.35), 75.62)           # click: the TV flicks back on
-add(sfx, K.tick(0.5, False), 76.3); add(sfx, K.tabla("dha", "D4", 0.5), 76.32); add(sfx, K.music_box("D6", 1.4, 0.3), 76.32)
+add(sfx, K.static_burst(0.1, 0.12), 57.40); add(sfx, K.static_burst(0.1, 0.12), 59.06)   # the two flashes of HIM in the reel
+add(sfx, K.reverse_swell(0.8, 0.18), 74.0)
+add(sfx, K.tick(0.5, True), 74.8); add(sfx, K.tv_power_on(0.35), 74.82)           # click: THE GLIMPSE, the TV comes back on
+for i, (n, d) in enumerate((("D5", 0.5), ("F#5", 0.5), ("A5", 1.1))):          # the theme's first three notes, left hanging
+    add(sfx, K.bansuri(n, d, 0.22), 75.05 + i * 0.42, 0.1)
+add(sfx, K.reverse_swell(0.5, 0.15), 75.65)                                       # into YOUR MOVE. (76.15)
+add(sfx, K.tick(0.5, False), 77.2); add(sfx, K.tabla("dha", "D4", 0.5), 77.22); add(sfx, K.music_box("D6", 1.4, 0.3), 77.22)   # click off; the theme resolves
 
 # ---- mix ----
 music = Z()

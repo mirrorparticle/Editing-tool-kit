@@ -14,7 +14,9 @@ video more, gets enchanted, the music and the story linger, they share it and su
   51.30 OUTRO (music only): the signature TV OPEN IN REVERSE: we fly back out through the glass, the camera arcs back
         while the WHOLE VIDEO replays on the TV as a memory reel (one shot per beat); "ONE VOTE. ONE VALUE.";
         the TV SWITCHES OFF (a dot that lingers); the end card: share + subscribe + end-screen slots;
-        a last flicker on: "YOUR MOVE." -> click.
+        74.8 THE GLIMPSE: the TV clicks back on and it is HIM (the owner's signature clip, silent, through the ring
+        light), the camera leans in; "YOUR MOVE." lands over him; 77.2 click off. (Set up by two 3-frame flashes of
+        him inside the memory reel at 57.4 / 59.06.) END 78.2.
   python3 p6b_content.py --assets <dir> --clip <p5 clip jpgs> --tv <tvintro dir> --reel <reel dir> --out content_6b.mp4
 """
 import glob, json, math, subprocess, sys
@@ -23,8 +25,8 @@ from PIL import Image, ImageDraw
 import p6a_content as P6
 from p6a_content import (P5, P4, P3, P2A, P2B, arg, W, H, FPS, INK, RED, text, label, credit, bordered, q12, clamp, prog,
                          e_out, e_io, e_back, wob, put, pop, YEL, fit, BW, BH, BG_KRAFT, GRAIN, GOLD, WHITE, GREY, PARTY, star)
-A = arg("assets"); TV = arg("tv"); REEL = arg("reel"); OUT = arg("out", "content_6b.mp4")
-END = 77.0; T0, T1 = float(arg("from", 0)), float(arg("to", END))
+A = arg("assets"); TV = arg("tv"); REEL = arg("reel"); ME = arg("me"); OUT = arg("out", "content_6b.mp4")
+END = 78.2; T0, T1 = float(arg("from", 0)), float(arg("to", END))
 P6_END = 977 / 30
 P1B = P2A.P1B
 CREAM = (250, 246, 236)
@@ -233,7 +235,29 @@ def tv_init():
     TVQ = np.array(json.load(open("/home/user/editing-tool-kit/assets/tv_open/move_slow.track.json"))["quads"], np.float32)
     n = min(len(fr), len(TVQ)); TVF = fr[:n]; TVQ = TVQ[:n]
     REELIM = [cv2.imread(p) for p in sorted(glob.glob(f"{REEL}/*.jpg"))]
-REELIM = None
+    global MEF
+    cap = cv2.VideoCapture(ME); MEF = []                    # the owner's signature glimpse (his own footage, silent, 2.4 s)
+    while True:
+        ok, f = cap.read()
+        if not ok: break
+        f = cv2.resize(f, (W, H)).astype(np.float32); g = f.mean(2, keepdims=True)
+        f = g + (f - g) * 0.8; f = f * np.array([0.94, 1.0, 1.06], np.float32) + 6      # a little less colour, warmer (BGR)
+        MEF.append(np.clip(f, 0, 255).astype(np.uint8))
+REELIM = None; MEF = None
+GL0, GL1 = 74.80, 77.20                                     # THE GLIMPSE: the TV clicks on, it's him; then off
+FLASH = [(57.40, 57.50, 28), (59.06, 59.16, 52)]            # setup: 3-frame flashes of him inside the memory reel
+def me_card(t):
+    i = min(len(MEF) - 1, max(0, int((t - GL0) * 30))); f = MEF[i]
+    z = 1.0 + 0.05 * prog(t, GL0, GL1)                      # a slow push-in, ON ONES
+    M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z) - 20 * prog(t, GL0, GL1)]]); f = cv2.warpAffine(f, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    k = prog(t, GL0, GL0 + 0.18); f = (f.astype(np.float32) * (0.35 + 0.65 * k) + 90 * (1 - k)).clip(0, 255)   # warm-up flash
+    y = int(((t - GL0) * 700) % (H + 300)) - 150; f[max(0, y):max(0, y + 120)] *= 1.08                     # a soft rolling bar
+    if t >= 76.15:                                          # YOUR MOVE. lands over him
+        c = Image.fromarray(cv2.cvtColor(f.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).convert("RGBA")
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((0, H - 330, W, H), fill=(0, 0, 0, 140)); c.alpha_composite(sh)
+        put(c, text("YOUR MOVE.", "anton", 200, WHITE), W / 2, H - 175, pop(t, 76.15, 0.2), 0, 1, False)
+        return cv2.cvtColor(np.asarray(c.convert("RGB")), cv2.COLOR_RGB2BGR)
+    return f.clip(0, 255).astype(np.uint8)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); nx, ny = (xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2); r2 = nx * nx + ny * ny
 MAPX = (nx * (1 + 0.06 * r2)) * (W / 2) + W / 2; MAPY = (ny * (1 + 0.06 * r2)) * (H / 2) + H / 2
 SCANL = (1 - 0.16 * ((np.arange(H) % 4) < 2).astype(np.float32))[:, None, None]
@@ -245,6 +269,8 @@ R0, R1 = 52.2, 61.2                                         # the camera arc, pl
 def reel_card(t):
     n = len(REELIM)
     if t >= 60.2: return None                               # -> the ONE VOTE. ONE VALUE. card
+    for a, b, i in FLASH:
+        if a <= t < b: return MEF[i]
     x = prog(t, R0 - 0.9, 60.2); i = int(n * (x ** 0.85)); return REELIM[min(n - 1, i)]
 LASTCARD = None
 def last_card():
@@ -272,7 +298,7 @@ def tv_frame(t):
         card = cv2.resize(card, (W, H)) if card.shape[1] != W else card
     on = 1.0; squash = 0.0
     if t >= 62.4: squash = prog(t, 62.4, 62.75)             # switch-off: picture squeezes to a line, then a dot
-    if 75.6 <= t < 76.3: on = 1.0; squash = 0.0             # the last flicker: YOUR MOVE.
+    if GL0 <= t < GL1: on = 1.0; squash = 0.0               # THE GLIMPSE
     g = cv2.cvtColor(base, cv2.COLOR_BGR2GRAY)
     m = (g > 200).astype(np.uint8) * 255; hull = np.zeros_like(m); cv2.fillConvexPoly(hull, q.astype(np.int32), 255)
     m = cv2.bitwise_and(cv2.dilate(m, np.ones((5, 5), np.uint8)), cv2.dilate(hull, np.ones((15, 15), np.uint8)))
@@ -284,18 +310,20 @@ def tv_frame(t):
     qc = q.mean(0); Z = np.array([[zoom, 0, qc[0] - zoom * qc[0] + morph * (W / 2 - qc[0])], [0, zoom, qc[1] - zoom * qc[1] + morph * (H / 2 - qc[1])], [0, 0, 1]], np.float32)
     HZ = Z @ Hc; HZ = HZ / HZ[2, 2]
     if morph > 0: HZ = (1 - morph ** 0.5) * HZ + morph ** 0.5 * np.eye(3, dtype=np.float32)
-    if 62.4 <= t < 75.6 or t >= 76.3:
+    if GL1 <= t < GL1 + 0.25:                               # click off: his picture squeezes to a line
+        k_ = prog(t, GL1, GL1 + 0.25); sy = max(0.004, 1 - k_); M = np.array([[1, 0, 0], [0, sy, H / 2 * (1 - sy)], [0, 0, 1]], np.float32)
+        card = np.clip(cv2.warpPerspective(me_card(GL1 - 0.01), M, (W, H)).astype(np.float32) + 160 * k_, 0, 255).astype(np.uint8)
+    elif 62.4 <= t < GL0 or t >= GL1 + 0.25:
         if t < 62.75:                                       # squash to a line
             sy = max(0.004, 1 - squash); M = np.array([[1, 0, 0], [0, sy, H / 2 * (1 - sy)], [0, 0, 1]], np.float32); card = cv2.warpPerspective(card, M, (W, H))
             card = np.clip(card.astype(np.float32) + 160 * squash, 0, 255).astype(np.uint8)
         else:                                               # the dot, lingering and fading
-            card = np.zeros((H, W, 3), np.uint8); a = 1 - prog(t, 62.75, 65.5) if t < 75.6 else 0
+            card = np.zeros((H, W, 3), np.uint8); a = 1 - prog(t, 62.75, 65.5) if t < GL0 else 0
             if a > 0:
                 r = int(10 + 40 * (1 - prog(t, 62.75, 63.0))); cv2.circle(card, (W // 2, H // 2), r, (255, 255, 255), -1); card = cv2.GaussianBlur(card, (0, 0), 14)
                 card = (card.astype(np.float32) * a * 2.4).clip(0, 255).astype(np.uint8)
-    elif 75.6 <= t < 76.3:
-        c = Image.new("RGBA", (W, H), (22, 20, 18, 255)); put(c, text("YOUR MOVE.", "anton", 260, WHITE), W / 2, H / 2, 1, 0, 1, False)
-        card = cv2.cvtColor(np.asarray(c.convert("RGB")), cv2.COLOR_RGB2BGR)
+    elif GL0 <= t < GL1:
+        card = me_card(t)
     content = crt(card) * (1 - morph) + card.astype(np.float32) * morph if morph > 0 else crt(card)
     baseZ = cv2.warpPerspective(base, Z, (W, H)).astype(np.float32)
     mZ = cv2.warpPerspective(m, Z, (W, H))[..., None] if morph > 0 else m
@@ -305,7 +333,7 @@ def tv_frame(t):
     fZ = cv2.warpPerspective(flick, Z, (W, H))[..., None] if morph > 0 else flick
     glass = content.astype(np.float32)
     warped = cv2.warpPerspective(glass, HZ, (W, H))
-    off = (62.75 <= t < 75.6) or t >= 76.3
+    off = (62.75 <= t < GL0) or t >= GL1 + 0.25
     lit = warped * (0.78 + 0.22 * fZ) + (4 if off else 18)
     if off: baseZ = baseZ * 0.82                            # the room dims when the TV is off
     out = lit * mZ + baseZ * (1 - mZ)
@@ -313,6 +341,9 @@ def tv_frame(t):
         out = out * (1 - mZ * 0.0)
     img = Image.fromarray(cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).convert("RGBA")
     if t >= 63.6: endcard(img, t)
+    if t >= GL0:                                            # the camera leans in toward the TV while he is on, then holds
+        z = 1 + 0.12 * e_io(prog(t, GL0, GL1 + 0.3)); cx, cy = 1005, 600
+        img = img.resize((W, H), Image.BICUBIC, box=(cx - cx / z, cy - cy / z, cx + (W - cx) / z, cy + (H - cy) / z))
     return img
 def endcard(cv, t):
     k = e_out(prog(q12(t), 63.6, 64.4)); d = ImageDraw.Draw(cv)

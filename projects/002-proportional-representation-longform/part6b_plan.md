@@ -1,5 +1,5 @@
 # Part 6b · PART 6 · CLOSING + OUTRO (editor's cut, 2026-12-04)
-VO "Voice_over_part_6b.wav" 51.30 s (voice 0.00-50.60, untouched, no trim); the part runs 77.0 s: 25.7 s of
+VO "Voice_over_part_6b.wav" 51.30 s (voice 0.00-50.60, untouched, no trim); the part runs 78.2 s: 26.9 s of
 music-only OUTRO after the last word (stems padded at the tail only).
 Starts on Part 6a's last frame (desk, Baig's 15-seat cabinet table). The video's LAST part.
 Renderer `animatic/p6b_content.py` (needs `--tv <tvintro dir> --reel <reel dir>`), score `animatic/p6b_score.py`.
@@ -22,7 +22,8 @@ end card that asks for the share/subscribe in one sentence.
 | 60.20 | (music) | last card on the TV: ONE VOTE. / ONE VALUE. (half) | hush: the theme on a music box |
 | 62.40 | | CRT switch-off (squash to a line, a dot), the room dims | TV power-off |
 | 63.60 | | END CARD beside the dark TV: "If this story stays with you, pass it on." SHARE · SUBSCRIBE · bell · "the next story is already on the desk"; 2 END-SCREEN slots (right) | mellow lo-fi loop, the theme on bansuri twice, vinyl crackle, a bell on the bell icon |
-| 75.60 | | the TV flickers on: YOUR MOVE. ... off | click, hum, click; one tabla "dha" + a music-box D |
+| 57.40 / 59.06 | | SETUP: two 3-frame flashes of the owner inside the memory reel | static ticks |
+| 74.80 | | THE GLIMPSE: the TV clicks back on: the owner (his signature clip), the camera leans in; "YOUR MOVE." over him (76.15); 77.20 click off; END 78.2 | click + hum; bansuri D-F#-A left hanging; click, tabla "dha" + music-box D |
 
 End-screen slots: 1380-1860 x 150-420 and 470-740 (YouTube end screen: 20 s max; set the elements there in Studio).
 Facts: BSP 2014 = 2.29 crore votes (4.1 %), 0 seats; 331 of 543 MPs won with more votes against than for (ADR, 2014,
