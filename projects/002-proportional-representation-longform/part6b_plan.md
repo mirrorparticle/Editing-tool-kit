@@ -23,7 +23,7 @@ end card that asks for the share/subscribe in one sentence.
 | 62.40 | | CRT switch-off (squash to a line, a dot), the room dims | TV power-off |
 | 63.60 | | END CARD beside the dark TV: "If this story stays with you, pass it on." SHARE · SUBSCRIBE · bell · "the next story is already on the desk"; 2 END-SCREEN slots (right) | mellow lo-fi loop, the theme on bansuri twice, vinyl crackle, a bell on the bell icon |
 | 57.40 / 59.06 | | SETUP: two 3-frame flashes of the owner inside the memory reel | static ticks |
-| 74.80 | | THE GLIMPSE: the TV clicks back on: the owner (his signature clip), the camera leans in; "YOUR MOVE." over him (76.15); 77.20 click off; END 78.2 | click + hum; bansuri D-F#-A left hanging; click, tabla "dha" + music-box D |
+| 74.80 | | THE GLIMPSE: the TV clicks back on: the owner (his signature clip), the camera leans in; "YOUR MOVE." over the owner (76.15); 77.20 click off; END 78.2 | click + hum; bansuri D-F#-A left hanging; click, tabla "dha" + music-box D |
 
 End-screen slots: 1380-1860 x 150-420 and 470-740 (YouTube end screen: 20 s max; set the elements there in Studio).
 Facts: BSP 2014 = 2.29 crore votes (4.1 %), 0 seats; 331 of 543 MPs won with more votes against than for (ADR, 2014,

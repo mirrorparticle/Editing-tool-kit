@@ -14,9 +14,9 @@ video more, gets enchanted, the music and the story linger, they share it and su
   51.30 OUTRO (music only): the signature TV OPEN IN REVERSE: we fly back out through the glass, the camera arcs back
         while the WHOLE VIDEO replays on the TV as a memory reel (one shot per beat); "ONE VOTE. ONE VALUE.";
         the TV SWITCHES OFF (a dot that lingers); the end card: share + subscribe + end-screen slots;
-        74.8 THE GLIMPSE: the TV clicks back on and it is HIM (the owner's signature clip, silent, through the ring
-        light), the camera leans in; "YOUR MOVE." lands over him; 77.2 click off. (Set up by two 3-frame flashes of
-        him inside the memory reel at 57.4 / 59.06.) END 78.2.
+        74.8 THE GLIMPSE: the TV clicks back on and it is the OWNER (the owner's signature clip, silent, through the ring
+        light), the camera leans in; "YOUR MOVE." lands over the owner; 77.2 click off. (Set up by two 3-frame flashes of
+        the owner inside the memory reel at 57.4 / 59.06.) END 78.2.
   python3 p6b_content.py --assets <dir> --clip <p5 clip jpgs> --tv <tvintro dir> --reel <reel dir> --out content_6b.mp4
 """
 import glob, json, math, subprocess, sys
@@ -236,7 +236,7 @@ def tv_init():
     n = min(len(fr), len(TVQ)); TVF = fr[:n]; TVQ = TVQ[:n]
     REELIM = [cv2.imread(p) for p in sorted(glob.glob(f"{REEL}/*.jpg"))]
     global MEF
-    cap = cv2.VideoCapture(ME); MEF = []                    # the owner's signature glimpse (his own footage, silent, 2.4 s)
+    cap = cv2.VideoCapture(ME); MEF = []                    # the owner's signature glimpse (their own footage, silent, 2.4 s)
     while True:
         ok, f = cap.read()
         if not ok: break
@@ -244,15 +244,15 @@ def tv_init():
         f = g + (f - g) * 0.8; f = f * np.array([0.94, 1.0, 1.06], np.float32) + 6      # a little less colour, warmer (BGR)
         MEF.append(np.clip(f, 0, 255).astype(np.uint8))
 REELIM = None; MEF = None
-GL0, GL1 = 74.80, 77.20                                     # THE GLIMPSE: the TV clicks on, it's him; then off
-FLASH = [(57.40, 57.50, 28), (59.06, 59.16, 52)]            # setup: 3-frame flashes of him inside the memory reel
+GL0, GL1 = 74.80, 77.20                                     # THE GLIMPSE: the TV clicks on, the owner; then off
+FLASH = [(57.40, 57.50, 28), (59.06, 59.16, 52)]            # setup: 3-frame flashes of the owner inside the memory reel
 def me_card(t):
     i = min(len(MEF) - 1, max(0, int((t - GL0) * 30))); f = MEF[i]
     z = 1.0 + 0.05 * prog(t, GL0, GL1)                      # a slow push-in, ON ONES
     M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z) - 20 * prog(t, GL0, GL1)]]); f = cv2.warpAffine(f, M, (W, H), borderMode=cv2.BORDER_REFLECT)
     k = prog(t, GL0, GL0 + 0.18); f = (f.astype(np.float32) * (0.35 + 0.65 * k) + 90 * (1 - k)).clip(0, 255)   # warm-up flash
     y = int(((t - GL0) * 700) % (H + 300)) - 150; f[max(0, y):max(0, y + 120)] *= 1.08                     # a soft rolling bar
-    if t >= 76.15:                                          # YOUR MOVE. lands over him
+    if t >= 76.15:                                          # YOUR MOVE. lands over the owner
         c = Image.fromarray(cv2.cvtColor(f.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).convert("RGBA")
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle((0, H - 330, W, H), fill=(0, 0, 0, 140)); c.alpha_composite(sh)
         put(c, text("YOUR MOVE.", "anton", 200, WHITE), W / 2, H - 175, pop(t, 76.15, 0.2), 0, 1, False)
@@ -310,7 +310,7 @@ def tv_frame(t):
     qc = q.mean(0); Z = np.array([[zoom, 0, qc[0] - zoom * qc[0] + morph * (W / 2 - qc[0])], [0, zoom, qc[1] - zoom * qc[1] + morph * (H / 2 - qc[1])], [0, 0, 1]], np.float32)
     HZ = Z @ Hc; HZ = HZ / HZ[2, 2]
     if morph > 0: HZ = (1 - morph ** 0.5) * HZ + morph ** 0.5 * np.eye(3, dtype=np.float32)
-    if GL1 <= t < GL1 + 0.25:                               # click off: his picture squeezes to a line
+    if GL1 <= t < GL1 + 0.25:                               # click off: the picture squeezes to a line
         k_ = prog(t, GL1, GL1 + 0.25); sy = max(0.004, 1 - k_); M = np.array([[1, 0, 0], [0, sy, H / 2 * (1 - sy)], [0, 0, 1]], np.float32)
         card = np.clip(cv2.warpPerspective(me_card(GL1 - 0.01), M, (W, H)).astype(np.float32) + 160 * k_, 0, 255).astype(np.uint8)
     elif 62.4 <= t < GL0 or t >= GL1 + 0.25:
@@ -341,7 +341,7 @@ def tv_frame(t):
         out = out * (1 - mZ * 0.0)
     img = Image.fromarray(cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).convert("RGBA")
     if t >= 63.6: endcard(img, t)
-    if t >= GL0:                                            # the camera leans in toward the TV while he is on, then holds
+    if t >= GL0:                                            # the camera leans in toward the TV while the owner is on, then holds
         z = 1 + 0.12 * e_io(prog(t, GL0, GL1 + 0.3)); cx, cy = 1005, 600
         img = img.resize((W, H), Image.BICUBIC, box=(cx - cx / z, cy - cy / z, cx + (W - cx) / z, cy + (H - cy) / z))
     return img

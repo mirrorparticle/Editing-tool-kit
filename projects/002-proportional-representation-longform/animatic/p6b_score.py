@@ -147,9 +147,9 @@ add(h, K.synth_pad(("D3", "A3", "E4", "F#4"), 2.6, 0.14, 0.3, 1.2), 74.4)
 fo = np.ones(N, np.float32); fo[S(73.4):S(75.4)] = np.linspace(1, 0.25, S(75.4) - S(73.4)); fo[S(75.4):] = 0.25; h = h * fo[:, None]
 SECTIONS.append((K.hall(h, 1.6, 0.2), 63.7, 73.0, -7))
 add(sfx, K.bell(0.25, 1568), 67.5)                                                 # the subscribe bell
-add(sfx, K.static_burst(0.1, 0.12), 57.40); add(sfx, K.static_burst(0.1, 0.12), 59.06)   # the two flashes of HIM in the reel
+add(sfx, K.static_burst(0.1, 0.12), 57.40); add(sfx, K.static_burst(0.1, 0.12), 59.06)   # the two flashes of the owner in the reel
 add(sfx, K.reverse_swell(0.8, 0.18), 74.0)
-add(sfx, K.tick(0.5, True), 74.8); add(sfx, K.tv_power_on(0.35), 74.82)           # click: THE GLIMPSE, the TV comes back on
+add(sfx, K.tick(0.5, True), 74.8); add(sfx, K.tv_power_on(0.35), 74.82)           # click: THE GLIMPSE, the TV comes back on (the owner)
 for i, (n, d) in enumerate((("D5", 0.5), ("F#5", 0.5), ("A5", 1.1))):          # the theme's first three notes, left hanging
     add(sfx, K.bansuri(n, d, 0.22), 75.05 + i * 0.42, 0.1)
 add(sfx, K.reverse_swell(0.5, 0.15), 75.65)                                       # into YOUR MOVE. (76.15)
