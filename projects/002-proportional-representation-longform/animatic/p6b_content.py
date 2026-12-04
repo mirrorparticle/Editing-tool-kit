@@ -27,7 +27,7 @@ import p6a_content as P6
 from p6a_content import (P5, P4, P3, P2A, P2B, arg, W, H, FPS, INK, RED, text, label, credit, bordered, q12, clamp, prog,
                          e_out, e_io, e_back, wob, put, pop, YEL, fit, BW, BH, BG_KRAFT, GRAIN, GOLD, WHITE, GREY, PARTY, star)
 A = arg("assets"); TV = arg("tv"); REEL = arg("reel"); ME = arg("me"); OUT = arg("out", "content_6b.mp4")
-END = 64.8; T0, T1 = float(arg("from", 0)), float(arg("to", END))
+END = 65.0; T0, T1 = float(arg("from", 0)), float(arg("to", END))
 P6_END = 977 / 30
 P1B = P2A.P1B
 CREAM = (250, 246, 236)
@@ -241,21 +241,25 @@ def tv_init():
     while True:
         ok, f = cap.read()
         if not ok: break
-        f = cv2.resize(f, (W, H)).astype(np.float32); g = f.mean(2, keepdims=True)
-        f = g + (f - g) * 0.85; f = 255 * (np.clip(f, 0, 255) / 255) ** 1.35 * 0.92  # richer: deeper mids, tamed highlights
-        f = f * np.array([0.92, 1.0, 1.07], np.float32) + 4                            # warmer (BGR)
-        MEF.append(np.clip(f, 0, 255).astype(np.uint8))
+        MEF.append(beauty(cv2.resize(f, (W, H))))
 REELIM = None; MEF = None
+VIG = None
+def beauty(f):
+    """the owner's glimpse: ORIGINAL colours (owner: no B/W, no colour work); a light skin smoothing only; the 16:9 clip
+    is cropped to the TV glass shape (~1.22:1) so nothing is squeezed, keeping the GUITAR on the right inside the screen"""
+    f = cv2.copyMakeBorder(f[:, int(W * 0.27):], 36, 36, 0, 0, cv2.BORDER_REPLICATE); f = cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA)
+    sm = cv2.resize(cv2.bilateralFilter(cv2.resize(f, (W // 2, H // 2)), 9, 25, 7), (W, H))
+    f = cv2.addWeighted(f, 0.6, sm, 0.4, 0).astype(np.float32)
+    return np.clip(f, 0, 255).astype(np.uint8)
 REEL_END = 57.80                                            # the memory reel ends -> straight into THE GLIMPSE
-GL0 = REEL_END; GL1 = GL0 + 141 / 30                        # the owner, half speed (motion-interpolated 60 fps clip), 4.7 s
-MOVE_AT = GL1 - 0.95                                        # "YOUR MOVE." lands over the owner
+GL0 = REEL_END; GL1 = GL0 + 2.5                             # the owner: the best 2.5 s (half speed: rises into the ring, eyes on the lens)
+ME_IN = 30                                                  # first frame of the 60-fps clip used (= source frame 15)
+MOVE_AT = GL1 - 0.8                                         # "YOUR MOVE." lands over the owner
 OFF1 = GL1 + 0.25                                           # click off: squeeze to a line, then a dot
+ARC0, ARC1 = OFF1, OFF1 + 1.8                               # then the camera swings back to the 3/4 view for the end card
 FLASH = [(55.40, 55.50, 28), (56.70, 56.80, 52)]            # setup: 3-frame flashes of the owner inside the memory reel
 def me_card(t):
-    i = min(len(MEF) - 1, max(0, int((t - GL0) * 30))); f = MEF[i]
-    z = 1.0 + 0.06 * e_io(prog(t, GL0, GL1))                # a slow push-in, ON ONES
-    M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z) - 24 * prog(t, GL0, GL1)]]); f = cv2.warpAffine(f, M, (W, H), borderMode=cv2.BORDER_REFLECT)
-    f = f.astype(np.float32)
+    i = min(len(MEF) - 1, max(0, ME_IN + int((t - GL0) * 30))); f = MEF[i].astype(np.float32)
     if t < GL0 + 0.14:                                      # channel change: a burst of static, then the picture
         nz = np.random.default_rng(int(t * 1000)).integers(0, 255, (H // 4, W // 4, 1)).astype(np.float32)
         nz = cv2.resize(nz, (W, H), interpolation=cv2.INTER_NEAREST)[..., None]; k = prog(t, GL0, GL0 + 0.14); f = f * k + nz * (1 - k)
@@ -266,7 +270,7 @@ def me_card(t):
         c.alpha_composite(sh); put(c, text("YOUR MOVE.", "anton", 200, WHITE), W / 2, H - 175, pop(t, MOVE_AT, 0.2), 0, 1, False)
         return cv2.cvtColor(np.asarray(c.convert("RGB")), cv2.COLOR_RGB2BGR)
     return f.clip(0, 255).astype(np.uint8)
-EC0 = GL0 + 0.8                                             # end card: ONE VOTE. ONE VALUE. / pass it on / share, subscribe
+EC0 = ARC0 + 0.9                                            # end card: ONE VOTE. ONE VALUE. / pass it on / share, subscribe
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); nx, ny = (xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2); r2 = nx * nx + ny * ny
 MAPX = (nx * (1 + 0.06 * r2)) * (W / 2) + W / 2; MAPY = (ny * (1 + 0.06 * r2)) * (H / 2) + H / 2
 SCANL = (1 - 0.16 * ((np.arange(H) % 4) < 2).astype(np.float32))[:, None, None]
@@ -294,8 +298,8 @@ def tv_frame(t):
     global SWITCH_END
     if TVF is None: tv_init()
     nf = len(TVF)
-    if t < R0: i = nf - 1
-    else: i = int(round((nf - 1) * (1 - prog(t, R0, R1))))
+    if t < ARC0: i = nf - 1                                 # STRAIGHT-ON to the TV through the reel and the glimpse
+    else: i = int(round((nf - 1) * (1 - e_io(prog(t, ARC0, ARC1)))))   # then swing back to the 3/4 view
     base = TVF[i]; q = TVQ[i]
     # what plays on the glass
     if t < R0 - 0.9:
@@ -343,8 +347,11 @@ def tv_frame(t):
         spill = cv2.GaussianBlur(lit * mZ, (0, 0), 60); room = 0.86 + 0.14 * (1 - prog(t, GL0, GL0 + 0.6))
         out = out * (mZ + (1 - mZ) * room) + spill * 0.28 * (1 - mZ)
     img = Image.fromarray(cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).convert("RGBA")
-    if t >= GL0:                                            # the camera leans in toward the TV while the owner is on, then holds
-        z = 1 + 0.14 * e_io(prog(t, GL0, GL1 + 0.3)); cx, cy = 1005, 600
+    if t < GL0: z = 1 + 0.06 * e_io(prog(t, 51.3, GL0))    # camera: a slow dolly in, straight on ...
+    elif t < OFF1: z = 1.06 + 0.24 * e_io(prog(t, GL0, GL1))   # ... into the screen while the owner is on ...
+    else: z = 1.30 - 0.30 * e_io(prog(t, OFF1, ARC1))        # ... and back out as it swings to the end card
+    if z > 1.001:
+        cx, cy = q.mean(0)
         img = img.resize((W, H), Image.BICUBIC, box=(cx - cx / z, cy - cy / z, cx + (W - cx) / z, cy + (H - cy) / z))
     if t >= EC0: endcard(img, t)                            # the end card rides beside the TV (not zoomed)
     return img

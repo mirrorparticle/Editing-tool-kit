@@ -1,5 +1,11 @@
 # Learnings log (newest first)
 
+## 2026-12-04: THE GLIMPSE v4 (owner: "I am not looking great ... shorter ... best frames ... guitar in frame ... straight")
+- Shorter is more flattering AND more suspenseful: use only the best ~2.5 s (eye contact), not the whole clip.
+- Show a person on the TV from the STRAIGHT-ON view; a 3/4 view skews the face. Crop 16:9 footage to the glass shape
+  (~1.22:1) instead of squeezing it in; frame so meaningful props (the guitar) stay inside the glass.
+- Do NOT re-colour the owner (a B/W "beauty" grade was rejected): original colours, light smoothing at most. Ask before any look change.
+
 ## 2026-12-04: THE GLIMPSE (owner's signature appearance, at the very end, inside the TV)
 - A face shown late, briefly and half-hidden creates more pull than a face shown early: set it up with 3-frame
   flashes inside the memory reel ("who was that?"), pay it off after the end card (the TV clicks back on: the owner).

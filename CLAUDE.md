@@ -45,10 +45,10 @@ Spec, footage, timing rule and tools: `docs/SIGNATURE_TV_OPEN.md`. Always pitch 
 ## Signature closing: THE GLIMPSE (every video, owner 2026-12-04)
 The owner's own 2.4-s clip ("Meeeeee.mp4": the owner behind a ring light, silent) is a STANDARD, like the TV open. They never
 appear early: the work speaks first. Recipe (spec: docs/SIGNATURE_GLIMPSE.md): SETUP = two 3-frame flashes of the owner
-inside the fast memory reel on the TV; PAYOFF = straight after the reel the TV changes channel to THE OWNER (half-speed,
-motion-interpolated, 4.7 s, CRT look, light spilling into the room, a slow camera push toward the TV) while the end card
-builds beside the TV; the video's last words land over the owner ("YOUR MOVE."), click off; keep the ending crisp.
-Keep it a glimpse: never longer than 4.7 s, never with the owner's voice, never at the start. Keep the clip out of git.
+inside the fast memory reel on the TV; PAYOFF = straight after the reel the TV (seen STRAIGHT-ON) changes channel to THE OWNER: only the best ~2.5 s
+(half-speed, motion-interpolated, original colours, cropped to the glass shape with the guitar in frame, camera pushes into the
+screen); the video's last words land over the owner ("YOUR MOVE."), click off, the camera swings back and the end card builds.
+Keep it a glimpse: about 2.5 s, never longer than 4.7 s, never re-coloured unless asked, never with the owner's voice, never at the start. Keep the clip out of git.
 
 ## House style: RESEARCH DOCUMENTARY (every video, Shorts and long-form)
 The video must feel like **a human is researching the story and finding things out**:

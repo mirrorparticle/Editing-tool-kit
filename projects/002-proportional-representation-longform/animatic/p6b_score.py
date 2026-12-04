@@ -21,7 +21,7 @@ import sound_kit as K
 
 def arg(n, d=None): return sys.argv[sys.argv.index("--" + n) + 1] if "--" + n in sys.argv else d
 VOICE, OUTD = arg("voice"), arg("out-dir", "stems_6b"); os.makedirs(OUTD, exist_ok=True)
-SR = K.SR; DUR = 64.8; N = int(DUR * SR)
+SR = K.SR; DUR = 65.0; N = int(DUR * SR)
 sfx = np.zeros((N, 2), np.float32)
 vx, vsr = sf.read(VOICE); vx = vx.mean(1) if vx.ndim > 1 else vx
 if vsr != SR: vx = ss.resample_poly(vx, SR, vsr)
@@ -117,7 +117,7 @@ for i in range(4): add(sfx, K.paper_tick(0.25), 49.9 + i * 0.12)
 #      and LANDS on the high D exactly when the owner appears (57.8) ----
 g = Z()
 add(g, K.reverse_swell(0.9, 0.4), 51.3)
-F0 = 52.2; BAR = 16 * STEP; GL0 = 57.80; GL1 = GL0 + 141 / 30; MOVE = GL1 - 0.95; EC0 = GL0 + 0.8
+F0 = 52.2; BAR = 16 * STEP; GL0 = 57.80; GL1 = GL0 + 2.5; MOVE = GL1 - 0.8; OFF1 = GL1 + 0.25; EC0 = OFF1 + 0.9
 K.funk(F0, GL0 - 0.02, A(g), 104, chords=(("D4", "F#4", "A4"), ("G4", "B4", "D5")), root=("D2", "G2"), energy=0.9)
 for k in range(3):
     ch = (("D3", "A3", "D4", "F#4"), ("G2", "D3", "G3", "B3"))[k % 2]
@@ -134,17 +134,18 @@ g = cut(g, 0, GL0, 0.05)
 SECTIONS.append((K.hall(g, 2.0, 0.24), 52.2, GL0, -5))
 add(sfx, K.static_burst(0.1, 0.12), 55.40); add(sfx, K.static_burst(0.1, 0.12), 56.70)     # the two flashes of the owner in the reel
 
-# ---- 57.8 - 62.5 : THE GLIMPSE: ... and lands on the high D as the TV changes channel to the owner. A music box
+# ---- 57.8 - 60.3 : THE GLIMPSE (2.5 s, straight-on): ... and lands on the high D as the TV changes channel to the owner. A music box
 #      plays the theme slowly over the owner, a warm pad + a soft lo-fi pulse under the end card; hush into YOUR MOVE. ----
 h = Z()
 add(h, K.bansuri("D6", 2.6, 0.4), GL0)                                            # the landing note, held over the static
-add(h, K.synth_pad(("D3", "A3", "E4", "F#4", "A4"), GL1 - GL0 + 1.5, 0.16, 0.6, 1.5), GL0 + 0.1)
+add(h, K.synth_pad(("D3", "A3", "E4", "F#4", "A4"), DUR - GL0 - 0.3, 0.16, 0.6, 1.8), GL0 + 0.1)
 add(h, K.strings(("D3", "A3", "D4", "F#4"), GL1 - GL0, 0.12, att=1.2, rel=1.2), GL0 + 0.2)
 for i, (st, n) in enumerate(THEME):                                              # the theme on a music box, slowly
-    add(h, K.music_box(up(n, 1) if i > 5 else n, 1.8, 0.3), GL0 + 0.55 + i * 0.36, 0.15 * (-1) ** i)
-K.lofi_beat(GL0 + 0.6, MOVE - 0.1, A(h), 86, energy=0.35)
+    if GL0 + 0.45 + i * 0.3 > MOVE - 0.2: break                                    # only what fits before YOUR MOVE.
+    add(h, K.music_box(up(n, 1) if i > 5 else n, 1.8, 0.3), GL0 + 0.45 + i * 0.3, 0.15 * (-1) ** i)
+K.lofi_beat(GL0 + 0.5, MOVE - 0.1, A(h), 86, energy=0.35)
 fo = np.ones(N, np.float32); fo[S(MOVE - 0.35):S(MOVE)] = np.linspace(1, 0.3, S(MOVE) - S(MOVE - 0.35)); fo[S(MOVE):] = 0.3; h = h * fo[:, None]
-SECTIONS.append((K.hall(h, 1.8, 0.24), GL0 + 0.3, MOVE - 0.4, -8))
+SECTIONS.append((K.hall(h, 1.8, 0.24), GL0 + 0.3, MOVE - 0.3, -8))
 add(sfx, K.tick(0.5, True), GL0 - 0.02); add(sfx, K.static_burst(0.16, 0.2), GL0)   # click: the channel changes to the owner
 add(sfx, K.bell(0.25, 1568), EC0 + 2.5)                                            # the subscribe bell
 add(sfx, K.reverse_swell(0.5, 0.15), MOVE - 0.5)                                   # into YOUR MOVE.
@@ -157,7 +158,7 @@ music = Z()
 for bus, a_, b_, tgt in SECTIONS: music += level(bus, a_, b_, tgt)
 music = K.carve(music, MASK, depth_db=7) * 10 ** (4 / 20)
 loud = rms_db(sfx, 29.24, 29.6); sfx *= 10 ** ((v_db - 6 - loud) / 20)
-for nm, (a_, b_) in dict(recap=(3, 17.6), born=(18.2, 25.9), split=(26.1, 29.2), amb=(30.7, 42.2), switch=(42.3, 49), finale=(52.2, 57.8), glimpse=(58.1, 61.2)).items():
+for nm, (a_, b_) in dict(recap=(3, 17.6), born=(18.2, 25.9), split=(26.1, 29.2), amb=(30.7, 42.2), switch=(42.3, 49), finale=(52.2, 57.8), glimpse=(58.1, 59.3)).items():
     print(f"  music {nm:8s} {rms_db(music, a_, b_) - v_db:6.1f} dB re voice")
 f_ = int(0.4 * SR); fade = np.linspace(1, 0, f_)
 for x in (music, sfx): x[-f_:] *= fade[:, None]
