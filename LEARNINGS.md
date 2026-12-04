@@ -1,5 +1,14 @@
 # Learnings log (newest first)
 
+## 2026-12-04: promo SHORTS from the finished video (tools/make_shorts.py)
+- Pick 5-7 moments that stand alone: a shocking number + its source, ending on a question; ONE continuous stretch each
+  (never cut inside the owner's voice), 23-55 s. Transcribe the FINAL voice for word times; fix Whisper spellings in
+  shorts.json "fix" and glue split tokens ("31" + "%", "B" + ".R.").
+- Layout 9:16: hook title on top, the 16:9 video zoomed 1080 wide in the middle, burned captions below (numbers yellow),
+  last frame FREEZES 2.2 s with the cta + "FULL STORY ON THE CHANNEL" while music/effects ring out from the stems.
+- Release: teaser the evening before the long video, one more that day at lunch, then one a day at 7 PM IST;
+  set YouTube "Related video" = the long video on every Short. Plan: projects/002.../shorts_plan.md.
+
 ## 2026-12-04: the FINAL UPLOAD master (owner: "studio quality voice, shouldn't sound different ... perfect balance for YouTube")
 - Raw voice stems sit near -33 LUFS (we never master unasked), so a sketch sounds ~20 dB quieter than YouTube (-14).
 - When asked: tools/studio_voice.py on the full voice stem (tone kept: within +-1 dB below 2.5 kHz, +2..3 dB presence/air),

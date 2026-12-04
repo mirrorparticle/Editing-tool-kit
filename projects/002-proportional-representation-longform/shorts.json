@@ -1,0 +1,11 @@
+{"channel": "UNKEMPT",
+ "fix": {"\\bpass\\b": "past", "\\bRajasabha\\b": "Rajya Sabha", "\\bMahbub\\b": "Mahboob", "\\bBeg\\b": "Baig", "\\ba 44%": "44%", "\\bcutting to\\b": "cut into"},
+ "shorts": [
+  {"id": 1, "slug": "2.3 crore votes 0 seats (TEASER)", "a": 0.0, "b": 29.6, "hook": ["2.3 CRORE VOTES.", "0 SEATS."], "hl": ["0", "ZERO", "ELEPHANT"], "cta": "SO WHO DESIGNED THIS?"},
+  {"id": 2, "slug": "331 of 543 MPs", "a": 140.5, "b": 171.1, "hook": ["331 OF 543 MPs", "WON WITHOUT A MAJORITY"], "hl": [], "cta": "AND IT GETS WORSE..."},
+  {"id": 3, "slug": "only 4 MPs out of 543", "a": 207.3, "b": 230.3, "hook": ["ONLY 4 MPs", "OUT OF 543"], "hl": [], "cta": "HOW IS THIS ALLOWED?"},
+  {"id": 4, "slug": "31 percent votes 52 percent seats", "a": 232.0, "b": 285.3, "hook": ["31% OF THE VOTES", "52% OF THE SEATS"], "hl": ["EVERY"], "cta": "SO WHO CHOSE THIS SYSTEM?"},
+  {"id": 5, "slug": "one vote one value", "a": 370.4, "b": 416.2, "hook": ["ONE VOTE.", "ONE VALUE?"], "hl": ["VALUE", "US."], "cta": "IS THERE A FIX?"},
+  {"id": 6, "slug": "they changed it we didnt", "a": 452.9, "b": 489.0, "hook": ["THEY CHANGED IT.", "WE DIDN'T."], "hl": [], "cta": "COULD INDIA DO IT?"},
+  {"id": 7, "slug": "the 1999 fix", "a": 542.2, "b": 566.1, "hook": ["INDIA HAD A FIX", "IN 1999"], "hl": ["NOTHING"], "cta": "SO WHAT HAPPENED?"}
+ ]}
