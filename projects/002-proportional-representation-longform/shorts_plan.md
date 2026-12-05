@@ -8,6 +8,7 @@ bottom 22 % or the right edge, so the apps' buttons never cover the text).
 ## Calendar (all times IST)
 | When | Short | Why this slot |
 |---|---|---|
+| **Sat 5 Dec, by 5:00 PM** | (upload the LONG video, Visibility = Schedule as a Premiere, Sun 6 Dec 6:30 PM) | the link exists from now on (a countdown page with "Notify me"): copy it for Short 1 |
 | **Sat 5 Dec, 7:00 PM** | 1 · TEASER "2.3 crore votes. 0 seats." | the strongest hook, the evening before the video: builds the first audience |
 | **Sun 6 Dec, 12:30 PM** | 3 · "Only 4 MPs out of 543" | Sunday lunchtime scroll; "tonight 6:30 PM" in the caption |
 | **Sun 6 Dec, 6:30 PM** | THE LONG VIDEO | (Instagram: a Story with a link sticker to the video + "new video" Reel cover) |
