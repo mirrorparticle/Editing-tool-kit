@@ -28,7 +28,7 @@ After 48 h: the Short with the most views → pin it as the channel's featured S
 
 ### Short 1 · TEASER · Sat 5 Dec 7:00 PM
 - **YouTube title:** 2.3 crore Indians voted for them. They got 0 seats. #shorts
-- **YouTube description:** In 2014, 2,29,46,182 people voted for one party and elected nobody. In the same election, 31% of the votes won a full majority. How? The full story is on the channel (Sunday 6:30 PM). Source: Election Commission of India. #India #Elections #Democracy
+- **YouTube description:** In 2014, 2,29,46,182 people voted for one party and elected nobody. In the same election, 31% of the votes won a full majority. How? Full video (premieres Sunday 6:30 PM, tap Notify me): <LONG VIDEO LINK> Source: Election Commission of India. #India #Elections #Democracy
 - **Instagram caption:**
   2.3 crore votes. 0 seats. 🤯
   That's more people than all of Sri Lanka, and in Parliament they got nobody.
