@@ -1,5 +1,22 @@
 # Learnings log (newest first)
 
+## 2026-12-07: 003 Seven Samurai (owner's own Premiere project, screenshots, music)
+- CUTTING TO MUSIC (owner's rule): measured on the owner's cut: cuts are NOT on a beat grid (10 % on the beat =
+  chance); flipbooks run on a frame pulse (8 frames a picture; 4 for fast action); long holds of 2-8 beats; a few
+  CHOSEN hits on beats. docs/CUTTING_TO_MUSIC.md.
+- TV open: the owner picked the quick DIVE IN THE PAUSE (A) over keeping the TV up longer with footage playing inside
+  it (B): "it was better how it was previously". The TV stays a short signature, as in 002.
+- The TV move clip lives at F:\Projects\New beginning\The Story teller\Satire\TV screen_1.mp4 (5.57 s, 1080p30, the
+  same move the tracks in assets/tv_open were made from). Slowing it 1.78x with minterpolate looked clean.
+- Third-party clip (RGV interview, 224x426 vertical, channel logo + burned title + burned subtitles): crop to the
+  picture band above the subtitles, upscale Lanczos + unsharp, fill 16:9 with a blurred darkened copy, small credit
+  "Video: <channel> (YouTube)", our own captions instead of theirs.
+- Captions (owner wants captions for every voice, incl. quoted clips): phrase-level, Inter Bold 50 px white with a
+  soft shadow, lower third (y = 86 %), 0.12 s fades; mark fragments of a cut line with ellipses ("A painting…").
+- Windows PC tooling without admin: `pip install --user imageio-ffmpeg faster-whisper opencv-python-headless pillow`;
+  faster-whisper's bundled PyAV rejects its own open() args -> feed numpy audio decoded by ffmpeg. No git on the
+  PC: fetch repos with `gh api repos/<r>/zipball`, commit with the GitHub contents/git-data API.
+
 ## 2026-12-04: promo SHORTS from the finished video (tools/make_shorts.py)
 - Pick 5-7 moments that stand alone: a shocking number + its source, ending on a question; ONE continuous stretch each
   (never cut inside the owner's voice), 23-55 s. Transcribe the FINAL voice for word times; fix Whisper spellings in

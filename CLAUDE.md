@@ -76,6 +76,23 @@ time, then return to the base pattern** (our desk + gag box + evidence pile; our
 unexpected but RELEVANT to the story (the year, the idea, the joke). Never reuse the same break twice in a row.
 Menu + rotation log: `docs/PATTERN_BREAKS.md` (check which breaks earlier parts used before pitching a new part).
 
+## Cut pictures to the music the owner's way (owner's rule, 2026-12-07)
+Not a metronome: pictures run on their own frame pulse (flipbooks: 8 frames a picture, 4 for fast action,
+varied), long holds breathe between bursts, and only CHOSEN structural cuts (new scene, title, reveal, the line
+landing) hit a beat or accent. Claude picks those hits. Measure the owner's existing cut first. `docs/CUTTING_TO_MUSIC.md`.
+
+## Videos built from the owner's OWN material on the PC (owner, 2026-12-07)
+Some videos are not voiceover-first: the owner already has a Premiere project with their own footage, screenshots,
+music and a rough voice (e.g. 003 Seven Samurai). Then: work in "Owner builds, Claude assists" mode, read the
+sequence first (Filmit `pr_getSequenceState`), keep every cut of the owner's unless told, add on new tracks.
+Media that went offline after the owner moved folders: relink by filename (Premiere Link Media; if that fails,
+NTFS hard links at the old paths cost no space). Transcribe each voice SOURCE with word times and map words
+through the clip in/out (`projects/003-*/tools/captions_opening.py`). Contact sheets of the owner's pictures in
+timeline order (`make_sheets.ps1`) to understand their arrangement before pitching.
+Defaults that may not hold here: the owner may be on camera, and the TV open may not be the first shot.
+Logos/burned-in text on third-party clips: crop them out (never inpaint), credit the source on screen, and
+replace burned subtitles with our own captions.
+
 ## Maps of India: ALWAYS the official boundary (owner's rule, 2026-12-03)
 Every India map (any video, any style) shows the shape India officially uses: **including Pakistan-occupied
 Kashmir (PoK/Gilgit-Baltistan) and Aksai Chin**. Never use a default world map (Natural Earth "de facto",
