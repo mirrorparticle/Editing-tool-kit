@@ -27,6 +27,12 @@ The owner IS on camera here (the 2026-09-14 talk), unlike 001/002.
 - From ~1:14 the film talk is re-recorded; the owner will say which lines of the 2026-09-14 talk to keep.
 - The owner's screenshot flipbooks (0:40-8:36) end on the film's 終 card; 10:27-22:58 holds spare pictures.
 
+- WORKFLOW (owner, 2026-12-07): we may not finish in Premiere. Claude renders the video itself
+  (`tools/tv_open_preview.py`, now 0:00-0:37.77, through the end of the rainy-night footage); the owner makes
+  SAMPLES in Premiere and asks Claude to improve on them.
+- RGV's line (owner-corrected): "From the day I started working with bound scripts, they're failing. All of them."
+  (then he laughs). Whisper misheard it; always let the owner check quoted clips.
+
 ## Files here
 - `opening_pitch.md`: beats + options (A chosen).
 - `captions_opening_v1.srt`: captions 0:00-1:11.
