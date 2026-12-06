@@ -218,7 +218,11 @@ def main():
     night = Track([(n13_in[0], TG + r"\video_2026-09-03_18-25-13.mp4", n13_in[1]),
                    (14.8, TG + r"\video_2026-09-03_18-25-17.mp4", 2.867),
                    (15.267, TG + r"\video_2026-09-03_18-25-17.mp4", 8.267),
-                   (16.133, TG + r"\video_2026-09-03_18-25-17.mp4", 27.333)])
+                   (16.133, TG + r"\video_2026-09-03_18-25-17.mp4", 27.333),
+                   # the rest of the owner's rainy-night cut (V1, unchanged)
+                   (25.367, TG + r"\video_2026-09-03_18-25-22.mp4", 12.333),
+                   (29.367, TG + r"\video_2026-09-03_18-27-11.mp4", 2.5),
+                   (33.1, TG + r"\video_2026-09-03_18-27-12.mp4", 2.533)])
 
     enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-ss", str(a.start), "-t", str(a.end - a.start), "-i", a.audio,
