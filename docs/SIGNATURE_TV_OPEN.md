@@ -6,6 +6,8 @@ rhythm with the voice; at a natural pause we **dive through the glass** and the 
 What plays on the TV changes per video (it is that video's cold open), the ritual never does.
 
 ## Footage (owner's PC, not in git)
+**Where it is on the owner's PC (owner, 2026-12-07): `F:\Projects\New beginning\The Story teller\Satire\TV screen_1.mp4`**
+(the TV camera move, ~5 s; the longer `TV screen.mp4` sits beside it). Use this when the assets zip is not at hand.
 - `TV locked 4K`: 3840×2160, 25 fps, 29.6 s, static camera, white glowing screen, 3/4 angle.
 - `TV move`: 1920×1080, 30 fps, 5.57 s, real camera arc 3/4 → front + push in (same TV, same set).
 - The move is slowed to ~9 s with motion interpolation:
