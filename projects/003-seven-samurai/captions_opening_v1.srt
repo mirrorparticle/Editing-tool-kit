@@ -1,14 +1,14 @@
 1
 00:00:00,050 --> 00:00:01,400
-From the day I've been working
+From the day I started working
 
 2
 00:00:01,400 --> 00:00:02,700
-with bound scripts, they are failing.
+with bound scripts, they're failing.
 
 3
-00:00:03,700 --> 00:00:04,400
-Oh!
+00:00:03,650 --> 00:00:05,450
+All of them.
 
 4
 00:00:05,300 --> 00:00:08,650
