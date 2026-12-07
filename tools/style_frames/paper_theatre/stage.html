@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(../../../assets/fonts/anton-latin-400-normal.ttf)}
+@font-face{font-family:Elite;src:url(../../../assets/fonts/typewriter.ttf)}
+@font-face{font-family:Inter9;src:url(../../../assets/fonts/inter-latin-900-normal.ttf)}
+html,body{margin:0;background:#000}
+svg{display:block}
+</style></head><body>
+<svg id="v" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* PAPER THEATRE style test: every frame is code. render(scene, t) draws one frame.
+   Look: flat cut-paper puppets with brass split-pin joints, layered paper sets, hard theatre light. */
+const P = {
+  night:'#1d2740', night2:'#2a3658', cream:'#efe3c8', crimson:'#b3262e', crimsonD:'#7d1820',
+  mustard:'#d9a441', teal:'#2b5f5b', tealD:'#1c403d', ink:'#16110f', wood:'#6b4128', woodD:'#4e2e1b',
+  skinA:'#c98b62', skinB:'#9c6242', hair:'#1b1513', blue:'#7fb2d6', brass:'#c9a23a'
+};
+let SEED = 1;
+function rnd(){ SEED = (SEED*16807)%2147483647; return (SEED-1)/2147483646; }
+const step = (t, fps=12) => Math.floor(t*fps)/fps;           // stop-motion: puppets move on 12s
+const ease = x => x<0?0:x>1?1:(x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2);
+const lerp = (a,b,x)=>a+(b-a)*x;
+
+/* ---------- filters: rough cut edge + paper fibre + shadow, tuned per scale ---------- */
+function defs(){
+  let f = '';
+  for (const [id, s] of [['c1',1],['c3',3],['c5',5]]){
+    f += `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="${0.09/s}" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="${3.2/s*1.0}" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${0.8/s}" numOctaves="3" seed="7" result="fib"/>
+      <feColorMatrix in="fib" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 0.36" result="fibA"/>
+      <feComposite in="fibA" in2="rough" operator="in" result="fibIn"/>
+      <feMerge result="paper"><feMergeNode in="rough"/><feMergeNode in="fibIn"/></feMerge>
+      <feGaussianBlur in="rough" stdDeviation="${2.2/s}" result="b"/>
+      <feOffset in="b" dx="${3/s}" dy="${4/s}" result="o"/>
+      <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0.55 0" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="paper"/></feMerge>
+    </filter>`;
+  }
+  // big soft shadow a layer throws on the layer behind it (depth between paper planes)
+  f += `<filter id="deep" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dx="18" dy="22" result="o"/>
+      <feColorMatrix in="o" type="matrix" values="0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 0 0.05  0 0 0 0.6 0" result="s"/>
+      <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.9 -0.35"/></filter>
+    <filter id="blotch" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="5"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 0.75"/></filter>
+    <filter id="glow"><feGaussianBlur stdDeviation="30"/></filter>
+    <radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset="45%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".78"/></radialGradient>
+    <radialGradient id="lampLight" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#ffd88a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="redLight" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ff3b3b" stop-opacity="0"/><stop offset="1" stop-color="#5a0008" stop-opacity=".85"/></radialGradient>
+    <radialGradient id="moon" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e6d5a8"/></radialGradient>
+    <pattern id="wallpaper" width="120" height="140" patternUnits="userSpaceOnUse">
+      <path d="M60 20 C75 45 75 60 60 80 C45 60 45 45 60 20Z M0 90 C15 115 15 130 0 150 M120 90 C105 115 105 130 120 150" fill="#33416a"/></pattern>
+    <pattern id="planks" width="1080" height="70" patternUnits="userSpaceOnUse">
+      <rect width="1080" height="70" fill="${P.wood}"/><rect y="64" width="1080" height="6" fill="${P.woodD}"/>
+      <rect x="310" width="5" height="70" fill="${P.woodD}"/><rect x="820" width="5" height="70" fill="${P.woodD}"/></pattern>`;
+  return `<defs>${f}</defs>`;
+}
+
+/* ---------- a paper puppet: feet at (0,0), ~1000 units tall, pieces on brass pins ---------- */
+const FACES = {
+  neutral:{brow:[0,0], browY:0, eye:1, pupil:1, mouth:'M-24 0 Q0 6 24 0'},
+  worried:{brow:[-14,14], browY:-4, eye:1.05, pupil:.9, mouth:'M-22 6 Q0 -6 22 6'},
+  shock:{brow:[-8,8], browY:-18, eye:1.25, pupil:.55, mouth:'O'},
+  angry:{brow:[22,-22], browY:6, eye:.9, pupil:1, mouth:'M-26 8 Q0 -8 26 8'},
+  smirk:{brow:[-6,16], browY:-2, eye:.85, pupil:1, mouth:'M-24 4 Q6 8 28 -10'},
+};
+function brad(x,y,s){ return `<circle cx="${x}" cy="${y}" r="${9}" fill="${P.brass}" stroke="#7a5a12" stroke-width="2"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#fff3c4" opacity=".8"/>`; }
+function face(o, F, blink){
+  const e = blink ? 0.08 : F.eye;
+  const eyes = [-38,38].map((x,i)=>`
+    <ellipse cx="${x}" cy="-10" rx="${22*F.eye}" ry="${26*e}" fill="${P.cream}"/>
+    ${blink?'':`<circle cx="${x+(o.look||0)*8}" cy="-8" r="${11*F.pupil}" fill="${P.ink}"/><circle cx="${x+(o.look||0)*8-4}" cy="-12" r="3.5" fill="#fff"/>`}
+    <rect x="${x-26}" y="${-52+F.browY}" width="52" height="11" rx="4" fill="${P.hair}" transform="rotate(${F.brow[i]} ${x} ${-46+F.browY})"/>`).join('');
+  const mouth = F.mouth==='O' ? `<ellipse cx="0" cy="58" rx="16" ry="24" fill="${P.crimsonD}"/>`
+    : `<path d="${F.mouth}" transform="translate(0 56)" stroke="${P.crimsonD}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  const tears = o.tears ? `<path d="M${-40} 22 q-10 22 0 30 q10 -8 0 -30Z" fill="${P.blue}"/><path d="M${44} 34 q-9 20 0 27 q9 -7 0 -27Z" fill="${P.blue}"/>` : '';
+  return eyes + `<path d="M-6 6 Q0 34 10 30" stroke="${P.ink}" stroke-width="5" fill="none" opacity=".55"/>` + mouth + tears;
+}
+function puppet(o){
+  const F = FACES[o.expr||'neutral'], c = o.cut||'c1';
+  const sk = o.skin, w = o.who;
+  const armL = o.armL??10, armR = o.armR??-10, head = o.head??0, bob = o.bob||0;
+  let legs, torso, hairBack, hairFront, extra='';
+  if (w==='woman'){
+    legs = `<path d="M-70 -430 L-80 0 L-20 0 L-10 -380 L10 -380 L20 0 L80 0 L70 -430Z" fill="${P.cream}"/>
+            <path d="M-95 -20 L-20 -20 L-20 0 L-105 0Z M20 -20 L95 -20 L105 0 L20 0Z" fill="${P.ink}"/>`;
+    torso = `<path d="M-95 -720 Q0 -760 95 -720 L135 -330 Q0 -300 -135 -330Z" fill="${P.mustard}"/>
+             <path d="M-60 -718 L60 -718 L0 -640Z" fill="${sk}"/>
+             <path d="M-110 -700 L110 -420 L80 -395 L-125 -660Z" fill="${P.crimson}"/>
+             <path d="M-120 -360 Q0 -335 120 -360 L125 -340 Q0 -315 -125 -340Z" fill="${P.crimsonD}"/>`;
+    hairBack = `<path d="M-108 -40 Q-120 -160 0 -170 Q120 -160 108 -40 L100 60 L-100 60Z" fill="${P.hair}"/>
+                <circle cx="0" cy="-170" r="52" fill="${P.hair}"/>`;
+    hairFront = `<path d="M-100 -60 Q-60 -150 0 -140 Q60 -150 100 -60 Q60 -110 0 -105 Q-60 -110 -100 -60Z" fill="${P.hair}"/>
+                 <circle cx="0" cy="-18" r="7" fill="${P.crimson}" transform="translate(0 -40)"/>`;
+  } else {
+    legs = `<path d="M-75 -430 L-70 0 L-12 0 L-6 -360 L6 -360 L12 0 L70 0 L75 -430Z" fill="${P.tealD}"/>
+            <path d="M-90 -18 L-12 -18 L-12 0 L-100 0Z M12 -18 L90 -18 L100 0 L12 0Z" fill="${P.ink}"/>`;
+    torso = `<path d="M-115 -730 Q0 -765 115 -730 L105 -410 Q0 -395 -105 -410Z" fill="${P.teal}"/>
+             <path d="M-40 -735 L40 -735 L0 -560Z" fill="${P.cream}"/>
+             <path d="M-10 -720 L10 -720 L16 -600 L0 -570 L-16 -600Z" fill="${P.crimson}"/>
+             <path d="M-40 -735 L0 -560 L-70 -600Z M40 -735 L0 -560 L70 -600Z" fill="${P.tealD}"/>`;
+    hairBack = `<path d="M-104 -50 Q-110 -150 0 -158 Q110 -150 104 -50Z" fill="${P.hair}"/>`;
+    hairFront = `<path d="M-104 -50 Q-90 -150 0 -150 Q90 -150 104 -50 Q70 -120 10 -112 Q-60 -120 -104 -50Z" fill="${P.hair}"/>
+                 <path d="M-46 28 Q0 12 46 28 L40 40 Q0 28 -40 40Z" fill="${P.hair}"/>
+                 <path d="M-104 -60 L-96 10 L-86 -50Z M104 -60 L96 10 L86 -50Z" fill="#6d6d6d" opacity=".7"/>`;
+  }
+  const sleeve = w==='woman'? P.mustard : P.teal;
+  const arm = (side, ang, holds) => {
+    const sx = side*100;
+    const hand = `<circle cx="0" cy="330" r="34" fill="${sk}"/>`;
+    const prop = holds==='letter' ? `<g transform="translate(0 350) rotate(${-ang-8})"><rect x="-60" y="-110" width="120" height="150" fill="${P.cream}"/>
+         <path d="M-42 -80 H40 M-42 -55 H30 M-42 -30 H42 M-42 -5 H20" stroke="#6a5a48" stroke-width="5"/><path d="M-60 -110 L0 -60 L60 -110" fill="none" stroke="#b9a57f" stroke-width="3"/></g>` : '';
+    return `<g transform="translate(${sx} -700) rotate(${ang})"><g filter="url(#${c})">
+      <path d="M-30 -10 Q0 -30 30 -10 L26 310 L-26 310Z" fill="${sleeve}"/>${hand}${prop}</g>${brad(0,0)}</g>`;
+  };
+  const blink = o.blink;
+  const headG = `<g transform="translate(0 ${-850}) rotate(${head})">
+     <g filter="url(#${c})">${hairBack}<rect x="-34" y="70" width="68" height="70" fill="${sk}"/><ellipse cx="0" cy="0" rx="98" ry="112" fill="${sk}"/>
+     <ellipse cx="-100" cy="0" rx="16" ry="26" fill="${sk}"/><ellipse cx="100" cy="0" rx="16" ry="26" fill="${sk}"/>${hairFront}</g>
+     <g filter="url(#${c})">${face(o,F,blink)}</g>${brad(0,120)}</g>`;
+  const rod = o.rod===false ? '' : `<path d="M${-side(o)*20} -560 L${-side(o)*60} 900" stroke="#2a2420" stroke-width="5" opacity=".55"/>`;
+  return `<g transform="translate(${o.x} ${o.y+bob}) scale(${(o.flip?-1:1)*o.s} ${o.s})">
+    ${rod}
+    ${arm(-1, armL, o.holdL)}
+    <g filter="url(#${c})">${legs}${torso}</g>${brad(0,-430)}
+    ${headG}
+    ${arm(1, armR, o.holdR)}
+  </g>`;
+}
+function side(o){ return 1; }
+
+/* ---------- the set: a small room at night, built from paper layers ---------- */
+function room(t){
+  const sway = Math.sin(step(t)*2.1)*2.2;
+  return `
+  <g filter="url(#c1)"><rect x="0" y="120" width="1080" height="1260" fill="${P.night}"/></g>
+  <rect x="0" y="120" width="1080" height="1260" fill="url(#wallpaper)" opacity=".55"/>
+  <g filter="url(#deep)"><g filter="url(#c1)">
+    <rect x="90" y="300" width="420" height="520" fill="#0f1730"/>
+  </g></g>
+  <g filter="url(#c1)">
+    <rect x="100" y="310" width="400" height="500" fill="#243b6b"/>
+    <circle cx="380" cy="420" r="70" fill="url(#moon)"/>
+    <path d="M100 810 L100 650 L150 650 L150 600 L200 600 L200 690 L240 690 L240 560 L300 560 L300 680 L350 680 L350 620 L400 620 L400 700 L450 700 L450 640 L500 640 L500 810Z" fill="#0d1224"/>
+    <rect x="128" y="590" width="10" height="14" fill="${P.mustard}"/><rect x="262" y="590" width="10" height="14" fill="${P.mustard}"/><rect x="415" y="650" width="10" height="14" fill="${P.mustard}"/>
+  </g>
+  <g filter="url(#c1)"><path d="M90 300 h420 v520 h-420Z M110 320 v480 h380 v-480Z" fill="${P.cream}" fill-rule="evenodd"/>
+    <rect x="292" y="300" width="16" height="520" fill="${P.cream}"/><rect x="90" y="552" width="420" height="16" fill="${P.cream}"/></g>
+  <g transform="rotate(-4 730 560)" filter="url(#deep)"><g filter="url(#c1)">
+    <rect x="610" y="440" width="240" height="250" fill="${P.mustard}"/><rect x="630" y="460" width="200" height="210" fill="#e9dcc0"/>
+    <circle cx="700" cy="540" r="28" fill="#5b4a3d"/><path d="M660 670 Q700 560 740 670Z" fill="#5b4a3d"/>
+    <circle cx="770" cy="550" r="24" fill="#5b4a3d"/><path d="M735 670 Q770 575 805 670Z" fill="#5b4a3d"/>
+    <path d="M735 460 L745 520 L728 580 L748 640 L735 670" stroke="${P.night}" stroke-width="7" fill="none"/>
+  </g></g>
+  <g transform="rotate(${sway} 860 120)">
+    <path d="M860 120 L860 300" stroke="${P.ink}" stroke-width="5"/>
+    <path d="M860 300 L520 1380 L1200 1380Z" fill="url(#lampLight)"/>
+    <g filter="url(#c1)"><path d="M800 300 L920 300 L960 380 L760 380Z" fill="${P.mustard}"/><ellipse cx="860" cy="384" rx="34" ry="14" fill="#fff1c2"/></g>
+  </g>
+  <g filter="url(#deep)"><g filter="url(#c1)"><rect x="0" y="1330" width="1080" height="600" fill="url(#planks)"/>
+    <rect x="0" y="1320" width="1080" height="22" fill="${P.woodD}"/></g></g>`;
+}
+function valance(){
+  let sc=''; for(let x=0;x<1080;x+=90) sc+=`<path d="M${x} 110 Q${x+45} 175 ${x+90} 110Z" fill="${P.crimson}"/>`;
+  return `<g filter="url(#deep)"><g filter="url(#c1)"><rect x="0" y="0" width="1080" height="112" fill="${P.crimson}"/>${sc}
+    <rect x="0" y="96" width="1080" height="10" fill="${P.brass}"/></g></g>`;
+}
+function grainAndVig(extra=''){
+  return `${extra}<rect width="1080" height="1920" fill="url(#vig)"/>
+   <rect width="1080" height="1920" filter="url(#blotch)" opacity=".35"/>
+   <rect width="1080" height="1920" filter="url(#grain)" opacity=".22" style="mix-blend-mode:multiply"/>`;
+}
+/* torn paper caption strip: white paper, ink text, slight tilt */
+function caption(text, y, opt={}){
+  const size = opt.size||74, tilt = opt.tilt??-1.5, w = Math.min(1000, text.length*size*0.47+90);
+  const hl = opt.hl ? `fill="${opt.hl}"` : `fill="${P.ink}"`;
+  return `<g transform="translate(540 ${y}) rotate(${tilt})"><g filter="url(#deep)"><g filter="url(#c1)">
+    <rect x="${-w/2}" y="${-size*0.9}" width="${w}" height="${size*1.5}" fill="${opt.bg||P.cream}"/></g></g>
+    <text x="0" y="${size*0.12}" text-anchor="middle" font-family="Anton" font-size="${size}" ${hl} letter-spacing="1">${text}</text></g>`;
+}
+function epTag(n, title){
+  return `<g transform="translate(70 220) rotate(-3)"><g filter="url(#c1)"><rect x="0" y="-50" width="150" height="72" fill="${P.ink}"/></g>
+    <text x="75" y="4" text-anchor="middle" font-family="Anton" font-size="46" fill="${P.mustard}">EP ${n}</text></g>
+    <g transform="translate(240 222) rotate(-1)"><text x="0" y="0" font-family="Elite" font-size="40" fill="${P.cream}">${title}</text></g>`;
+}
+
+/* ---------- scenes ---------- */
+const SCENES = {
+  // A: wide two-shot. He has found the letter.
+  wide(t){
+    const ts = step(t);
+    const enter = ease(Math.min(1, ts/1.4));            // he slides in on his rod
+    const raise = ease(Math.min(1, Math.max(0,(ts-1.3)/0.7)));
+    const push = 1 + 0.06*ease(Math.min(1,t/6));        // slow camera creep
+    const her = {who:'woman', x:330, y:1330, s:.78, skin:P.skinA, expr: ts>2.2?'shock':'worried',
+      armL:12, armR: ts>2.2? -40 : -12, head: ts>2.2? -6:2, look: 1, bob: Math.sin(ts*5)*3, blink: (ts%2.4)<0.09};
+    const him = {who:'man', x:lerp(1300,790,enter), y:1330, s:.82, flip:true, skin:P.skinB, expr:'angry',
+      armR: lerp(-10,-150,raise), holdR:'letter', armL:8, head: 4, look: 1, bob: Math.abs(Math.sin(ts*8))*-8*(1-enter)};
+    const cap = ts<1.3? '' : ts<3.2 ? caption('"WHO IS RAHUL?"', 1470) : caption('"…HOW DID YOU FIND THAT?"', 1470, {size:66});
+    return `<g transform="translate(540 900) scale(${push}) translate(-540 -900)">${room(t)}<g filter="url(#deep)">${puppet(her)}${puppet(him)}</g></g>
+      ${valance()}${grainAndVig()}${epTag('01','The Letter')}${cap}`;
+  },
+  // B: close-up, shock. Red light floods the paper.
+  close(t){
+    const ts = step(t);
+    const push = 1 + 0.08*ease(Math.min(1,t/2));
+    const shake = ts<0.35 ? Math.sin(ts*90)*10 : 0;
+    const her = {who:'woman', x:540+shake, y:3350, s:3.1, cut:'c3', skin:P.skinA, expr:'shock', armL:10, armR:-10,
+      head:-4, look:-.6, tears: ts>0.8, rod:false};
+    return `<g transform="translate(540 760) scale(${push}) translate(-540 -760)">
+        <g filter="url(#c1)"><rect width="1080" height="1920" fill="${P.night2}"/></g>
+        <rect width="1080" height="1920" fill="url(#wallpaper)" opacity=".5"/>
+        ${shockRays(ts)}${puppet(her)}</g>
+      <rect width="1080" height="1920" fill="url(#redLight)" style="mix-blend-mode:multiply"/>
+      ${valance()}${grainAndVig()}${caption('"RAHUL IS… MY SON."', 1470, {bg:P.ink, hl:P.cream})}`;
+  },
+  // C: cliffhanger freeze: the frame becomes a torn comic panel on the desk
+  cliff(t){
+    const ts = step(t);
+    const drop = ease(Math.min(1, ts/0.5));
+    const him = {who:'man', x:540, y:3150, s:2.9, cut:'c3', skin:P.skinB, expr:'shock', flip:true, armL:10, armR:-10, head:5, look:.4, rod:false};
+    return `<g filter="url(#c1)"><rect width="1080" height="1920" fill="${P.ink}"/></g>
+      <rect width="1080" height="1920" filter="url(#blotch)" opacity=".5"/>
+      <g transform="translate(540 820) rotate(${lerp(-9,-3,drop)}) scale(${lerp(1.25,.86,drop)}) translate(-540 -820)">
+        <g filter="url(#deep)"><g filter="url(#c1)"><rect x="40" y="200" width="1000" height="1240" fill="${P.cream}"/></g></g>
+        <svg x="70" y="230" width="940" height="1180" viewBox="70 230 940 1180">
+          <rect x="0" y="0" width="1080" height="1920" fill="${P.teal}"/>
+          ${speedLines()}${puppet(him)}
+          <rect width="1080" height="1920" fill="url(#vig)"/>
+        </svg>
+        <rect x="70" y="230" width="940" height="1180" fill="#5b2a00" opacity=".18" style="mix-blend-mode:multiply"/>
+      </g>
+      ${grainAndVig()}
+      ${caption('TO BE CONTINUED…', 1560, {size:80, bg:P.crimson, hl:P.cream, tilt:-3})}
+      <text x="540" y="1700" text-anchor="middle" font-family="Elite" font-size="40" fill="${P.cream}" opacity=".9">EP 02 · tomorrow 7 PM</text>`;
+  }
+};
+function shockRays(ts){
+  let s=''; SEED=4;
+  for(let i=0;i<22;i++){ const a=i/22*Math.PI*2+rnd()*.1, r1=420, r2=1500; const w=.05;
+    s+=`<path d="M${540+Math.cos(a-w)*r1} ${760+Math.sin(a-w)*r1} L${540+Math.cos(a)*r2} ${760+Math.sin(a)*r2} L${540+Math.cos(a+w)*r1} ${760+Math.sin(a+w)*r1}Z" fill="${P.cream}" opacity=".16"/>`; }
+  return `<g filter="url(#c1)" transform="rotate(${ts*6} 540 760)">${s}</g>`;
+}
+function speedLines(){
+  let s=''; SEED=9;
+  for(let i=0;i<40;i++){ const y=230+rnd()*1180, x=rnd()*300; s+=`<rect x="${70+x}" y="${y}" width="${300+rnd()*600}" height="${4+rnd()*8}" fill="${P.cream}" opacity=".18"/>`; }
+  return s;
+}
+window.render = (scene, t) => { SEED = 1; document.getElementById('v').innerHTML = defs() + SCENES[scene](t); };
+render(new URLSearchParams(location.search).get('s')||'wide', +(new URLSearchParams(location.search).get('t')||3));
+</script></body></html>
