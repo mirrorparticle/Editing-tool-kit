@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../living_world/node_modules/three/build/three.module.js","three/addons/":"../living_world/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+/* THE DARK ROOM (story test, ~15 s, 9:16). He wakes in the dark -> a memory of a light -> his eyes adjust, shapes come out
+   -> a cat pushes a shutter open, moonlight pours in with dust, thick shadows -> the cat drops in, gone; two eyes in the corner.
+   Everything procedural. renderAt(t) draws one frame (no state carried between frames). */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 720, H = 1280;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#000');
+const camera = new THREE.PerspectiveCamera(58, W / H, 0.03, 200);
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const U = { uTime: { value: 0 } };
+
+// ---------- the room: 5 x 2.8 x 5, a window in the left wall ----------
+const RX = 2.5, RY = 2.8, RZ = 2.5, WZ0 = -1.0, WZ1 = 0.1, WY0 = 1.0, WY1 = 2.0;   // window opening
+function texCanvas(fn, w = 512, h = 512) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+seed = 11;
+const plaster = texCanvas((g, w, h) => { g.fillStyle = '#8d8578'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { const v = 110 + rnd() * 50 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 14},.18)`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 2 + rnd() * 6); }
+  for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(40,35,30,.25)'; g.lineWidth = 1; g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y);
+    for (let k = 0; k < 8; k++) { x += (rnd() - .5) * 40; y += rnd() * 30; g.lineTo(x, y); } g.stroke(); } });
+const planks = texCanvas((g, w, h) => { for (let i = 0; i < 8; i++) { const v = 70 + rnd() * 25 | 0; g.fillStyle = `rgb(${v + 20},${v},${v - 20})`; g.fillRect(0, i * h / 8, w, h / 8);
+    for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(30,18,8,${.1 + rnd() * .2})`; g.beginPath(); const y = i * h / 8 + rnd() * h / 8; g.moveTo(0, y); g.bezierCurveTo(w * .3, y + (rnd() - .5) * 8, w * .6, y + (rnd() - .5) * 8, w, y); g.stroke(); }
+    g.fillStyle = 'rgba(15,8,3,.8)'; g.fillRect(0, i * h / 8, w, 3); g.fillRect(rnd() * w, i * h / 8, 3, h / 8); } });
+planks.repeat.set(2, 3);
+const wallM = new THREE.MeshStandardMaterial({ map: plaster, roughness: .95 });
+const floorM = new THREE.MeshStandardMaterial({ map: planks, roughness: .8 });
+const woodM = new THREE.MeshStandardMaterial({ color: '#4a3222', roughness: .7 });
+const darkWoodM = new THREE.MeshStandardMaterial({ color: '#2e1f15', roughness: .6 });
+const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+const box = (w, h, d, m, x, y, z, ry) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, ry);
+const floor = add(new THREE.PlaneGeometry(2 * RX, 2 * RZ), floorM, 0, 0, 0); floor.rotation.x = -Math.PI / 2;
+const ceil = add(new THREE.PlaneGeometry(2 * RX, 2 * RZ), wallM, 0, RY, 0); ceil.rotation.x = Math.PI / 2;
+const wallP = (w, h) => new THREE.PlaneGeometry(w, h);
+add(wallP(2 * RX, RY), wallM, 0, RY / 2, -RZ);                              // back
+add(wallP(2 * RX, RY), wallM, 0, RY / 2, RZ, Math.PI);                      // behind camera
+add(wallP(2 * RZ, RY), wallM, RX, RY / 2, 0, -Math.PI / 2);                 // right
+// left wall with a hole for the window (thick, so the window has a deep reveal)
+const T = 0.25, LX = -RX - T / 2;
+box(T, RY, RZ + WZ0, wallM, LX, RY / 2, (-RZ + WZ0) / 2);
+box(T, RY, RZ - WZ1, wallM, LX, RY / 2, (WZ1 + RZ) / 2);
+box(T, WY0, WZ1 - WZ0, wallM, LX, WY0 / 2, (WZ0 + WZ1) / 2);
+box(T, RY - WY1, WZ1 - WZ0, wallM, LX, (WY1 + RY) / 2, (WZ0 + WZ1) / 2);
+box(.36, .05, WZ1 - WZ0 + .1, darkWoodM, -RX - .08, WY0 - .02, (WZ0 + WZ1) / 2);   // sill
+// shutters, outside, hinged at the window's sides; the far one is pushed open by the cat
+const shM = new THREE.MeshStandardMaterial({ color: '#3b3a2e', roughness: .9 });
+const hingeA = new THREE.Group(); hingeA.position.set(-RX - T - .02, 0, WZ0); scene.add(hingeA);
+const hingeB = new THREE.Group(); hingeB.position.set(-RX - T - .02, 0, WZ1); scene.add(hingeB);
+const halfW = (WZ1 - WZ0) / 2 + .01;
+for (const [g, s] of [[hingeA, 1], [hingeB, -1]]) for (let k = 0; k < 4; k++) {
+  const sl = new THREE.Mesh(new THREE.BoxGeometry(.04, (WY1 - WY0 + .06) / 4 - .006, halfW), shM);
+  sl.position.set(0, WY0 - .03 + (k + .5) * (WY1 - WY0 + .06) / 4, s * halfW / 2); sl.castShadow = true; g.add(sl); }
+
+// furniture: chair in the moon's path, table with a jug, wardrobe, bed edge in front of us
+function chair(x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const p = (w, h, d, X, Y, Z, rx = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), woodM); m.position.set(X, Y, Z); m.rotation.x = rx; m.castShadow = m.receiveShadow = true; g.add(m); };
+  for (const [X, Z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) p(.04, .45, .04, X, .225, Z);
+  p(.46, .04, .46, 0, .46, 0); p(.04, .55, .04, -.2, .76, -.21); p(.04, .55, .04, .2, .76, -.21);
+  for (let k = 0; k < 3; k++) p(.4, .04, .025, 0, .6 + k * .16, -.21); return g; }
+chair(-.85, -.75, .9);
+const table = new THREE.Group(); table.position.set(.9, 0, -1.6); scene.add(table);
+for (const [X, Z] of [[-.55, -.3], [.55, -.3], [-.55, .3], [.55, .3]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.06, .74, .06), woodM); m.position.set(X, .37, Z); m.castShadow = true; table.add(m); }
+{ const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .75), darkWoodM); top.position.y = .76; top.castShadow = top.receiveShadow = true; table.add(top);
+  const jug = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.08, 0], [.1, .08], [.09, .18], [.05, .24], [.055, .28]].map(p => new THREE.Vector2(...p)), 24), new THREE.MeshStandardMaterial({ color: '#6b6f6a', roughness: .35, metalness: .3 }));
+  jug.position.set(-.3, .785, .05); jug.castShadow = true; table.add(jug);
+  const book = new THREE.Mesh(new THREE.BoxGeometry(.28, .05, .2), new THREE.MeshStandardMaterial({ color: '#5a2b22' })); book.position.set(.25, .81, 0); book.rotation.y = .3; book.castShadow = true; table.add(book); }
+box(1.1, 2.1, .6, darkWoodM, -1.5, 1.05, -2.15);                            // wardrobe in the back-left corner
+box(.02, 1.9, .01, new THREE.MeshStandardMaterial({ color: '#1a120c' }), -1.5, 1.05, -1.845);
+box(1.6, .45, 2.0, new THREE.MeshStandardMaterial({ color: '#5d5a55', roughness: 1 }), 1.65, .22, 1.4); // bed he wakes on
+const frame = box(.5, .62, .03, darkWoodM, .6, 1.65, -2.48); box(.4, .52, .01, new THREE.MeshStandardMaterial({ color: '#9a8c74' }), .6, 1.65, -2.46);
+
+// ---------- outside: night sky, moon, a branch moving in the wind ----------
+const skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U,
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `varying vec3 vD; float h(vec3 p){ return fract(sin(dot(p, vec3(12.9,78.2,37.7)))*43758.5); }
+    void main(){ vec3 d = normalize(vD); vec3 col = mix(vec3(.02,.03,.06), vec3(.07,.11,.2), smoothstep(-.1,.5,d.y));
+      vec3 m = normalize(vec3(-.8,.55,.2)); float md = max(dot(d,m),0.0);
+      col += vec3(.55,.65,.85)*pow(md, 60.0)*.6 + vec3(1.0,.97,.9)*smoothstep(.9993,.9996,md)*3.0;
+      float st = step(.9985, h(floor(d*400.0))); col += st*.5*smoothstep(0.0,.3,d.y);
+      gl_FragColor = vec4(col,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), skyM));
+const branch = new THREE.Group(); branch.position.set(-4.2, 2.6, -.8); scene.add(branch);
+{ const bm = new THREE.MeshBasicMaterial({ color: '#000' }); seed = 21;
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, -2), new THREE.Vector3(.1, -.3, -.6), new THREE.Vector3(-.1, -.5, .6), new THREE.Vector3(0, -.9, 1.5)]);
+  branch.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, .05, 6), bm));
+  for (let i = 0; i < 160; i++) { const p = curve.getPoint(.15 + rnd() * .85); const l = new THREE.Mesh(new THREE.CircleGeometry(.07 + rnd() * .05, 5), bm);
+    l.position.copy(p).add(new THREE.Vector3((rnd() - .5) * .3, (rnd() - .5) * .45, (rnd() - .5) * .4)); l.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); branch.add(l); } }
+
+// ---------- light ----------
+const moon = new THREE.SpotLight('#a9c2ff', 0, 30, .22, .25, 0.2);
+moon.position.set(-8.6, 6.0, 1.6); moon.target.position.set(-.5, 0, -1.1); scene.add(moon, moon.target);
+moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -.0004; moon.shadow.radius = 3;
+const amb = new THREE.HemisphereLight('#5a6f9a', '#1a1410', 0); scene.add(amb);
+const bounce = new THREE.PointLight('#6f86b8', 0, 6, 1.6); bounce.position.set(-.2, .3, .3); scene.add(bounce);    // moonlight bouncing off the floor
+const MOONDIR = moon.target.position.clone().sub(moon.position).normalize();
+
+// ---------- the beam: a solid of light from the open part of the window to the floor, plus dust ----------
+const beamGeo = new THREE.BufferGeometry(); beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3));
+beamGeo.setAttribute('aV', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 1, 1, 1]), 1));
+beamGeo.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0]);
+const beamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uTime: U.uTime, uI: { value: 0 } },
+  vertexShader: `attribute float aV; varying float vV; varying vec3 vW; void main(){ vV = aV; vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTime, uI; varying float vV; varying vec3 vW;
+    float h(vec3 p){ return fract(sin(dot(p, vec3(12.9,78.2,37.7)))*43758.5); }
+    float n(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+                 mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+    void main(){ float a = (1.0 - vV*.65) * (.6 + .5*n(vW*3.0 + vec3(uTime*.15, -uTime*.05, 0.0)));
+      gl_FragColor = vec4(vec3(.55,.66,.95)*a*uI*.035, 1.0); }` });
+const beam = new THREE.Mesh(beamGeo, beamM); beam.frustumCulled = false; scene.add(beam);
+const ND = 900; seed = 77; const dPos = new Float32Array(ND * 3), dSeed = [];
+for (let i = 0; i < ND; i++) dSeed.push([rnd(), rnd(), rnd(), rnd()]);
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+const dustM = new THREE.PointsMaterial({ color: '#cfdcff', size: .012, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const dust = new THREE.Points(dustGeo, dustM); dust.frustumCulled = false; scene.add(dust);
+function floorHit(p) { const k = -p.y / MOONDIR.y; return p.clone().addScaledVector(MOONDIR, k); }
+function updateBeam(open, t, I) {
+  const z1 = WZ0 + (WZ1 - WZ0) / 2 * open * 1.0, x = -RX - T / 2;       // the open half of the window: WZ0..z1 (shutter A swings)
+  const z0 = WZ0;
+  const top = [new THREE.Vector3(x, WY1, z0), new THREE.Vector3(x, WY1, z1), new THREE.Vector3(x, WY0, z1), new THREE.Vector3(x, WY0, z0)];
+  const bot = top.map(floorHit);
+  const a = beamGeo.attributes.position; [...top, ...bot].forEach((v, i) => a.setXYZ(i, v.x, v.y, v.z)); a.needsUpdate = true;
+  beamM.uniforms.uI.value = I;
+  for (let i = 0; i < ND; i++) { const [u, v, w, q] = dSeed[i];                 // dust floats inside the beam, drifting slowly
+    const s = cl(w + Math.sin(t * .2 + q * 9) * .03), zz = z0 + (z1 - z0) * cl(u + Math.sin(t * .3 + q * 20) * .02), yy = WY0 + (WY1 - WY0) * v;
+    const p = floorHit(new THREE.Vector3(x, yy, zz)); const P = new THREE.Vector3(x, yy, zz).lerp(p, s * .9);
+    P.y += Math.sin(t * .5 + q * 30) * .03; dPos.set([P.x, P.y, P.z], i * 3); }
+  dustGeo.attributes.position.needsUpdate = true; dustM.opacity = .45 * I;
+}
+
+// ---------- the cat ----------
+const cat = new THREE.Group(); scene.add(cat);
+const catM = new THREE.MeshStandardMaterial({ color: '#0b0a0a', roughness: .6 });
+const cpart = (geo, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, catM); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; cat.add(m); return m; };
+cpart(new THREE.SphereGeometry(.1, 18, 14), 0, .15, 0, 1, 1.05, 1.8);                 // body (sitting-ish: raised front)
+cpart(new THREE.SphereGeometry(.075, 18, 14), 0, .27, .14, 1.1, .95, 1);              // head
+for (const s of [-1, 1]) { const e = cpart(new THREE.ConeGeometry(.03, .07, 6), s * .045, .34, .14); e.rotation.z = -s * .25; }
+for (const s of [-1, 1]) cpart(new THREE.CylinderGeometry(.018, .015, .15, 6), s * .05, .07, .12);
+const tailCurve = (t) => new THREE.CatmullRomCurve3([new THREE.Vector3(0, .12, -.16), new THREE.Vector3(.05, .08, -.3), new THREE.Vector3(.14 + .05 * Math.sin(t * 2.4), .14, -.38), new THREE.Vector3(.18 + .08 * Math.sin(t * 2.4 + 1), .3 + .04 * Math.sin(t * 3), -.36)]);
+let tail = cpart(new THREE.TubeGeometry(tailCurve(0), 12, .016, 6), 0, 0, 0);
+const eyeM = new THREE.MeshBasicMaterial({ color: '#b9ff7a', transparent: true, opacity: 0 });
+const eyes = []; for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), eyeM); e.position.set(s * .03, .285, .21); cat.add(e); eyes.push(e); }
+const SILL = new THREE.Vector3(-RX - T - .05, WY0 + .01, (WZ0 + WZ1) / 2 + .15);
+const LAND = new THREE.Vector3(-1.3, 0, -.5), CORNER = new THREE.Vector3(-2.05, 0, 1.95);
+
+// ---------- post: eyelids, blur on waking, the memory flash + after-image, dark-adapted noise, grain ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .5, .5, .85); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uLid: { value: 0 }, uBlur: { value: 0 }, uFlash: { value: 0 }, uAfter: { value: 0 }, uNoise: { value: 0 }, uBlack: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uLid, uBlur, uFlash, uAfter, uNoise, uBlack; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+    void main(){
+      vec3 c = vec3(0.0); float tot = 0.0;
+      for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) { vec2 o = vec2(float(i), float(j))*uBlur/vec2(720.,1280.)*3.0; float w = 1.0/(1.0+float(i*i+j*j));
+        c += texture2D(tDiffuse, vUv + o).rgb*w; tot += w; }
+      c /= tot;
+      vec2 q = vUv - .5; q.x *= .5625;
+      // memory of a light: a hot core, a horizontal streak, a soft halo; then its after-image (complementary, drifting)
+      float r = length(q - vec2(.02,.04));
+      vec3 flash = vec3(1.0,.96,.88)*(exp(-r*r*900.0)*3.0 + exp(-r*r*40.0)*.8) + vec3(.9,.92,1.0)*exp(-pow((vUv.y-.54)*90.0,2.0))*exp(-abs(q.x)*4.0)*1.5;
+      c += flash*uFlash;
+      float ra = length(q - vec2(.02,.04) - vec2(sin(uTime*.7)*.03, cos(uTime*.5)*.02));
+      c += vec3(.18,.32,.30)*exp(-ra*ra*140.0)*uAfter + vec3(.25,.12,.3)*exp(-ra*ra*30.0)*uAfter*.5;
+      // what you 'see' in total darkness: slow coloured blotches + speckle (eigengrau)
+      float e = n(vUv*vec2(7.,12.) + uTime*.25)*n(vUv*vec2(3.,5.) - uTime*.15);
+      c += (vec3(.06,.04,.09)*e + vec3(.035,.05,.04)*n(vUv*vec2(11.,19.) - uTime*.4)*e)*uNoise;
+      c += (h(vUv*vec2(720.,1280.) + fract(uTime*7.31)*91.)-.5)*(.03 + .05*uNoise);
+      // eyelids
+      float lid = smoothstep(uLid*.62 - .06, uLid*.62 + .02, .5 - abs(vUv.y - .5)/1.0*(1.0 - .25*pow(abs(q.x)*3.0, 2.0)));
+      lid = uLid >= .999 ? 1.0 : 1.0 - smoothstep(uLid*.55, uLid*.55 + .1, abs(vUv.y - .5) + .25*pow(q.x*3.0,2.0)*uLid);
+      c *= lid;
+      vec2 v = vUv - .5; v.x *= .6; c *= 1.0 - smoothstep(.2,.7,length(v))*.55;
+      c *= 1.0 - uBlack;
+      gl_FragColor = vec4(c,1.0); }` });
+composer.addPass(grade);
+
+// ---------- the shot: one continuous POV ----------
+const key = (t, ks) => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) {
+  const [t0, a] = ks[i - 1], [t1, b] = ks[i], u = ss(t0, t1, t); return a.map((x, j) => x + (b[j] - x) * u); } return ks[ks.length - 1][1]; };
+const LOOK = [[0, [1.3, 2.8, -.2]], [3.8, [1.1, 2.3, -.9]], [6.5, [.3, 1.1, -2.5]], [8.6, [-.6, 1.0, -2.3]], [9.6, [-1.2, 1.2, -1.6]],
+              [10.6, [-2.5, 1.45, -.45]], [12.1, [-2.4, 1.2, -.3]], [12.8, [-1.2, .3, -.4]], [13.6, [-2.0, .35, 1.6]], [15.5, [-2.05, .3, 1.9]]];
+const POS = [[0, [1.55, .62, 1.55]], [4.5, [1.5, .78, 1.45]], [8.6, [1.45, .82, 1.35]], [11.5, [1.25, .86, 1.2]], [15.5, [1.15, .82, 1.15]]];
+window.TOTAL = 15.5;
+window.renderAt = (t) => {
+  U.uTime.value = t; grade.uniforms.uTime.value = t;
+  // eyes: shut, flutter, open
+  const lid = t < 1.0 ? 0 : t < 1.5 ? ss(1.0, 1.5, t) * .35 : t < 1.75 ? .35 - ss(1.5, 1.75, t) * .3 : t < 2.6 ? .05 + ss(1.75, 2.6, t) * .95 : 1;
+  grade.uniforms.uLid.value = lid; grade.uniforms.uBlur.value = 2.5 * (1 - ss(2.0, 6.0, t));
+  // the memory: two pulses of a light, then its after-image
+  const f1 = Math.exp(-Math.pow((t - 2.85) / .06, 2)), f2 = Math.exp(-Math.pow((t - 3.2) / .1, 2)) * .8 + Math.exp(-Math.pow((t - 3.32) / .03, 2));
+  grade.uniforms.uFlash.value = (f1 + f2) * 1.4; grade.uniforms.uAfter.value = ss(3.1, 3.4, t) * (1 - ss(3.6, 5.6, t)) * 1.2;
+  grade.uniforms.uNoise.value = (t < 1 ? .2 : 1) * (1 - ss(7.0, 10.5, t) * .8);
+  grade.uniforms.uBlack.value = ss(15.0, 15.4, t);
+  // dark adaptation: shapes come out of the dark, very slowly; then the moon
+  amb.intensity = .03 + ss(4.0, 9.0, t) * 1.5;
+  const open = ss(9.35, 10.4, t) * .95 + Math.sin(cl(t - 10.4, 0, 9) * 6) * Math.exp(-cl(t - 10.4, 0, 9) * 3) * .05 * (t > 10.4);
+  hingeA.rotation.y = -open * 1.9;                                       // swings outward
+  const I = ss(9.4, 10.6, t); moon.intensity = 16 * I; bounce.intensity = .5 * I; updateBeam(cl(open), t, I);
+  branch.rotation.x = Math.sin(t * 1.1) * .04 + Math.sin(t * 2.7) * .015; branch.rotation.z = Math.sin(t * .8) * .03;
+  // the cat: arrives on the sill and pushes the shutter (we only see it once there is light), looks in, drops in, gone; eyes in the corner
+  cat.remove(tail); tail = cpart(new THREE.TubeGeometry(tailCurve(t), 12, .016, 6), 0, 0, 0);
+  if (t < 12.2) { cat.position.copy(SILL).add(new THREE.Vector3(0, 0, -.2 * (1 - ss(9.2, 10.4, t)))); cat.rotation.set(0, Math.PI / 2 + .15, 0); cat.visible = t > 9.3; }
+  else if (t < 12.75) { const u = ss(12.2, 12.75, t); cat.position.lerpVectors(SILL, LAND, u); cat.position.y += Math.sin(u * Math.PI) * .35; cat.rotation.set(-.4 * Math.sin(u * Math.PI), Math.PI / 2 + .6, 0); }
+  else if (t < 13.6) { cat.position.lerpVectors(LAND, CORNER, ss(12.75, 13.6, t)); cat.rotation.set(0, -.25, 0); }
+  else { cat.position.copy(CORNER); cat.rotation.set(0, Math.atan2(camera.position.x - CORNER.x, camera.position.z - CORNER.z), 0); }
+  eyeM.opacity = ss(14.0, 14.25, t) * (t > 14.75 && t < 14.87 ? .1 : 1);           // glint, one blink
+  // camera: breathing, a startled turn at the creak
+  const p = key(t, POS), l = key(t, LOOK);
+  const br = Math.sin(t * 2 * Math.PI / (t < 9 ? 3.2 : 2.4)) * .012, jit = Math.sin(t * 13.1) * .0015 + Math.sin(t * 7.7) * .002;
+  camera.position.set(p[0] + jit, p[1] + br, p[2]); camera.lookAt(l[0], l[1] + br * .5, l[2]);
+  camera.fov = 58 - ss(10.4, 12.0, t) * 6 + ss(12.6, 13.4, t) * 6; camera.updateProjectionMatrix();
+  bloom.strength = .35 + I * .25;
+  composer.render();
+};
+window.ready = true;
+window.renderAt(+(new URLSearchParams(location.search).get('t') || 11));
+</script></body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter7;src:url(../../../assets/fonts/inter-latin-700-normal.ttf)}
+html,body{margin:0;background:#000;overflow:hidden}
+#wrap{position:relative;width:720px;height:1280px}
+canvas{display:block}
+#line{position:absolute;left:0;right:0;top:900px;text-align:center;font:27px Inter7,sans-serif;letter-spacing:.5px;
+  color:#fff8ec;text-shadow:0 2px 14px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.4);opacity:0;padding:0 40px}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="wrap"><div id="line"></div></div>
+<script type="module">
+/* LIVING WORLD style test: a coded 3D world where the wind is the pulse.
+   Everything is procedural: terrain, 140k grass blades bending in travelling gusts, a tree, a figure with a scarf,
+   leaves torn off by the wind, sky with moving clouds, low sun, bloom, grain. renderAt(t) draws one frame. */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 720, H = 1280;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+document.getElementById('wrap').prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 900);
+
+// ---------- deterministic noise ----------
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+const height = (x, z) => 1.6 * Math.sin(x * 0.045) * Math.cos(z * 0.03) + 0.9 * Math.sin(x * 0.013 + z * 0.021)
+  + 2.2 * Math.exp(-((x - 6) ** 2 + (z + 16) ** 2) / 260) - 0.02 * Math.max(0, -z - 40);
+const SUN = new THREE.Vector3(-0.25, 0.085, -1).normalize();
+const WIND = new THREE.Vector2(0.86, 0.5).normalize();
+const FOG = new THREE.Color('#e7b48c');
+const U = { uTime: { value: 0 }, uWind: { value: 1 }, uFog: { value: FOG }, uSun: { value: SUN } };
+
+// ---------- sky ----------
+const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: U,
+  vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTime; uniform vec3 uSun; varying vec3 vDir;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+    float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p*=2.03; a*=.5; } return s; }
+    void main(){
+      vec3 d = normalize(vDir); float y = max(d.y, 0.0);
+      vec3 hor = vec3(1.0,.70,.48), mid = vec3(.93,.62,.58), zen = vec3(.24,.36,.58);
+      vec3 col = mix(hor, mid, smoothstep(0.0,.12,y)); col = mix(col, zen, smoothstep(.08,.55,y));
+      float sd = max(dot(d, uSun), 0.0);
+      col += vec3(1.0,.78,.5)*pow(sd, 18.0)*.55 + vec3(1.0,.9,.7)*pow(sd, 900.0)*6.0;
+      vec2 cp = d.xz/(d.y+.12)*1.4 + vec2(uTime*.035, uTime*.012);
+      float c = smoothstep(.48,.78, fbm(cp)); float lit = pow(sd, 6.0);
+      vec3 cc = mix(vec3(.86,.55,.52), vec3(1.0,.86,.66), lit);
+      col = mix(col, cc, c*smoothstep(.02,.2,y)*.85);
+      if (d.y < 0.0) col = mix(hor, vec3(.55,.42,.3), smoothstep(0.0,-.2,d.y));
+      gl_FragColor = vec4(col,1.0);
+    }`
+}));
+scene.add(sky);
+
+// ---------- terrain ----------
+const tg = new THREE.PlaneGeometry(700, 700, 260, 260); tg.rotateX(-Math.PI / 2);
+const tp = tg.attributes.position, tc = [];
+for (let i = 0; i < tp.count; i++) {
+  const x = tp.getX(i), z = tp.getZ(i); tp.setY(i, height(x, z));
+  const v = 0.5 + 0.5 * Math.sin(x * 0.07 + z * 0.05) * Math.cos(z * 0.09);
+  const c = new THREE.Color().setRGB(0.32 + 0.18 * v, 0.36 + 0.12 * v, 0.12); tc.push(c.r, c.g, c.b);
+}
+tg.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3)); tg.computeVertexNormals();
+scene.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
+
+// ---------- grass: instanced blades, wind in the vertex shader ----------
+const N = 140000;
+const blade = new THREE.PlaneGeometry(0.07, 1, 1, 5); blade.translate(0, 0.5, 0);
+const ig = new THREE.InstancedBufferGeometry(); ig.index = blade.index;
+ig.setAttribute('position', blade.attributes.position); ig.setAttribute('uv', blade.attributes.uv);
+const off = new Float32Array(N * 3), sc = new Float32Array(N), rot = new Float32Array(N), rd = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  const u = rnd(), s = rnd() < .5 ? -1 : 1;
+  const x = s * Math.pow(u, 1.6) * 55 + 3, z = 48 - rnd() * 120;
+  off[i * 3] = x; off[i * 3 + 2] = z; off[i * 3 + 1] = height(x, z) - 0.05;
+  sc[i] = 0.45 + rnd() * 0.75; rot[i] = rnd() * Math.PI; rd[i] = rnd();
+}
+ig.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3)); ig.setAttribute('aScale', new THREE.InstancedBufferAttribute(sc, 1));
+ig.setAttribute('aRot', new THREE.InstancedBufferAttribute(rot, 1)); ig.setAttribute('aRand', new THREE.InstancedBufferAttribute(rd, 1));
+ig.instanceCount = N;
+const grassMat = new THREE.ShaderMaterial({
+  uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `uniform float uTime, uWind; attribute vec3 aOff; attribute float aScale, aRot, aRand;
+    varying float vT, vGust, vRand, vDepth;
+    void main(){
+      vec3 p = position; float t = uv.y;
+      p.x *= (1.0 - t*0.9); p.y *= aScale;
+      float c = cos(aRot), s = sin(aRot); p.xz = mat2(c,-s,s,c)*p.xz;
+      vec2 wd = normalize(vec2(.86,.5));
+      float g = sin(dot(aOff.xz, wd)*.11 - uTime*2.4)*.5+.5; g = pow(g, 3.0);
+      float g2 = sin(dot(aOff.xz, vec2(.3,.95))*.21 - uTime*1.3 + 1.7)*.5+.5;
+      float flick = sin(uTime*7.0 + aRand*40.0 + aOff.x)*.08;
+      float bend = (.22 + uWind*(.95*g + .25*g2) + flick) * t * t;
+      p.xz += wd * bend * aScale; p.y -= bend*bend*.35*aScale;
+      vT = t; vGust = g; vRand = aRand;
+      vec4 mv = modelViewMatrix*vec4(p + aOff, 1.0); vDepth = -mv.z;
+      gl_Position = projectionMatrix*mv;
+    }`,
+  fragmentShader: `uniform vec3 uFog; varying float vT, vGust, vRand, vDepth;
+    void main(){
+      vec3 base = vec3(.05,.10,.03), mid = vec3(.22,.36,.09), tip = vec3(.62,.62,.22);
+      vec3 col = mix(base, mid, smoothstep(0.0,.5,vT)); col = mix(col, tip, smoothstep(.45,1.0,vT)*(.55+.45*vRand));
+      col += vec3(1.0,.72,.32)*vGust*vT*vT*.75;            // the gust catches the sun: a bright wave rolls across
+      col *= .7 + .4*vRand; col *= mix(.55, 1.0, smoothstep(0.0, 6.0, vDepth));
+      float f = 1.0 - exp(-vDepth*.014); col = mix(col, uFog, f*.85);
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const grass = new THREE.Mesh(ig, grassMat); grass.frustumCulled = false; scene.add(grass);
+
+// ---------- light + fog ----------
+scene.fog = new THREE.FogExp2(FOG, 0.009);
+const sunL = new THREE.DirectionalLight('#ffc98a', 3.0); sunL.position.copy(SUN).multiplyScalar(100); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#b9c9e6', '#4a3a1c', 1.1));
+
+// ---------- the tree ----------
+const tree = new THREE.Group(); const TX = 6, TZ = -16, TY = height(TX, TZ);
+tree.position.set(TX, TY - 0.2, TZ); scene.add(tree);
+const bark = new THREE.MeshStandardMaterial({ color: '#3a2a1e', roughness: 1 });
+const trunkCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.3, 2.2, 0), new THREE.Vector3(-0.2, 4.2, 0.2), new THREE.Vector3(0.4, 5.8, 0)]);
+tree.add(new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 20, 0.42, 10), bark));
+const branches = [];
+seed = 31;
+for (let i = 0; i < 7; i++) {
+  const a = i / 7 * Math.PI * 2 + rnd(), L = 2.6 + rnd() * 1.8, y0 = 3.4 + rnd() * 2.2;
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, y0, 0), new THREE.Vector3(Math.cos(a) * L * .5, y0 + 1.0, Math.sin(a) * L * .5), new THREE.Vector3(Math.cos(a) * L, y0 + 1.6 + rnd(), Math.sin(a) * L)]);
+  tree.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.14, 6), bark));
+  branches.push(curve.getPoint(1));
+}
+const centers = [];
+for (const b of branches.concat([new THREE.Vector3(0.4, 6.8, 0), new THREE.Vector3(-1, 6.2, 1), new THREE.Vector3(1.4, 6.6, -1.2), new THREE.Vector3(0, 7.4, .3)]))
+  for (let k = 0; k < 3; k++) centers.push([b.clone().add(new THREE.Vector3((rnd() - .5) * 1.6, (rnd() - .2) * 1.2, (rnd() - .5) * 1.6)), 1.0 + rnd() * .9]);
+const LPC = 1100, fp = [], fn = [], fc = [], fph = [];
+for (const [c, r] of centers) for (let i = 0; i < LPC; i++) {
+  const n = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize();
+  const q = c.clone().addScaledVector(n, r * Math.cbrt(.35 + .65 * rnd()));
+  const ax = new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), ay = new THREE.Vector3().crossVectors(ax, n).normalize();
+  const sz = .16 + rnd() * .1, ph = rnd() * 6.28, tone = rnd();
+  const v = [q.clone().addScaledVector(ax, -sz), q.clone().addScaledVector(ay, sz * .6), q.clone().addScaledVector(ax, sz), q.clone().addScaledVector(ay, -sz * .6)];
+  for (const k of [0, 1, 2, 0, 2, 3]) { fp.push(v[k].x, v[k].y, v[k].z); fn.push(n.x, n.y, n.z); fc.push(tone); fph.push(ph); }
+}
+const fg = new THREE.BufferGeometry();
+fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('aN', new THREE.Float32BufferAttribute(fn, 3));
+fg.setAttribute('aTone', new THREE.Float32BufferAttribute(fc, 1)); fg.setAttribute('aPh', new THREE.Float32BufferAttribute(fph, 1));
+const foliage = new THREE.Mesh(fg, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `uniform float uTime, uWind; attribute vec3 aN; attribute float aTone, aPh; varying vec3 vN; varying float vTone, vDepth; varying vec3 vW;
+    void main(){ vec3 p = position; float hgt = max(p.y - 3.0, 0.0);
+      float g = sin(uTime*2.1 + p.x*.4 + p.z*.3)*.5+.5;
+      p.xz += vec2(.86,.5) * (g*.35*uWind + sin(uTime*6.0 + aPh)*.03) * hgt*.18;
+      p += aN * sin(uTime*9.0 + aPh)*.025;
+      vN = normalize(mat3(modelMatrix)*aN); vTone = aTone; vW = (modelMatrix*vec4(p,1.0)).xyz;
+      vec4 mv = modelViewMatrix*vec4(p,1.0); vDepth = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec3 uSun, uFog; varying vec3 vN; varying float vTone, vDepth; varying vec3 vW;
+    void main(){ vec3 base = mix(vec3(.10,.20,.05), vec3(.30,.42,.10), vTone);
+      float l = max(dot(vN, uSun), 0.0); float sky = vN.y*.5+.5;
+      vec3 V = normalize(cameraPosition - vW); float trans = pow(max(dot(-V, uSun), 0.0), 4.0) * (1.0 - l);
+      vec3 col = base*(.35 + .35*sky) + base*vec3(1.6,1.3,.8)*l*1.2 + vec3(.65,.75,.15)*trans*.6;
+      col = mix(col, uFog, (1.0 - exp(-vDepth*.014))*.85);
+      gl_FragColor = vec4(col,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` }));
+tree.add(foliage);
+
+// ---------- a figure under the tree, back to us, scarf in the wind ----------
+const fig = new THREE.Group(); const FX = 3.6, FZ = -12.4; fig.position.set(FX, height(FX, FZ) - .05, FZ); fig.rotation.y = Math.PI + 0.25; scene.add(fig);
+const coat = new THREE.MeshStandardMaterial({ color: '#2b3442', roughness: .9 }), skin = new THREE.MeshStandardMaterial({ color: '#7a4e36', roughness: .8 });
+const limb = (r, a, b, m) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
+  const g = new THREE.Mesh(new THREE.CapsuleGeometry(r, L, 6, 12), m); g.position.copy(A).add(B).multiplyScalar(.5);
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); fig.add(g); return g; };
+const torso = limb(.2, [0, .22, 0], [0, .78, .1], coat); torso.scale.set(1.25, 1, .9);           // hunched, leaning forward (+z = forward)
+limb(.11, [.13, .2, .05], [.14, .52, .5], coat); limb(.11, [-.13, .2, .05], [-.12, .5, .5], coat);   // thighs up to the knees
+limb(.09, [.14, .52, .5], [.15, .1, .68], coat); limb(.09, [-.12, .5, .5], [-.12, .1, .68], coat);   // shins down
+limb(.075, [.26, .84, .12], [.18, .55, .5], coat); limb(.075, [-.26, .84, .12], [-.14, .54, .5], coat); // arms round the knees
+const head = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 18), skin); head.position.set(0, 1.08, .2); fig.add(head);
+const hair = new THREE.Mesh(new THREE.SphereGeometry(.163, 24, 18, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshStandardMaterial({ color: '#141010', roughness: .7 }));
+hair.position.copy(head.position).add(new THREE.Vector3(0, .015, -.02)); hair.rotation.x = -.5; fig.add(hair);
+const scarfG = new THREE.PlaneGeometry(.9, .12, 24, 1); scarfG.translate(.45, 0, 0);
+const scarf = new THREE.Mesh(scarfG, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `uniform float uTime; varying float vU; void main(){ vec3 p = position; float u = p.x/.9; vU = u;
+     p.y -= u*.12 + sin(u*6.0 - uTime*11.0)*.06*u; p.z += sin(u*4.0 - uTime*9.0)*.09*u;
+     gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+  fragmentShader: `varying float vU; void main(){ vec3 c = mix(vec3(.62,.07,.06), vec3(.85,.2,.1), vU); gl_FragColor = vec4(c,1.0);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+  }` }));
+scarf.position.set(0.05, .93, .1); scarf.rotation.y = Math.PI - 0.55; fig.add(scarf);
+
+// ---------- leaves torn off by the wind (closed-form motion: any frame renders alone) ----------
+const NL = 700; seed = 99;
+const leaves = new THREE.InstancedMesh(new THREE.PlaneGeometry(.09, .06), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), NL);
+const LD = []; const lc = ['#e0a23a', '#c4652a', '#8e9a2c', '#d8c24a', '#a3401f'];
+for (let i = 0; i < NL; i++) { LD.push({ x: (rnd() - .5) * 60, y: rnd() * 9, z: 20 - rnd() * 50, s: 2.5 + rnd() * 3.5, ph: rnd() * 10, sp: 3 + rnd() * 6, sz: .6 + rnd() * 1.1 });
+  leaves.setColorAt(i, new THREE.Color(lc[i % 5])); }
+leaves.frustumCulled = false; scene.add(leaves);
+const dummy = new THREE.Object3D();
+function updateLeaves(t) {
+  for (let i = 0; i < NL; i++) { const L = LD[i];
+    let x = L.x + WIND.x * L.s * t, z = L.z + WIND.y * L.s * t * .6 - t * .8;
+    x = ((x + 30) % 60 + 60) % 60 - 30;
+    const y = height(x, z) + .3 + ((L.y + Math.sin(t * .9 + L.ph) * 1.2 + 9) % 9);
+    dummy.position.set(x + 3, y, z); dummy.rotation.set(t * L.sp + L.ph, t * L.sp * .7, t * L.sp * 1.3);
+    dummy.scale.setScalar(L.sz); dummy.updateMatrix(); leaves.setMatrixAt(i, dummy.matrix); }
+  leaves.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- post: bloom + film grade (vignette, grain, warm lift) ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.7, 0.9));
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      c = mix(c, c*vec3(1.04,1.0,.94) + vec3(.012,.008,.0), .8); c = mix(c, c*c*(3.0-2.0*c), .45); c = mix(vec3(dot(c,vec3(.3,.59,.11))), c, 1.12);
+      vec2 q = vUv - .5; q.x *= .62; c *= 1.0 - smoothstep(.25,.75,length(q))*.42;
+      c += (h(vUv*vec2(720.,1280.) + fract(uTime*7.31)*100.) - .5)*.045;
+      gl_FragColor = vec4(c,1.0); }` });
+composer.addPass(grade);
+
+// ---------- shots ----------
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const lerpV = (a, b, x) => new THREE.Vector3().lerpVectors(new THREE.Vector3(...a), new THREE.Vector3(...b), x);
+const SHOTS = [
+  { d: 3.4, cam(u) { const z = 30 - 26 * u; return { p: [1.5 + Math.sin(u * 3) * .3, height(1.5, z) + .55 + u * .25, z], l: [TX - 1.5, TY + 3, TZ], roll: Math.sin(u * 2.5) * .03, fov: 50 }; } },
+  { d: 3.4, cam(u) { const e = ease(u); return { p: lerpV([-9, TY + 4.5, -4], [-13, TY + 7.5, 1], e).toArray(), l: [FX + 1, TY + 1.2, FZ - 2], roll: 0, fov: 40 }; } },
+  { d: 3.2, cam(u) { const e = ease(u); return { p: lerpV([FX + 2.4, height(FX, FZ) + .9, FZ + 3.4], [FX + 1.9, height(FX, FZ) + 1.05, FZ + 4.4], e).toArray(), l: [FX - 2.2, height(FX, FZ) + 1.3, FZ - 8], roll: -.015, fov: 46 }; } },
+];
+const LINES = [[6.9, 9.9, 'That summer, the wind never stopped.']];
+export const TOTAL = SHOTS.reduce((a, s) => a + s.d, 0);
+window.TOTAL = TOTAL;
+window.renderAt = (t) => {
+  let s = 0, t0 = 0; while (s < SHOTS.length - 1 && t >= t0 + SHOTS[s].d) { t0 += SHOTS[s].d; s++; }
+  const u = Math.min(1, (t - t0) / SHOTS[s].d), c = SHOTS[s].cam(u);
+  camera.fov = c.fov; camera.updateProjectionMatrix();
+  camera.position.set(...c.p); camera.up.set(Math.sin(c.roll), Math.cos(c.roll), 0); camera.lookAt(...c.l);
+  U.uTime.value = t; U.uWind.value = 1.0 + .35 * Math.sin(t * .7); grade.uniforms.uTime.value = t;
+  tree.rotation.z = Math.sin(t * 1.3) * .012;
+  updateLeaves(t);
+  composer.render();
+  const ln = document.getElementById('line'); ln.style.opacity = 0;
+  for (const [a, b, txt] of LINES) if (t >= a && t < b) { ln.textContent = txt; ln.style.opacity = Math.min(1, (t - a) / .5, (b - t) / .4); }
+};
+window.ready = true;
+window.renderAt(+(new URLSearchParams(location.search).get('t') || 1.5));
+</script></body></html>
