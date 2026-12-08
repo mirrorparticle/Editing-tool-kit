@@ -406,3 +406,8 @@
   3. Start the story by ~0:30: no list of sources/credentials before it (show the research DURING the story instead),
      a preview only as one sentence.
   4. Analytics: always split retention by traffic source; shout-out traffic understates the opening.
+
+## 2026-12-08 · New tool: tools/watch (vendored ootto-watch, MIT)
+- Claude can now WATCH any online video: frames + transcript on one timeline → hook/format/structure/pacing/layout
+  breakdown, batch mode for patterns across many references. Use it before pitching (references) and after upload
+  (the published cut vs the retention graph). `tools/watch/README.md`.

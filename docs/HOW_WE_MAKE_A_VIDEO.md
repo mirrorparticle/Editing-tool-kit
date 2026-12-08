@@ -16,6 +16,8 @@ of every step: copy its files when in doubt.
 - `python3 -I tools/transcribe.py vo.wav partN_words.json`: word timings in ORIGINAL VO time.
 
 ## 2. Pitch (owner directs before anything is built)
+- First study 3–10 reference videos on the topic/style: `python3 tools/watch/watch.py <urls...> --out $S/watch/refs`
+  (tools/watch/README.md): hook shapes, beat lengths, visual moves we don't have yet.
 - `projects/<video>/partN_pitch.md`: beats (first words + time), 2–3 visual options per beat (⭐ = recommendation),
   the research beats (real source pages), the pattern break(s) for this part (check `docs/PATTERN_BREAKS.md` log),
   the music emotion per beat (`docs/SOUND.md`), continuity from the previous part's last frame.
@@ -58,6 +60,7 @@ of every step: copy its files when in doubt.
 - `publish.md`: title, description, chapters from the final cut, upload time (default Sun 6:30 PM IST).
 
 ## 8. After upload
+- Watch the PUBLISHED video (`tools/watch/watch.py <url> --every 1`) and line each retention drop up with its frame + line.
 - 48 h + 7 days: `analytics/<video>.md` (`docs/ANALYTICS.md`) → new rules into `LEARNINGS.md`.
 - Anything new we learned (template, tool, rule) → code + docs + `LEARNINGS.md`, commit + push.
 
