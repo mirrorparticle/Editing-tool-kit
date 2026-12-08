@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
-"""studio_voice.py - make a home voiceover sound studio-quality. ALWAYS run this on every voiceover.
+"""studio_voice.py - polish the owner's voiceover WITHOUT changing how it sounds. Run ONLY when the owner asks.
 
-  python3 -I tools/studio_voice.py in.wav out.wav [--target -14] [--atten 28] [--no-ai]
+  python3 -I tools/studio_voice.py in.wav out.wav [--target -14]                 # NATURAL (default, 2026-12-08)
+  python3 -I tools/studio_voice.py in.wav out.wav --clean 8                     # natural + LIGHT DeepFilterNet (8 dB max)
+  python3 -I tools/studio_voice.py in.wav out.wav --heavy [--atten 28] [--no-ai] # the OLD chain (rejected by the owner)
+
+NATURAL (owner 2026-12-08: "the recording is much clearer; after your editing it is not satisfactory"): the owner's
+recording is already clean (room noise ~54 dB below speech), so: high-pass 70 Hz, -1.5 dB @250 Hz, ONE gentle
+compressor (2:1, soft knee, ~2-4 dB reduction), a light de-esser, then exact loudness + true-peak limit. No AI
+denoise, no gate/expander, no presence/air boosts, no second compressor.
+OLD (--heavy), kept for noisy recordings only:
 
 Chain (timing is never changed, so cuts/captions stay in sync):
   1. DeepFilterNet3 neural speech enhancement (removes room noise, hum, fan, most room echo tail).
@@ -24,8 +32,9 @@ def arg(name, default=None):
 
 src, dst = sys.argv[1], sys.argv[2]
 target = float(arg("target", -14))
-atten = float(arg("atten", 28))
-use_ai = "--no-ai" not in sys.argv
+heavy = "--heavy" in sys.argv
+atten = float(arg("atten", 28)) if heavy else float(arg("clean", 0))
+use_ai = ("--no-ai" not in sys.argv) and atten > 0
 tmp = tempfile.mkdtemp()
 a48 = os.path.join(tmp, "in48.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", "48000", "-c:a", "pcm_f32le", a48], check=True)
@@ -62,6 +71,8 @@ if use_ai:
         print("AI denoise unavailable -> classic denoise only:", e)
         use_ai = False
 
+NATURAL = ("highpass=f=70:poles=2,equalizer=f=250:t=q:w=1.0:g=-1.5,"
+           "acompressor=threshold=-22dB:ratio=2:attack=20:release=250:knee=6:makeup=1,deesser=i=0.15:m=0.5:f=0.5")
 chain = ("highpass=f=75:poles=2,lowpass=f=18000,"
          + ("" if use_ai else "afftdn=nr=14:nf=-45:tn=1,")
          + "equalizer=f=300:t=q:w=1.0:g=-2.5,"
@@ -72,6 +83,7 @@ chain = ("highpass=f=75:poles=2,lowpass=f=18000,"
          "acompressor=threshold=-26dB:ratio=2.5:attack=15:release=180:makeup=2,"
          "acompressor=threshold=-14dB:ratio=5:attack=3:release=60:makeup=1,"
          "alimiter=limit=0.89:attack=4:release=40:level=false")
+chain = chain if heavy else NATURAL
 pre = os.path.join(tmp, "pre.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", stage1, "-af", chain, "-c:a", "pcm_f32le", pre], check=True)
 # loudness: measure -> exact gain -> true-peak limiter at -1 dBTP (hits the target; loudnorm's

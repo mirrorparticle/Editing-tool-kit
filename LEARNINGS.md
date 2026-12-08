@@ -411,3 +411,11 @@
 - Claude can now WATCH any online video: frames + transcript on one timeline → hook/format/structure/pacing/layout
   breakdown, batch mode for patterns across many references. Use it before pitching (references) and after upload
   (the published cut vs the retention graph). `tools/watch/README.md`.
+
+## 2026-12-08 · Studio voice v1 REJECTED: "the recording is much clearer; after your editing it is not satisfactory"
+- Measured (002, 60 s): the owner's raw VO is already clean (room ~54 dB below speech). The old chain (DeepFilterNet
+  28 dB + gate/expander + presence/air boosts + 2 compressors + limiter) cut the crest factor by ~10 dB (squashed),
+  made pauses dead-silent (-76 dB: gated, unnatural), and brightened 2.5–12 kHz by ~2–3 dB (harsher "s").
+- Rule: on a clean recording do LESS. `studio_voice.py` default is now NATURAL (HPF 70, -1.5 dB @250, one 2:1 soft-knee
+  compressor, light de-esser, loudness). AI denoise only if needed and light (`--clean 8`); the old chain = `--heavy`.
+- Always A/B against the RAW at matched loudness before delivering any voice processing (send the owner 30-s clips).
