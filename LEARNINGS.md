@@ -397,3 +397,12 @@
 - Big/personal assets (TV footage, the owner's glimpse clip, paper kit, cut-outs) live in "Storytelling Toolkit ASSETS.zip"
   on the owner's PC, never in git; fonts (OFL/Apache) are in `assets/fonts/`.
 - No absolute /home/user paths in scripts: resolve from `__file__` (fresh sessions may clone elsewhere).
+
+## 2026-12-08 · First retention data (002): the OPENING loses viewers, the body holds them (provisional)
+- 002 lost ~54% by 0:30 and ~79% by 1:25, then stayed almost flat to the end (body works).
+- Rules for the next videos (check against 003's curve):
+  1. The first 5 s must ADD to the title/thumbnail (a new fact, a twist, a "you"), never restate it.
+  2. Max 2 numbers in the first 20 s.
+  3. Start the story by ~0:30: no list of sources/credentials before it (show the research DURING the story instead),
+     a preview only as one sentence.
+  4. Analytics: always split retention by traffic source; shout-out traffic understates the opening.

@@ -21,3 +21,14 @@ First 2 h (before the shout-out): ~1.5k impressions, ~0.7% CTR, ~10 views. Thumb
 ## Rules so far (→ LEARNINGS.md once confirmed at 7 days)
 - A big creator's community post works for a new channel: it seeded the audience and Browse followed within hours.
 - Our long-form loses most viewers by ~2 min: the opening needs to be checked against the retention graph.
+
+## Day 2: audience retention (Studio, video now 11:23 after the owner trimmed ~10 s in YouTube Studio; avg 1:44 = 15.1%)
+Read off the curve (approx.): 0:13 86% · 0:22 56% · 0:30 ~46% · 0:45 ~37% · 1:00 ~30% · 1:25 ~21% · then FLAT
+~20% → 17% (3:48) → 13% (7:35) → 8% (end).
+- The whole loss is in the first ~85 s. After 1:25 the curve is almost flat: whoever reaches Chapter 1 stays.
+- Steepest fall 0:13–0:30 = the cold open repeating the title + thumbnail ("2.3 crore… 0 MPs… 31% won a majority"):
+  nothing NEW for someone who just read the title, and 5 numbers in 25 s.
+- 0:29–1:05 = "So I opened the ECI numbers, a 56-page ADR report, the 1949 debates…" + a preview of the findings:
+  65 s before the story starts (Chapter 1 at 1:05). The slide continues to ~1:25.
+- Caveat: ~80% of views came from the friend's community post (not our audience), which pulls the opening down;
+  re-check when Browse/Suggested dominate.
