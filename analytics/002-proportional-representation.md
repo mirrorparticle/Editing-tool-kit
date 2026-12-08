@@ -32,3 +32,16 @@ Read off the curve (approx.): 0:13 86% · 0:22 56% · 0:30 ~46% · 0:45 ~37% · 
   65 s before the story starts (Chapter 1 at 1:05). The slide continues to ~1:25.
 - Caveat: ~80% of views came from the friend's community post (not our audience), which pulls the opening down;
   re-check when Browse/Suggested dominate.
+
+## Day 2 (~50 h)
+| Source | Impressions | CTR | Views | AVD |
+|---|---|---|---|---|
+| Total | 12,369 | 3.8% | 2,760 | 1:52 |
+| Channel pages (shout-out) | 8,542 | 4.6% | 2,076 | 1:49 |
+| Browse | 1,853 | 3.0% | 480 | 2:06 |
+| Direct/unknown | - | - | 129 | 2:09 |
+| Playlists | 94 | 17.0% | 24 | 1:27 |
+- Both the shout-out AND Browse flattened at ~day 1.3: YouTube tested Browse to ~1.9k impressions, then stopped widening.
+  Most likely cause: home-page viewers also left early (AVD 2:06 ≈ 18%), i.e. the opening (see retention above).
+  CTR (3.0–4.6%) was acceptable: the PACKAGE got clicks, the FIRST MINUTE lost them.
+- Lesson for 003: the fix is the first 60 s, not the thumbnail.
