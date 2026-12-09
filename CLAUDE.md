@@ -11,6 +11,10 @@ One chat per video; the repo is the memory. At the start of a new chat:
 2. `python3 tools/new_video.py <NNN> <slug> "<title>"`, then follow `docs/HOW_WE_MAKE_A_VIDEO.md` step by step.
    All the rules below apply by default; the owner only states what is DIFFERENT for this video (brief.md).
 
+## Second channel: the MICRO-DRAMA series (owner, 2026-12-07..09)
+Coded (never generated) 9:16 story Shorts from the owner's own stories, in a living 3D world painted in Van Gogh-like
+strokes. Everything agreed, built and still open: `docs/MICRO_DRAMA_BIBLE.md` (read it first for any micro-drama work).
+
 ## The deal with the owner
 - **Do not deliver a finished, baked video** unless asked. Deliver **editable building blocks**:
   After Effects motion-graphics comps built from the template library, plus cue sheets, audio, captions.
