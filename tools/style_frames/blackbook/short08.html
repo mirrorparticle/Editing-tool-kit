@@ -41,8 +41,10 @@ const HZ0 = 3.0, HZ1 = -4.2, HX = -DW / 2 - .02;
 mesh(new THREE.BoxGeometry(.4, 11, HZ0 - HZ1), wallM, scene, HX - .2, 1.6, (HZ0 + HZ1) / 2);
 for (const y of [-.05, 3.25]) mesh(bevelBox(.12, .14, HZ0 - HZ1 + .1, .02), new THREE.MeshStandardMaterial({ color: '#6e675e', roughness: .8 }), scene, HX + .03, y, (HZ0 + HZ1) / 2);
 const shM = new THREE.MeshStandardMaterial({ map: woodTex([52, 62, 58], 41, 256, 512, 6), roughness: .6 });
+const litWin = canvasTex((c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#5a2e12'); g.addColorStop(.5, '#d08a42'); g.addColorStop(1, '#5a2e12'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 9) { c.fillStyle = `rgba(60,25,8,${.25 + .2 * Math.sin(x * .7)})`; c.fillRect(x, 0, 4, h); } }, 128, 256);
 for (const [y, z] of [[.95, .6], [.95, -2.6], [4.3, -1.0], [-2.5, -1.0]]) {
-  mesh(bevelBox(.06, 1.5, .9, .01), new THREE.MeshStandardMaterial({ color: '#0d0e10', roughness: .3, envMap: env }), scene, HX + .01, y + .7, z);
+  mesh(bevelBox(.06, 1.5, .9, .01), z === .6 && y === .95 ? new THREE.MeshBasicMaterial({ map: litWin, color: '#c08860' }) : new THREE.MeshStandardMaterial({ color: '#0d0e10', roughness: .3, envMap: env }), scene, HX + .01, y + .7, z);
   for (const s of [-1, 1]) { const sh = mesh(bevelBox(.04, 1.52, .45, .008), shM, scene, HX + .05 + .18, y + .7, z + s * .66); sh.rotation.y = s * .45; } }
 mesh(new THREE.CylinderGeometry(.045, .045, 11, 14), M.iron(), scene, HX + .07, 1.5, HZ1 + .15);
 // ---------------- the tree the catwalk runs into, and the little door at the end ----------------
@@ -58,18 +60,23 @@ const tree = new THREE.Group(); scene.add(tree);
 mesh(taper([[1.6, -4, -7.2], [1.5, 0, -7.4], [1.3, 3, -7.6], [1.5, 6, -7.4]], .55, .3), barkM, tree);
 const limbs = [];
 for (const [pts, r0, r1] of [[[[1.4, 2.2, -7.5], [.6, 2.8, -6.4], [-.4, 3.2, -5.2], [-1.2, 3.1, -4.4]], .16, .05], [[[1.4, 3.2, -7.5], [2.6, 4.0, -6.2], [3.4, 4.3, -5.0]], .14, .04],
-  [[[1.3, 1.6, -7.6], [.3, 2.1, -8.6], [-.8, 2.5, -9.6]], .13, .05], [[[1.5, 4.5, -7.4], [.8, 5.2, -6.0], [.2, 5.6, -4.5]], .12, .04]]) {
+  [[[1.3, 2.8, -7.6], [.3, 3.3, -8.6], [-.8, 3.7, -9.6]], .13, .05], [[[1.5, 4.5, -7.4], [.8, 5.2, -6.0], [.2, 5.6, -4.5]], .12, .04]]) {
   const l = new THREE.Group(); l.position.set(...pts[0]); tree.add(l); mesh(taper(pts.map(p => [p[0] - pts[0][0], p[1] - pts[0][1], p[2] - pts[0][2]]), r0, r1, 24), barkM, l); limbs.push(l); }
 { const leafS = new THREE.Shape(); leafS.moveTo(0, 0); leafS.bezierCurveTo(.05, .04, .05, .12, 0, .17); leafS.bezierCurveTo(-.05, .12, -.05, .04, 0, 0);
-  const lg = new THREE.ShapeGeometry(leafS, 6); const lm = new THREE.MeshStandardMaterial({ color: '#1f3a22', roughness: .35, side: THREE.DoubleSide, envMap: env, envMapIntensity: .5 });
-  reseed(61); limbs.forEach((l, li) => { const inst = new THREE.InstancedMesh(lg, lm, 700); const o = new THREE.Object3D(); const c = l.children[0].geometry.parameters?.path;
-    for (let i = 0; i < 700; i++) { const u = .3 + rnd() * .7; const P = V3(0, 0, 0); l.children[0].geometry.computeBoundingBox();
+  const lg = new THREE.ShapeGeometry(leafS, 6); const lm = new THREE.MeshStandardMaterial({ color: '#15261a', roughness: .3, side: THREE.DoubleSide, envMap: env, envMapIntensity: .35 });
+  reseed(61); limbs.forEach((l, li) => { const inst = new THREE.InstancedMesh(lg, lm, 1400); const o = new THREE.Object3D(); const c = l.children[0].geometry.parameters?.path;
+    for (let i = 0; i < 1400; i++) { const u = .3 + rnd() * .7; const P = V3(0, 0, 0); l.children[0].geometry.computeBoundingBox();
       const bb = l.children[0].geometry.boundingBox; P.set(bb.min.x + (bb.max.x - bb.min.x) * u, bb.min.y + (bb.max.y - bb.min.y) * rnd(), bb.min.z + (bb.max.z - bb.min.z) * u);
-      o.position.copy(P).add(V3((rnd() - .5) * .9, (rnd() - .3) * .7, (rnd() - .5) * .9)); o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); o.scale.setScalar(.7 + rnd() * .6); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
+      o.position.copy(P).add(V3((rnd() - .5) * 1.1, (rnd() - .1) * .8, (rnd() - .5) * 1.1)); o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); o.scale.setScalar(.45 + rnd() * .35); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
     inst.castShadow = true; l.add(inst); }); }
 // the hut wall and the door
 const hutM = new THREE.MeshStandardMaterial({ map: woodTex([66, 50, 38], 71, 1024, 1024, 9), roughness: .45, envMap: env, envMapIntensity: .4 });
-mesh(new THREE.BoxGeometry(2.2, 3.2, .12), hutM, scene, -.1, 1.3, DZ1 - .06);
+mesh(new THREE.BoxGeometry(2.2, 2.6, .12), hutM, scene, -.1, 1.0, DZ1 - .06);
+{ const gab = new THREE.Shape(); gab.moveTo(-1.2, 0); gab.lineTo(1.0, 0); gab.lineTo(-.1, .75); gab.closePath();
+  mesh(new THREE.ExtrudeGeometry(gab, { depth: .1, bevelEnabled: false }), hutM, scene, 0, 2.3, DZ1 - .12);
+  const roofT = woodTex([46, 38, 30], 77, 1024, 512, 10); const roofM = new THREE.MeshStandardMaterial({ map: roofT, roughness: .35, envMap: env, envMapIntensity: .5 });
+  for (const s of [-1, 1]) { const r = mesh(bevelBox(1.45, .035, 2.4, .008), roofM, scene, -.1 + s * .62, 2.62, DZ1 - .8); r.rotation.z = -s * .6; }
+  mesh(bevelBox(.08, .08, 2.4, .01), roofM, scene, -.1, 3.05, DZ1 - .8); }
 const doorT = woodTex([74, 52, 36], 81, 512, 1024, 1); doorT.rotation = Math.PI / 2; doorT.center.set(.5, .5);
 const door = new THREE.Group(); door.position.set(0, 0, DZ1 + .02); scene.add(door);
 const doorM = new THREE.MeshStandardMaterial({ map: woodTex([84, 60, 40], 83, 1024, 1024, 5), roughness: .5, envMap: env, envMapIntensity: .5, color: '#b0a090' });
@@ -81,20 +88,20 @@ mesh(bevelBox(.1, 2.05, .09, .01), frM, door, -.42, 1.0, 0); mesh(bevelBox(.1, 2
 for (const y of [.3, 1.6]) mesh(bevelBox(.34, .035, .012, .004), M.iron(), door, -.2, y, .055);
 mesh(smoothLathe([[0, 0], [.02, 0], [.02, .006], [.008, .012], [.012, .04], [0, .045]], 20, 16), M.brass(), door, .27, .98, .04).rotation.x = Math.PI / 2;
 // the placard: a small board nailed to the door, the words painted on it by hand (owner's words, read at render time)
-const plW = .3, plH = .2;
+const plW = .36, plH = .24;
 const plC = document.createElement('canvas'); plC.width = 900; plC.height = 600; { const c = plC.getContext('2d'); const wt = woodTex([96, 72, 48], 91, 900, 600, 1).image;
   c.drawImage(wt, 0, 0); c.fillStyle = 'rgba(20,12,6,.25)'; c.fillRect(0, 0, 900, 600);
   const lines = (text.placard || '').split('/').map(s => s.trim()); c.textAlign = 'center'; c.textBaseline = 'middle'; reseed(7);
-  const fs = lines.length > 2 ? 92 : 110;
+  c.font = '100px Marker'; const widest = Math.max(...lines.map(l => c.measureText(l).width)); const fs = Math.min(110, 100 * 760 / widest, 480 / (lines.length * 1.22));
   lines.forEach((ln, i) => { const y = 300 + (i - (lines.length - 1) / 2) * fs * 1.22;
-    for (let k = 0; k < 6; k++) { c.font = `${fs}px Marker`; c.fillStyle = `rgba(232,222,196,${k ? .18 : .85})`; c.save(); c.translate(450 + (rnd() - .5) * 3, y + (rnd() - .5) * 3); c.rotate(-.02 + i * .012); c.fillText(ln, 0, 0); c.restore(); } });
+    for (let k = 0; k < 6; k++) { c.font = `${fs}px Marker`; c.fillStyle = `rgba(214,204,178,${k ? .16 : .8})`; c.save(); c.translate(450 + (rnd() - .5) * 3, y + (rnd() - .5) * 3); c.rotate(-.02 + i * .012); c.fillText(ln, 0, 0); c.restore(); } });
   for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(40,26,14,${rnd() * .35})`; c.fillRect(rnd() * 900, rnd() * 600, 2 + rnd() * 6, 1 + rnd() * 2); } }
 const plT = new THREE.CanvasTexture(plC); plT.colorSpace = THREE.SRGBColorSpace; plT.anisotropy = 8;
 const placard = mesh(bevelBox(plW, plH, .018, .004), [], door, 0, 1.42, .065);
 placard.material = new THREE.MeshStandardMaterial({ map: plT, roughness: .55, envMap: env, envMapIntensity: .3 });
 { const p = placard.geometry.attributes.position, uv = placard.geometry.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / plW + .5, p.getY(i) / plH + .5); }
 placard.rotation.z = -.025;
-for (const [x, y] of [[-.13, .085], [.13, .085], [-.13, -.085], [.13, -.085]]) mesh(smoothLathe([[0, 0], [.006, 0], [.006, .003], [0, .005]], 6, 10), M.iron(), placard, x, y, .01).rotation.x = Math.PI / 2;
+for (const [x, y] of [[-.16, .1], [.16, .1], [-.16, -.1], [.16, -.1]]) mesh(smoothLathe([[0, 0], [.006, 0], [.006, .003], [0, .005]], 6, 10), M.iron(), placard, x, y, .01).rotation.x = Math.PI / 2;
 const PLACARD = door.localToWorld(V3(0, 1.42, .08));
 
 // ---------------- ink bottles along the handrail, caps off, filling with rain ----------------
@@ -127,8 +134,8 @@ const NR = 9000, rPos = new Float32Array(NR * 6), rSeed = []; reseed(5); for (le
 const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
 const rainM = new THREE.LineBasicMaterial({ color: '#9fb2d0', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 const rain = new THREE.LineSegments(rainGeo, rainM); rain.frustumCulled = false; scene.add(rain);
-const RV = V3(2.6, -9.5, -.6);   // wind from the left, hard
-function updateRain(t, cam) { const bx = 7, by = 7, bz = 9, len = .055;
+const RV = V3(5.2, -9.0, -.8);   // wind from the left, hard
+function updateRain(t, cam) { const bx = 7, by = 7, bz = 9, len = .06;
   for (let i = 0; i < NR; i++) { const [a, b, c, d] = rSeed[i]; const sp = .8 + d * .4;
     let x = a * bx + RV.x * sp * t, y = b * by + RV.y * sp * t, z = c * bz + RV.z * sp * t;
     x = ((x % bx) + bx) % bx - bx / 2 + cam.x; y = ((y % by) + by) % by - by / 2 + cam.y; z = ((z % bz) + bz) % bz - bz * .85 + cam.z;
@@ -141,8 +148,9 @@ for (let i = 0; i < NS; i++) { const s = new THREE.Sprite(new THREE.SpriteMateri
 // lights: a cold night, a far warm street lamp below, the lightning
 const amb = new THREE.HemisphereLight('#41567f', '#0d0b0a', .45); scene.add(amb);
 const lamp = new THREE.PointLight('#ffae5a', 6, 14, 1.6); lamp.position.set(4.5, -3.5, -2); scene.add(lamp);
-const bolt = new THREE.DirectionalLight('#dfe6ff', 0); bolt.position.set(6, 9, 2); bolt.target.position.set(0, 0, -6); scene.add(bolt, bolt.target);
+const bolt = new THREE.DirectionalLight('#dfe6ff', 0); bolt.position.set(3.5, 4.5, 4); bolt.target.position.set(0, 1.2, -9); scene.add(bolt, bolt.target);
 bolt.castShadow = true; bolt.shadow.mapSize.set(1024, 1024); Object.assign(bolt.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 }); bolt.shadow.bias = -.0006;
+const winLt = new THREE.PointLight('#ffad62', 2.2, 4.5, 1.6); winLt.position.set(HX + .35, 1.65, .6); scene.add(winLt);
 const doorLt = new THREE.PointLight('#7d8fb8', .25, 3, 2); doorLt.position.set(.4, 1.8, DZ1 + .9); scene.add(doorLt);
 const skyU = { uFlash: { value: 0 }, uTime: { value: 0 } };
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
@@ -161,8 +169,8 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderM
 const flash = t => { let f = 0; for (const [t0, k] of [[E.flash1, 1], [E.flash2, .9]]) {
   f += k * (Math.exp(-Math.pow((t - t0) / .05, 2)) + .55 * Math.exp(-Math.pow((t - t0 - .14) / .04, 2)) + .7 * Math.exp(-Math.pow((t - t0 - .28) / .07, 2)) + .25 * Math.exp(-Math.max(0, t - t0 - .3) / .25) * (t > t0 + .3)); }
   return f; };
-const POS = [[0, [.18, 1.18, 1.3]], [8.0, [.12, 1.2, -.6]], [14.8, [.0, 1.45, -5.9]], [16.5, [.0, 1.5, -6.6]], [25.5, [.02, 1.45, -8.1]]];
-const LOOK = [[0, [.48, .98, -2.6]], [7.0, [.42, 1.0, -4.2]], [9.5, [.1, 1.35, -9.0]], [14.8, [.02, 1.42, -9.0]], [25.5, [0, 1.42, -9.0]]];
+const POS = [[0, [.22, 1.14, 1.35]], [8.0, [.12, 1.22, -.9]], [14.6, [.02, 1.45, -7.35]], [16.5, [.02, 1.45, -7.55]], [25.5, [.02, 1.43, -8.35]]];
+const LOOK = [[0, [.47, 1.0, -1.6]], [7.0, [.42, 1.0, -4.2]], [9.5, [.1, 1.35, -9.0]], [14.8, [.02, 1.42, -9.0]], [25.5, [0, 1.42, -9.0]]];
 const cap = document.getElementById('cap');
 window.TOTAL = tl.total;
 window.renderAt = (t) => {
@@ -170,10 +178,10 @@ window.renderAt = (t) => {
   const p = key(t, POS), l = key(t, LOOK), F = flash(t);
   const walk = Math.sin(t * 2 * Math.PI / 1.1) * .012 * (1 - ss(14.5, 15.3, t)), sway = Math.sin(t * .6) * .015;
   camera.position.set(p[0] + sway, p[1] + walk, p[2]); camera.lookAt(l[0] + sway * .5, l[1] + walk * .4, l[2]);
-  camera.fov = 52 - ss(16.5, 25.5, t) * 14; camera.updateProjectionMatrix();
+  camera.fov = 52 - ss(12, 15, t) * 10 - ss(16.5, 25.5, t) * 8; camera.updateProjectionMatrix();
   updateRain(t, camera.position);
-  rainM.opacity = .22 + F * .5; rainM.color.setRGB(.55 + F * .4, .65 + F * .3, .8 + F * .2);
-  bolt.intensity = F * 9; amb.intensity = .45 + F * 2.0; skyU.uFlash.value = F; doorLt.intensity = .22;
+  rainM.opacity = .1 + F * .35; rainM.color.setRGB(.55 + F * .4, .65 + F * .3, .8 + F * .2);
+  const dk = ss(E.flash1 - 1.5, E.flash1 - .2, t); bolt.intensity = F * 9; amb.intensity = .4 - .26 * dk + F * 2.0; skyU.uFlash.value = F; doorLt.intensity = .2 * (1 - dk);
   const g = Math.sin(t * .9) * .02 + Math.sin(t * 2.3) * .01; limbs.forEach((L, i) => { L.rotation.x = g * (1 + i * .3); L.rotation.z = Math.sin(t * 1.4 + i) * .015; });
   bottles.forEach((b, i) => { const lvl = (b.fill + t * .004) * b.top; b.water.scale.set(1, lvl, 1); b.water.position.y = lvl / 2 + .003; b.surf.position.y = lvl + .0035;
     b.surf.material.uniforms.uTime.value = t; b.surf.material.uniforms.uFlash.value = F; });
@@ -184,6 +192,6 @@ window.renderAt = (t) => {
   S.draw(t);
   captionAt(cap, t, tl.cues, text);
 };
-window.ready = true;
+window.dbg = { scene, camera, THREE }; window.ready = true;
 window.renderAt(15.32);
 </script></body></html>

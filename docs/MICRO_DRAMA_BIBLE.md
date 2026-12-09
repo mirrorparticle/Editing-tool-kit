@@ -241,3 +241,59 @@ ffmpeg -framerate 12 -i /tmp/out/frames/f%04d.png -i /tmp/out/score.wav -vf "fps
 - To start a new story: copy `dark_room/` as a template (scene in `room.html` with `renderAt(t)`, a score in
   `score.py` with the same timeline), keep `?paint=1`, and set `window.TOTAL`.
 - Follow the repo's general rules in `CLAUDE.md` (save everything, commit + push, run `node tools/ae_check.js` before handing over any AE script).
+
+## 11. Black Book Shorts 10, 1, 8 (BUILT 2026-12-09, session `claude/pensive-mendel-4d98a9`)
+
+The first three Shorts from the owner's book (scenes and lines chosen by a local session that has the book). The owner's
+newest direction, applied throughout: **"don't make things look silly, like the cat there. I want things to look more
+realistic in appearance and shapes."**
+
+### What was built (`tools/style_frames/blackbook/`)
+| File | What it is |
+|---|---|
+| `lib.js` | The stage (renderer, bloom, a grade pass with eyelids, white-out, **drain** (the picture spirals down a hole), eigengrau, flash), the caption typer, procedural textures (worn wood, stained plaster, paper), a real candle (tapered wax with a melted rim and drips, curled wick, glow through the wax, a breathing flame card), a brass candlestick, glass, an environment map for reflections, beveled boxes |
+| `props.js` | Realistic props at real scale: turned-leg table, wooden chair with curved slats, paper stacks, a 1910s front-strike **typewriter** (open side frames, four rows of glass-topped keys, type-bar basket, platen, carriage, return lever, a page curling out), **the machine** (an uncapped blown-glass bottle with a pipe and a copper cone, copper pipes with brass couplings, a glass section where steam runs, a turbine rotor, meshing toothed gears, green H2 cartridges in a wire rack, steam puffs), a door-sized **mirror** (molded rusty frame, crest), cloth **curtains** with pleats that billow, the **cat** as a bezier-drawn profile (sitting and leaping) extruded with a deep bevel, glass **ink bottles** |
+| `short01.html`, `short10.html`, `short08.html` | The three scenes, each `renderAt(t)` (deterministic), `?paint=1` for the Van Gogh painter |
+| `score01.py`, `score10.py`, `score08.py`, `scorelib.py` | The sound, all synthesized (`tools/sound_kit.py` + a typewriter key strike) |
+| `timeline.json` | Cue times for pictures and sound (no text) |
+| `captions.local.json` | **Git-ignored.** The owner's lines. The repo is public and the book is unpublished, so the text never goes in git. A new session must recreate this file from the owner (keys: `s01.l1..l4`, `s10.c1..c7`, `s08.c1..c3, placard`; `/` = line break) |
+| `check_captions.py` | Fails a caption that is on screen for less than words / 2.5 + 0.8 s |
+| `build.sh <01|08|10> <workdir> [jobs]` | Unpainted check still(s), painted frames at 12 fps in parallel chunks, the score, the mux to 1080x1920 / 24 fps / AAC at about -15 LUFS |
+| `../painter/painter.js` | New optional **vortex** uniform `uVort` (centre, strength, inward pull): the strokes wheel around a point (a candle's halo; water going down a drain). Strength 0 = the painter exactly as before |
+
+### The three Shorts
+- **Short 1 "Because I am a liar"** (18.9 s): painted blue swirls in the dark; four lines typed in, one key sound each;
+  on the last line a real candle lights in the middle and the swirls wheel toward it; one bell, then silence.
+- **Short 10 "The way water goes out of a basin"** (42.6 s, one continuous POV shot): a match lights the candle;
+  green catches in the machine's cone, steam runs in the glass pipe, the turbine and gears turn ("tuck" per turn,
+  same speed curve in picture and sound); the huge sound, white-out; the light drains like water out of a basin (the
+  grade's drain + the painter's vortex), the sound sinks and gurgles away; black with eigengrau; eyes open on moonlight
+  at the window, curtains flying, a small white cat on the sill gathers and goes out over it (motion-blurred leap
+  profile); the camera turns to the door-sized mirror: a red sparkle, then for under a second a face behind the glass
+  (only the eyes catch light, reading a page held up to the glass); a stopwatch beeps twice; cut to black.
+  Room layout: the POV stands at the front right so the window (right wall) is seen from the side and the cat's leap
+  reads as a profile; the mirror leans on the left wall.
+- **Short 8 "Check all your pockets before you panic"** (25.5 s): a slow walk along a wet plank catwalk outside an old
+  hotel's second floor, sideways monsoon rain, ink bottles on the handrail filling with rain (rings in each), one hotel
+  window lit warm (somebody lives here); the catwalk runs into a tree to a little shack with a door and a nailed placard;
+  in the dark it can't be read; the lightning blinks twice (thunder right after each) and the painted handwriting reads;
+  the storm falls away to near-silence on the last line.
+
+### Realism rules learned (apply to every new scene)
+- Build from profiles: lathe for anything turned or blown, extrude + bevel for anything cut, tubes swept along curves.
+  Boxes only for things that ARE slabs (walls, planks).
+- Living things: a drawn silhouette (bezier profile) at real size, small in frame, backlit, seen from the side, never
+  close; a leap is a second drawn pose with motion-blur ghosts. A face: only eyes catching light, soft-edged, under a
+  second, behind something (glass, a page).
+- Always render the unpainted frame first and look for silliness; the painter hides nothing about a bad shape.
+- Bright mid-tones turn into fields of chrome-yellow strokes when painted: keep a beat's light low if its shapes must read.
+- GLSL `smoothstep(a, a, x)` is undefined (it drew a bar across the candle); float rounding can make `pow(negative)` NaN
+  (it broke the curtains); a camera's `matrixWorldInverse` is stale until `updateMatrixWorld()` (projecting a point for
+  the drain centre went wrong).
+
+### Still OPEN (ask the owner)
+1. Voice or text only (these three are text-only with typed captions and a key sound per line). Language.
+2. Is the painted look locked (palette, stroke size, swirl), or more realism under it / fewer strokes?
+3. Short 10: is the face in the mirror right (how much to show), and what the stopwatch should look like if seen.
+4. Short 8: does the placard's handwriting style suit the book (font: Permanent Marker, cream paint on wood)?
+5. Captions in the picture as typed text, or only as YouTube captions.

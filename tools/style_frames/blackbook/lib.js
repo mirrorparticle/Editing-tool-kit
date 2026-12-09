@@ -48,14 +48,14 @@ export function makeStage({ fov = 50, shadows = true, bloom = [.5, .5, .85], exp
         vec2 uv = vUv;
         // DRAIN: the picture spirals into a point and is pulled down it, like water out of a basin
         vec2 a = vec2(.5625, 1.0), d = (uv - uDrainC)*a; float r = length(d);
-        float ang = uDrain*uDrain*7.0/(r*6.0 + .25) + uDrain*2.0;
-        float cs = cos(ang), sn = sin(ang); d = mat2(cs, -sn, sn, cs)*d; d *= 1.0 + uDrain*uDrain*2.5*(1.0 - smoothstep(0.0, .9, r));
+        float ang = uDrain*9.0/(r*5.0 + .2) + uDrain*uDrain*6.0;
+        float cs = cos(ang), sn = sin(ang); d = mat2(cs, -sn, sn, cs)*d; d *= 1.0 + uDrain*3.0*(1.0 - smoothstep(0.0, .9, r));
         uv = uDrainC + d/a;
         vec3 c = vec3(0.0); float tot = 0.0;
         for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { vec2 o = vec2(float(i), float(j))*uBlur/vec2(720.,1280.)*3.0; float w = 1.0/(1.0+float(i*i+j*j));
           c += texture2D(tDiffuse, uv + o).rgb*w; tot += w; }
         c /= tot;
-        c *= 1.0 - smoothstep(.02, .02 + 1.2*(1.0 - uDrain), r)*smoothstep(.0, .4, uDrain);     // the light goes down the hole
+        float R = 1.15*pow(1.0 - uDrain, 1.4); c *= 1.0 - smoothstep(R*.35, R + .02, r)*smoothstep(.0, .15, uDrain);   // the light goes down the hole
         c = mix(c, uWhiteC*1.15 + c*.2, uWhite);
         c += vec3(.75,.8,1.0)*uFlash;
         float e = n(vUv*vec2(7.,12.) + uTime*.25)*n(vUv*vec2(3.,5.) - uTime*.15);                 // eigengrau: what you see in total dark
@@ -168,7 +168,7 @@ export function makeFlame(size = .055, tint = null) {
         float y = (p.y - .18)/.8; float sway = (n1(uTime*3.1)-.5)*.35*y*y + sin(uTime*7.0 + y*4.0)*.04*y;
         float x = p.x - sway; float lick = 1.0 + (n1(uTime*6.0)-.5)*.18;
         float wdt = .34*pow(clamp(1.0 - y/lick, 0.0, 1.0), .7)*smoothstep(-.12, .12, y)*(y < 0.0 ? 1.0 : 1.0);
-        float body = smoothstep(wdt, wdt*.35, abs(x))*step(-.15, y);
+        wdt = max(wdt, 1e-4); float body = smoothstep(wdt, wdt*.35, abs(x))*step(-.15, y)*step(.0011, wdt);
         float core = smoothstep(wdt*.55, 0.0, abs(x))*smoothstep(.75, .1, y)*smoothstep(-.02, .12, y);
         float blue = smoothstep(.36, .05, abs(x))*smoothstep(.12, -.05, y)*smoothstep(-.18, -.05, y);
         vec3 c = vec3(1.0,.55,.16)*body*1.6 + vec3(1.0,.9,.62)*core*2.2 + vec3(.25,.4,1.0)*blue*.8;

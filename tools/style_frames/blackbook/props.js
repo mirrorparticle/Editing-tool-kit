@@ -223,7 +223,7 @@ export function makeCurtain(w = .7, h = 1.7, seed = 1) {
   const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true;
   o.update = (t, wind, inward = 1) => {   // wind 0..1; inward: billow toward the room (local +z)
     const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x0 = base[i * 3], y0 = base[i * 3 + 1]; const v = (h / 2 - y0) / h, u = x0 / w + .5;   // v: 0 at rod, 1 at hem
+    for (let i = 0; i < p.count; i++) { const x0 = base[i * 3], y0 = base[i * 3 + 1]; const v = Math.max(0, (h / 2 - y0) / h), u = x0 / w + .5;   // v: 0 at rod, 1 at hem
       const pleat = Math.sin(u * Math.PI * 11) * .018 * (1 - v * .4);
       const gust = wind * (.55 + .45 * Math.sin(t * 1.3 + seed) * Math.sin(t * .7 + 2));
       const bil = gust * inward * Math.pow(v, 1.6) * (.45 + .12 * Math.sin(t * 3.1 + u * 4 + seed)) + Math.sin(t * 4.3 + v * 5 + u * 3) * .025 * gust * v;
