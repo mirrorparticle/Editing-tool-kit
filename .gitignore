@@ -12,3 +12,6 @@
 node_modules/
 __pycache__/
 *.zip
+# Black Book: the owner's unpublished book lines never go in this public repo
+tools/style_frames/blackbook/captions.local.json
+*.local.json

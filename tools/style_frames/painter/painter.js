@@ -33,8 +33,8 @@ export function makePainter(renderer, W, H, opt = {}) {
       c = mix(c, vec3(.95,.82,.36), smoothstep(.42,.66,l)); c = mix(c, vec3(1.,.96,.8), smoothstep(.78,1.,l)); return c; }
     vec3 paintCol(vec3 c){ c = lift(c); float l = lum(c); return mix(mix(vec3(l), c, 1.6), ramp(l), uPal); }`;
   const U = { tColor: { value: null }, tT: { value: rtT.texture }, tB: { value: rtB.texture }, uRes: { value: new THREE.Vector2(W, H) },
-    uTime: { value: 0 }, uSeed: { value: 0 }, uGam: { value: o.gamma }, uPal: { value: o.palette }, uSw: { value: o.swirlScale } };
-  const head = `uniform sampler2D tColor, tT, tB; uniform vec2 uRes; uniform float uTime, uSeed, uGam, uPal, uSw;`;
+    uTime: { value: 0 }, uSeed: { value: 0 }, uVort: { value: new THREE.Vector4(.5, .5, 0, .35) }, uGam: { value: o.gamma }, uPal: { value: o.palette }, uSw: { value: o.swirlScale } };
+  const head = `uniform sampler2D tColor, tT, tB; uniform vec2 uRes; uniform vec4 uVort; uniform float uTime, uSeed, uGam, uPal, uSw;`;
   const tensorMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vsq, fragmentShader: head + lib + `
     varying vec2 vUv; float L(vec2 uv){ return lum(lift(texture2D(tColor, uv).rgb)); }
     void main(){ vec2 px = 1.0/uRes;
@@ -75,6 +75,10 @@ export function makePainter(renderer, W, H, opt = {}) {
           vec2 p = pos*vec2(uRes.x/uRes.y, 1.0)*uSw; float e = .03;
           vec2 sw = vec2(psi(p+vec2(0.,e),uTime)-psi(p-vec2(0.,e),uTime), -(psi(p+vec2(e,0.),uTime)-psi(p-vec2(e,0.),uTime)));
           sw = dot(sw,sw) > 1e-12 ? normalize(sw) : vec2(1.,0.);
+          // optional VORTEX (uVort = centre x, y in uv, strength 0..1, inward pull): strokes wheel around a point, like
+          // Van Gogh's halos round a light, or water going out of a basin. Strength 0 = the painter as before.
+          vec2 rv = (pos - uVort.xy)*vec2(uRes.x/uRes.y, 1.0); float vw = uVort.z*exp(-dot(rv,rv)*1.6);
+          if (vw > 0.001) { vec2 vd = normalize(vec2(-rv.y, rv.x) - rv*uVort.w + 1e-5); sw = normalize(mix(sw, vd, clamp(vw*1.6, 0.0, 1.0)) + 1e-5); w *= 1.0 - clamp(vw, 0.0, .85); }
           if (dot(tang, sw) < 0.0) tang = -tang;
           vec2 d = normalize(mix(sw, tang, w) + 1e-5);
           float ang = atan(d.y, d.x) + (aS.z - .5)*.25;

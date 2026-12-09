@@ -1,0 +1,7 @@
+/* the bible's caption style: cream Inter Bold, soft shadow, lower-middle (y ~ 900 of 1280) */
+@font-face{font-family:Inter7;src:url(../../../assets/fonts/inter-latin-700-normal.ttf)}
+html,body{margin:0;background:#000;overflow:hidden}
+#wrap{position:relative;width:720px;height:1280px}
+canvas{display:block}
+#cap{position:absolute;left:70px;right:70px;top:880px;text-align:center;font:29px/1.38 Inter7,sans-serif;letter-spacing:.4px;
+  color:#fff6e6;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6);opacity:0}
