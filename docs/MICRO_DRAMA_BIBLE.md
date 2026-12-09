@@ -248,6 +248,10 @@ The first three Shorts from the owner's book (scenes and lines chosen by a local
 newest direction, applied throughout: **"don't make things look silly, like the cat there. I want things to look more
 realistic in appearance and shapes."**
 
+**NO CAPTIONS (owner, 2026-12-09): "I dont want any captions anymore. I want the visuals to do all the work, to tell all
+the story."** The Shorts carry no on-screen text; a line from the book is turned into a picture (and a sound) that says it.
+Short 1 is rebuilt this way. Shorts 10 and 8 still need it (paused by the owner, see the list below).
+
 ### What was built (`tools/style_frames/blackbook/`)
 | File | What it is |
 |---|---|
@@ -255,15 +259,17 @@ realistic in appearance and shapes."**
 | `props.js` | Realistic props at real scale: turned-leg table, wooden chair with curved slats, paper stacks, a 1910s front-strike **typewriter** (open side frames, four rows of glass-topped keys, type-bar basket, platen, carriage, return lever, a page curling out), **the machine** (an uncapped blown-glass bottle with a pipe and a copper cone, copper pipes with brass couplings, a glass section where steam runs, a turbine rotor, meshing toothed gears, green H2 cartridges in a wire rack, steam puffs), a door-sized **mirror** (molded rusty frame, crest), cloth **curtains** with pleats that billow, the **cat** as a bezier-drawn profile (sitting and leaping) extruded with a deep bevel, glass **ink bottles** |
 | `short01.html`, `short10.html`, `short08.html` | The three scenes, each `renderAt(t)` (deterministic), `?paint=1` for the Van Gogh painter |
 | `score01.py`, `score10.py`, `score08.py`, `scorelib.py` | The sound, all synthesized (`tools/sound_kit.py` + a typewriter key strike) |
-| `timeline.json` | Cue times for pictures and sound (no text) |
+| `timeline.json` | Event times for pictures and sound (no text). Short 1's list of every typewriter strike lives here, read by both the page and the score |
 | `captions.local.json` | **Git-ignored.** The owner's lines. The repo is public and the book is unpublished, so the text never goes in git. A new session must recreate this file from the owner (keys: `s01.l1..l4`, `s10.c1..c7`, `s08.c1..c3, placard`; `/` = line break) |
-| `check_captions.py` | Fails a caption that is on screen for less than words / 2.5 + 0.8 s |
 | `build.sh <01|08|10> <workdir> [jobs]` | Unpainted check still(s), painted frames at 12 fps in parallel chunks, the score, the mux to 1080x1920 / 24 fps / AAC at about -15 LUFS |
 | `../painter/painter.js` | New optional **vortex** uniform `uVort` (centre, strength, inward pull): the strokes wheel around a point (a candle's halo; water going down a drain). Strength 0 = the painter exactly as before ; and an optional **sharp area** `uSharp` (a screen rectangle where no strokes are laid and the frame shows through in the painter's palette), used so the placard's words read on the lightning flash |
 
 ### The three Shorts
-- **Short 1 "Because I am a liar"** (18.9 s): painted blue swirls in the dark; four lines typed in, one key sound each;
-  on the last line a real candle lights in the middle and the swirls wheel toward it; one bell, then silence.
+- **Short 1 "Because I am a liar"** (18.9 s, wordless): in the dark an old typewriter types by itself, fast and sure
+  (each key drops, the type bar swings up, the carriage steps one letter, the margin bell, the carriage return); the
+  painted swirls of the dark press in around it, the typing falters and stops; one hesitant key, then another; a candle
+  lights beside it and shows the page in the machine is BLANK; the bell rings once; silence. (`makeTypewriter` now has
+  `pose(key, press, carriageX)`; the strikes are in `timeline.json` s01.)
 - **Short 10 "The way water goes out of a basin"** (42.6 s, one continuous POV shot): a match lights the candle;
   green catches in the machine's cone, steam runs in the glass pipe, the turbine and gears turn ("tuck" per turn,
   same speed curve in picture and sound); the huge sound, white-out; the light drains like water out of a basin (the
@@ -293,8 +299,12 @@ realistic in appearance and shapes."**
   the drain centre went wrong).
 
 ### Still OPEN (ask the owner)
-1. Voice or text only (these three are text-only with typed captions and a key sound per line). Language.
+0. Paused by the owner after Short 1 (2026-12-09): Shorts 10 and 8 without captions. Plan: Short 10 shows the stopwatch at
+   the foot of the mirror (its LCD lights on the beeps; camera tilts down to it from about 39.4 s); Short 8 keeps the
+   placard's words as a fading afterimage after the lightning. Their pages no longer show captions (the cues were
+   removed from timeline.json) and their scores lost the per-line key sounds, but the new pictures are not built yet.
+1. Voice or wordless (the owner chose wordless for now). Language if a voice comes.
 2. Is the painted look locked (palette, stroke size, swirl), or more realism under it / fewer strokes?
 3. Short 10: is the face in the mirror right (how much to show), and what the stopwatch should look like if seen.
 4. Short 8: does the placard's handwriting style suit the book (font: Permanent Marker, cream paint on wood)?
-5. Captions in the picture as typed text, or only as YouTube captions.
+5. Is the Short 1 picture (a typewriter that types a blank page) the right image for the line?

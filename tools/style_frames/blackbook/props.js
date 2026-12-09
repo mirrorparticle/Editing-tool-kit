@@ -78,22 +78,23 @@ export function makeTypewriter(paperTexture) {
   // keyboard: four stepped rows of round glass-topped keys with nickel rims on thin levers
   const capG = smoothLathe([[0, .004], [.0068, .004], [.0072, .0025], [.0068, 0], [0, 0]], 20, 20), rimG = new THREE.TorusGeometry(.0069, .0009, 6, 20);
   const capM = new THREE.MeshPhysicalMaterial({ color: '#efe9dc', roughness: .2, clearcoat: 1 }), legM = ni;
-  const rows = [11, 11, 10, 9];
+  const rows = [11, 11, 10, 9], keys = [];
   rows.forEach((nk, r) => { const z = .125 - r * .023, y = .045 + r * .016, x0 = -(nk - 1) * .0105 + (r % 2) * .004;
-    for (let k = 0; k < nk; k++) { const x = x0 + k * .021;
-      mesh(capG, capM, g, x, y, z); const rim = mesh(rimG, ni, g, x, y + .002, z); rim.rotation.x = Math.PI / 2;
-      mesh(cyl(.0012, .03, 6), legM, g, x, y - .016, z - .004).rotation.x = -.3; } });
+    for (let k = 0; k < nk; k++) { const x = x0 + k * .021; const kg = new THREE.Group(); kg.position.set(x, y, z); g.add(kg); keys.push(kg);
+      mesh(capG, capM, kg); const rim = mesh(rimG, ni, kg, 0, .002, 0); rim.rotation.x = Math.PI / 2;
+      mesh(cyl(.0012, .03, 6), legM, kg, 0, -.016, -.004).rotation.x = -.3; } });
   mesh(bevelBox(.15, .006, .012, .003), ni, g, 0, .035, .145);                           // space bar
-  // the carriage: platen roller with knobs, paper table, bail bar, rails, return lever
-  const plat = mesh(cyl(.021, .33, 32), rub, g, 0, .158, -.085); plat.rotation.z = Math.PI / 2;
+  // the carriage: platen roller with knobs, paper table, bail bar, rails, return lever (it slides: one step per letter)
+  const car = new THREE.Group(); g.add(car);
+  const plat = mesh(cyl(.021, .33, 32), rub, car, 0, .158, -.085); plat.rotation.z = Math.PI / 2;
   const knob = smoothLathe([[0, 0], [.018, 0], [.02, .006], [.02, .018], [.016, .024], [0, .025]], 30, 32);
-  for (const s of [-1, 1]) { const k = mesh(knob, rub, g, s * .165, .158, -.085); k.rotation.z = -s * Math.PI / 2;
-    mesh(cyl(.004, .03, 10), ni, g, s * .175, .158, -.085).rotation.z = Math.PI / 2; }
+  for (const s of [-1, 1]) { const k = mesh(knob, rub, car, s * .165, .158, -.085); k.rotation.z = -s * Math.PI / 2;
+    mesh(cyl(.004, .03, 10), ni, car, s * .175, .158, -.085).rotation.z = Math.PI / 2; }
   for (const z of [-.06, -.115]) { const rl = mesh(cyl(.0035, .36, 10), ni, g, 0, .135, z); rl.rotation.z = Math.PI / 2; }
-  const bail = mesh(cyl(.0022, .3, 8), ni, g, 0, .182, -.07); bail.rotation.z = Math.PI / 2;
-  for (const x of [-.05, .05]) { const rr = mesh(cyl(.006, .012, 12), rub, g, x, .182, -.07); rr.rotation.z = Math.PI / 2; }
-  mesh(tube([[-.168, .17, -.07], [-.19, .19, -.04], [-.2, .2, .0], [-.195, .205, .03]], .0035, 16, 8), ni, g);   // carriage return lever
-  mesh(bevelBox(.012, .004, .03, .002), ni, g, -.195, .206, .04);
+  const bail = mesh(cyl(.0022, .3, 8), ni, car, 0, .182, -.07); bail.rotation.z = Math.PI / 2;
+  for (const x of [-.05, .05]) { const rr = mesh(cyl(.006, .012, 12), rub, car, x, .182, -.07); rr.rotation.z = Math.PI / 2; }
+  mesh(tube([[-.168, .17, -.07], [-.19, .19, -.04], [-.2, .2, .0], [-.195, .205, .03]], .0035, 16, 8), ni, car);   // carriage return lever
+  mesh(bevelBox(.012, .004, .03, .002), ni, car, -.195, .206, .04);
   // ribbon spools (left and right) under round covers
   const spool = smoothLathe([[0, 0], [.032, 0], [.034, .004], [.03, .009], [0, .01]], 20, 32);
   for (const s of [-1, 1]) mesh(spool, en, g, s * .095, .135, -.02);
@@ -102,7 +103,14 @@ export function makeTypewriter(paperTexture) {
   for (let i = 0; i < pp.count; i++) { const v = (pp.getY(i) + .12) / .24, x = pp.getX(i); const a = v * 1.2;
     pp.setXYZ(i, x, .158 + Math.sin(a) * .024 + v * v * .2, -.085 + .024 - (1 - Math.cos(a)) * .024 - v * .05 * v); }
   pg.computeVertexNormals();
-  const page = mesh(pg, new THREE.MeshStandardMaterial({ map: paperTexture, roughness: .9, side: THREE.DoubleSide }), g); page.castShadow = true;
+  const page = mesh(pg, new THREE.MeshStandardMaterial({ map: paperTexture, roughness: .9, side: THREE.DoubleSide }), car); page.castShadow = true;
+  // the type bar that flies up to the printing point when a key is struck
+  const barPivot = new THREE.Group(); barPivot.position.set(0, .1, -.02); g.add(barPivot);
+  const bar = mesh(new THREE.BoxGeometry(.0018, .004, .075), ni, barPivot, 0, 0, .0375); mesh(new THREE.BoxGeometry(.004, .006, .006), ni, barPivot, 0, .002, .074);
+  g.userData = { keys, car, bar: barPivot, page };
+  // pose(key index or -1, press 0..1, carriage offset in m): a key goes down, its bar swings up to the platen
+  g.pose = (ki, press, carX) => { keys.forEach((k, i) => { k.position.y = k.userData.y0 ?? (k.userData.y0 = k.position.y); k.position.y = k.userData.y0 - (i === ki ? press * .006 : 0); });
+    barPivot.rotation.x = -.2 - press * 1.55; barPivot.visible = press > .02; car.position.x = carX; };
   return g;
 }
 

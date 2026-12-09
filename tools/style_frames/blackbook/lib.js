@@ -82,7 +82,7 @@ export async function loadCues(short) {
 }
 export function captionAt(el, t, cues, text, cps = 32) {
   let html = '', op = 0;
-  for (const c of cues) { if (!c.cap || t < c.t0 || t >= c.t1) continue;
+  for (const c of cues || []) { if (!c.cap || t < c.t0 || t >= c.t1) continue;
     const s = (text[c.id] || '').replace(/\s*\/\s*/g, '\n'); const nShow = Math.floor((t - c.t0) * cps);
     const shown = s.slice(0, nShow), hidden = s.slice(nShow);
     const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');

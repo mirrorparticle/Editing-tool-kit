@@ -3,7 +3,6 @@
 # Painted frames at 12 fps (each shown twice at 24 fps, the bible's hand-made re-paint), rendered in parallel chunks.
 set -euo pipefail
 ID=$1; OUT=$2; J=${3:-3}; HERE=$(cd "$(dirname "$0")" && pwd)
-python3 "$HERE/check_captions.py" | tail -1
 TOTAL=$(python3 -c "import json;print(json.load(open('$HERE/timeline.json'))['s$ID']['total'])")
 mkdir -p "$OUT/frames"
 node "$HERE/render.js" "short$ID.html" "$OUT/plain" stills "${STILLS:-1}"      # unpainted check frame(s)

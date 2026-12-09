@@ -34,7 +34,6 @@ for f0, g in ((E['flash1'], 1.0), (E['flash2'], 0.9)):
     d = 3.2; x = np.arange(int(d * SR)) / SR
     th = k.fft_filter(rng.standard_normal(len(x)), 25, 380) * (np.exp(-x / 1.1) * np.minimum(1, x / 0.08)) * (0.6 + 0.4 * np.sin(2 * np.pi * 2.3 * x) ** 2)
     add(fx, np.tanh(th * 3) * g, f0 + 0.12, 0.9); add(fx, k.boom(2.0, 0.7), f0 + 0.1, g)
-for c in E['cues']: add(fx, key_strike(0.8), c['t0'] + 0.01)
 mus = np.zeros(n); add(mus, k.pad(("D2", "A2", "F3"), 9.0, 0.25), 2.0); add(mus, k.pad(("Bb1", "F2", "D3"), 6.0, 0.25), 9.0)
 mus *= np.where(t < E['flash1'], 1.0, 0.0)
 # silence on the last line: the storm pulls far away (low-passed, quiet), then the cut

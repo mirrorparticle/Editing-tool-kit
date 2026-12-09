@@ -11,7 +11,6 @@ E = timeline('s10'); D = E['total']; n = int(D * SR); t = np.arange(n) / SR
 def ssm(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
 amb, fx, mus, body = (np.zeros(n) for _ in range(4))
 room = k.fft_filter(rng.standard_normal(n), 40, 260) * 0.04 + np.sin(2 * np.pi * 50 * t) * 0.003
-for c in E['cues']: add(fx, key_strike(0.9), c['t0'] + 0.01)
 # 1. the match and the candle
 m = E['match']; add(fx, noise(0.09, 2000, 9000) * env(0.09, 0.003, 0.08), m, 0.6); add(fx, noise(0.6, 250, 4000) * env(0.6, 0.02, 0.5), m + 0.05, 0.45)
 add(fx, k.crackle(1.6, 0.03), m + 0.1)

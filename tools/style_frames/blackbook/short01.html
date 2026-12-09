@@ -2,29 +2,38 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"../living_world/node_modules/three/build/three.module.js","three/addons/":"../living_world/node_modules/three/examples/jsm/"}}</script>
-</head><body><div id="wrap"><div id="cap"></div></div>
+</head><body><div id="wrap"></div>
 <script type="module">
-/* BLACK BOOK - Short 1 "Because I am a liar" (series trailer, ~19 s).
-   Black; slow painted blue swirls (the painter's dark). Four lines typed in one at a time. On the last line a single
-   real candle lights in the middle (wick, wax, halo, a breathing flame) and the swirls wheel toward it. Bell, silence, cut. */
+/* BLACK BOOK - Short 1 (series trailer, ~19 s). No words: the pictures tell it.
+   In the dark an old typewriter types by itself, fast and sure: keys drop, the type bar slaps, the carriage steps, the
+   margin bell, the return. The painted swirls of the dark press in around it and the typing falters and stops.
+   One hesitant key. Another. A candle lights beside it: the page in the machine is BLANK. The bell rings once. Silence. */
 import * as THREE from 'three';
-import { makeStage, loadCues, captionAt, makeCandle, makeCandlestick, makeEnv, woodTex, plasterTex, mesh, ss, cl, PAINT } from './lib.js';
-const { tl, text } = await loadCues('s01');
-const S = makeStage({ fov: 38, shadows: true, bloom: [.7, .6, .8], painterOpt: { swirlScale: 1.3 } });
-const { scene, camera, grade, renderer } = S;
+import { makeStage, loadCues, makeCandle, makeCandlestick, makeEnv, woodTex, plasterTex, paperTex, mesh, ss, cl, PAINT } from './lib.js';
+import { makeTypewriter } from './props.js';
+const { tl } = await loadCues('s01');
+const S = makeStage({ fov: 36, shadows: true, bloom: [.7, .6, .8], painterOpt: { swirlScale: 1.3 } });
+const { scene, camera, grade, renderer } = S; scene.add(camera);
 const env = makeEnv(renderer, { wi: .4, ww: 3 });
 
-// a dark table, a far plaster wall: only the candle will reveal them, a little
+// a dark table and a far plaster wall: only the candle will show them, a little
 const table = mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshStandardMaterial({ map: woodTex([70, 46, 30], 5, 512, 512, 4), roughness: .55 }), scene, 0, 0, -.4, -Math.PI / 2);
-table.material.map.repeat.set(2, 1.5);
-mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ map: plasterTex([80, 74, 66], 3), roughness: 1 }), scene, 0, 1.5, -1.6);
-const stick = makeCandlestick(1); scene.add(stick); stick.material.envMap = env;
-const candle = makeCandle({ r: .021, h: .19, seed: 4 }); candle.position.y = .205; scene.add(candle);
-candle.userData.light.castShadow = true; candle.userData.light.shadow.mapSize.set(512, 512); candle.userData.light.shadow.bias = -.002;
-const FLAME = new THREE.Vector3(.0025, .205 + .19 * .95 + .03, 0);
+table.material.map.repeat.set(2, 1.5); table.receiveShadow = true;
+mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ map: plasterTex([80, 74, 66], 3), roughness: 1 }), scene, 0, 1.5, -1.4);
+const tw = makeTypewriter(paperTex(13, false, 256, 300)); tw.rotation.y = -.22; scene.add(tw);
+tw.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.metalness > .5) o.material.envMap = env; } });
+const stick = makeCandlestick(1); stick.position.set(.2, 0, .03); scene.add(stick); stick.material.envMap = env;
+const candle = makeCandle({ r: .021, h: .12, seed: 4 }); candle.position.set(.2, .205, .03); scene.add(candle);
+candle.userData.light.castShadow = true; candle.userData.light.shadow.mapSize.set(1024, 1024); candle.userData.light.shadow.bias = -.002;
+const FLAME = new THREE.Vector3(.2 + .0025, .205 + .12 * .95 + .03, .03);
+const PAGE = new THREE.Vector3(.0, .24, -.1);
 
-// the dark: slow drifting blue air in front of the black, so the painter has something to swirl
-const air = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 5.6), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending,
+// the dark is not empty: a cold light from behind catches the nickel and the edges of the machine
+const cold = new THREE.SpotLight('#8ea6dc', 0, 4, .5, .8, 1.5); cold.position.set(.5, .9, -.9); cold.target.position.set(0, .12, 0); scene.add(cold, cold.target);
+const coldF = new THREE.PointLight('#5a6c98', 0, 3, 2); coldF.position.set(-.5, .5, .6); scene.add(coldF);
+
+// the dark: slow drifting blue air on a sheet held in front of the lens, so the painter has something to swirl
+const air = new THREE.Mesh(new THREE.PlaneGeometry(.16, .26), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending,
   uniforms: { uTime: { value: 0 }, uI: { value: 1 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
   fragmentShader: `uniform float uTime, uI; varying vec2 vUv;
@@ -34,26 +43,51 @@ const air = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 5.6), new THREE.ShaderMa
     void main(){ vec2 p = vUv*vec2(3.,5.3); vec2 q = vec2(fbm(p + uTime*.03), fbm(p + vec2(5.2,1.3) - uTime*.025));
       float f = fbm(p + 2.2*q + vec2(uTime*.02, 0.)); vec3 c = mix(vec3(.006,.01,.035), vec3(.02,.05,.14), smoothstep(.35,.85,f));
       c += vec3(.02,.03,.05)*smoothstep(.7,1.0,f);
-      gl_FragColor = vec4(c*uI, 1.0); }` }));
-air.position.set(0, .4, .45); air.renderOrder = 20; scene.add(air);   // in front of everything: the dark hides the candle until it lights
+      float edge = smoothstep(.15, .55, length((vUv-.5)*vec2(1.,1.6)));       // thicker at the edges: the dark closes in from outside
+      gl_FragColor = vec4(c*uI*(.55 + .9*edge), 1.0); }` }));
+air.position.set(0, 0, -.2); air.renderOrder = 20; camera.add(air);
+
+// the typing: every strike from timeline.json (the score plays the same list)
+const ST = tl.strikes, X0 = .055, STEP = .0027;
+const strikeAt = (s) => s.t + (s.slow ? .32 : 0);                       // a hesitant key is pressed slowly, then lands
+function typing(t) {
+  let ki = -1, press = 0, carX = X0;
+  for (const s of ST) { const ts = strikeAt(s);
+    if (t >= s.t - .001 && t < ts + .12) { ki = s.k;
+      press = s.slow ? (t < ts ? .75 * ss(s.t, ts, t) : 1 - ss(ts + .02, ts + .12, t)) : (t < ts ? 0 : ss(ts, ts + .02, t) * (1 - ss(ts + .03, ts + .1, t)));
+      if (s.slow && t >= ts - .03 && t < ts) press = .75 + .25 * ss(ts - .03, ts, t); }
+    if (t >= ts + .05) carX = X0 - STEP * (s.c + 1); }
+  for (const r of tl.returns) if (t >= r - .45 && t < r + .5) { const end = X0 - STEP * (ST.filter(s => s.l === 0).length);
+    carX = t < r ? end : end + (X0 - end) * ss(r, r + .38, t) + Math.sin(ss(r + .38, r + .5, t) * Math.PI) * .002; }
+  return { ki, press, carX };
+}
 
 window.TOTAL = tl.total;
-const cap = document.getElementById('cap');
 window.renderAt = (t) => {
-  air.material.uniforms.uTime.value = t; air.material.uniforms.uI.value = 1 - .65 * ss(tl.candle, tl.candle + 1.2, t);
-  const on = ss(tl.candle, tl.candle + .35, t) * (1 + .25 * Math.exp(-Math.pow((t - tl.candle - .15) / .12, 2)));   // catches, flares, settles
-  candle.update(t, on, camera);
-  // camera: almost still, breathing; a slow push toward the flame once it is lit
-  const push = ss(tl.candle, tl.total, t);
-  camera.position.set(Math.sin(t * .31) * .008, .5 + Math.sin(t * .5) * .004 - push * .02, 1.75 - push * .3);
-  camera.lookAt(0, .37 - push * .01, 0);
-  grade.uniforms.uBlack.value = 1 - ss(0, .6, t);
-  grade.uniforms.uVig.value = .7;
-  if (PAINT) { const v = FLAME.clone().project(camera);       // the swirls turn toward the flame
-    S.painter.uniforms.uVort.value.set(v.x * .5 + .5, v.y * .5 + .5, ss(tl.candle, tl.candle + 1.6, t) * .85, .3); }
+  const C = tl.candle, stop = tl.stop;
+  const press_in = ss(9.2, 11.4, t) * (1 - ss(C, C + 1.5, t));          // the swirls press in, then the candle pushes them back
+  air.material.uniforms.uTime.value = t * (1 + press_in * .8);
+  air.material.uniforms.uI.value = (1 + 1.3 * press_in) * (1 - .7 * ss(C, C + 1.2, t));
+  const ty = typing(t); tw.pose(ty.ki, ty.press, ty.carX);
+  const dark = 1 - .8 * press_in;                                         // the cold light shrinks as the dark closes in
+  cold.intensity = 2.6 * dark * (1 - .5 * ss(C, C + 1, t)); coldF.intensity = .08 * dark;
+  const on = ss(C, C + .35, t) * (1 + .25 * Math.exp(-Math.pow((t - C - .15) / .12, 2)));
+  candle.update(t, on, camera, .28);
+  // camera: a slow drift around the machine while it types; hangs close and still in the dark; then the push to the blank page
+  const a = -.5 + .12 * ss(0, 9, t), push = ss(C + .3, tl.total, t), lean = ss(9.4, 12, t);
+  const R = 1.1 - .2 * lean;
+  const p0 = new THREE.Vector3(Math.sin(a) * R, .52 - .06 * lean + Math.sin(t * .5) * .003, -.02 + Math.cos(a) * R);
+  const p1 = new THREE.Vector3(-.12, .44, .98);
+  camera.position.lerpVectors(p0, p1, push);
+  const l0 = new THREE.Vector3(.08, .18 + .02 * lean, -.05), l1 = new THREE.Vector3(.11, .28, -.03);
+  camera.lookAt(l0.lerp(l1, push)); camera.updateMatrixWorld();
+  grade.uniforms.uBlack.value = 1 - ss(0, .7, t);
+  grade.uniforms.uVig.value = .7 + .25 * press_in;
+  if (PAINT) { const v = (on > .02 ? FLAME : PAGE).clone().project(camera);
+    S.painter.uniforms.uVort.value.set(v.x * .5 + .5, v.y * .5 + .5, Math.max(press_in * .9, ss(C, C + 1.6, t) * .85), .3 + .5 * press_in); }
   S.draw(t);
-  captionAt(cap, t, tl.cues, text);
 };
+window.dbg = { camera, tw, THREE };
 window.ready = true;
 window.renderAt(17);
 </script></body></html>
