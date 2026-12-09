@@ -24,7 +24,7 @@
    archive/stock picks, and suggested clips with links + timestamps for the owner to decide on.
 9. **Premiere assembly** (optional, via Filmit, ≤10 actions): sequence, V1 footage, V2 AE comps,
    V4 research windows, A1 voice, A2/A3 SFX, captions on top, markers per beat. Owner edits from there.
-10. **Commit + push** everything (no media). Note what changed in `LEARNINGS.md`.
+10. **Commit + push** everything (no media). Note what changed: one line in `LEARNINGS.md`, detail in `docs/LEARNINGS_LOG.md`.
 
 ## Retime-safe edits (owner may re-cut his voice later)
 - Premiere: each beat's visual is its own clip, starting at the beat's first word; a marker per beat

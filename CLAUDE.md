@@ -1,8 +1,8 @@
 # CLAUDE.md: Storytelling Toolkit (short rulebook)
 
 Editing system for the owner's storytelling channel (politics, history, anything: the brand is the storytelling).
-Long-form 16:9 and Shorts 9:16. Full rules with dates and reasons: `docs/OWNER_RULES.md`. Lessons: `LEARNINGS.md`
-(newest wins). Do NOT read those whole: have the `reader` agent pull only the parts the current task needs.
+Long-form 16:9 and Shorts 9:16. Read `LEARNINGS.md` (short, current rules by topic; newest wins). Full rules: `docs/OWNER_RULES.md`; full lesson
+history: `docs/LEARNINGS_LOG.md`. Do NOT read those two whole: have the `reader` agent pull only what the task needs.
 
 ## Save tokens: model roles
 - Main session = **Sonnet** (`.claude/settings.json`); it writes the code.
@@ -26,7 +26,7 @@ The owner only states what is DIFFERENT for a video (brief.md); every rule below
   overwrite the owner's layers/clips, add on new layers/tracks, verify with a frame export, say what changed.
 - One visual language: colours/fonts only from `00 STYLE (edit me)` (`docs/STYLE_GUIDE.md`); never hard-code colours.
 - Save everything to the repo after each milestone; big media stays out of git. New skill/template/tool →
-  code + `ae/TEMPLATES.md` or docs + `LEARNINGS.md`, commit + push.
+  code + `ae/TEMPLATES.md` or docs + one line in `LEARNINGS.md` (detail in `docs/LEARNINGS_LOG.md`), commit + push.
 - After every upload: analytics + retention → `analytics/<video>.md` → rules in LEARNINGS (`docs/ANALYTICS.md`).
 
 ## Signatures (every video)

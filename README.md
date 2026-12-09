@@ -10,7 +10,7 @@ Effects motion graphics, I assemble in Premiere. Everything we learn goes back i
 |---|---|
 | `CLAUDE.md` | Rules Claude follows in every session (read first) |
 | `docs/HOW_WE_MAKE_A_VIDEO.md` | The whole pipeline, voiceover → upload, with the command for each step |
-| `LEARNINGS.md` | Running log of lessons: what worked, what broke, what to change |
+| `LEARNINGS.md` | Current rules learned so far, short and by topic (full dated history: `docs/LEARNINGS_LOG.md`) |
 | `docs/STYLE_GUIDE.md` | The visual language: palette, type, motion, layout, sound |
 | `docs/WORKFLOW.md` | Script → voiceover → beats → graphics kit → Premiere (Shorts + long-form part by part) |
 | `docs/STORYTELLING.md` | Hooks, structure, retention rules, script checklist |
