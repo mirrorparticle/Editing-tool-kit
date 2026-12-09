@@ -259,7 +259,7 @@ realistic in appearance and shapes."**
 | `captions.local.json` | **Git-ignored.** The owner's lines. The repo is public and the book is unpublished, so the text never goes in git. A new session must recreate this file from the owner (keys: `s01.l1..l4`, `s10.c1..c7`, `s08.c1..c3, placard`; `/` = line break) |
 | `check_captions.py` | Fails a caption that is on screen for less than words / 2.5 + 0.8 s |
 | `build.sh <01|08|10> <workdir> [jobs]` | Unpainted check still(s), painted frames at 12 fps in parallel chunks, the score, the mux to 1080x1920 / 24 fps / AAC at about -15 LUFS |
-| `../painter/painter.js` | New optional **vortex** uniform `uVort` (centre, strength, inward pull): the strokes wheel around a point (a candle's halo; water going down a drain). Strength 0 = the painter exactly as before |
+| `../painter/painter.js` | New optional **vortex** uniform `uVort` (centre, strength, inward pull): the strokes wheel around a point (a candle's halo; water going down a drain). Strength 0 = the painter exactly as before ; and an optional **sharp area** `uSharp` (a screen rectangle where no strokes are laid and the frame shows through in the painter's palette), used so the placard's words read on the lightning flash |
 
 ### The three Shorts
 - **Short 1 "Because I am a liar"** (18.9 s): painted blue swirls in the dark; four lines typed in, one key sound each;
@@ -285,6 +285,7 @@ realistic in appearance and shapes."**
 - Living things: a drawn silhouette (bezier profile) at real size, small in frame, backlit, seen from the side, never
   close; a leap is a second drawn pose with motion-blur ghosts. A face: only eyes catching light, soft-edged, under a
   second, behind something (glass, a page).
+- Words that must be read in the picture (a placard, a page) do not survive the strokes: keep them in a `uSharp` area for the moment they must read.
 - Always render the unpainted frame first and look for silliness; the painter hides nothing about a bad shape.
 - Bright mid-tones turn into fields of chrome-yellow strokes when painted: keep a beat's light low if its shapes must read.
 - GLSL `smoothstep(a, a, x)` is undefined (it drew a bar across the candle); float rounding can make `pow(negative)` NaN

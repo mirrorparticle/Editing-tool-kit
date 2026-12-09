@@ -68,7 +68,7 @@ for (const [pts, r0, r1] of [[[[1.4, 2.2, -7.5], [.6, 2.8, -6.4], [-.4, 3.2, -5.
     for (let i = 0; i < 1400; i++) { const u = .3 + rnd() * .7; const P = V3(0, 0, 0); l.children[0].geometry.computeBoundingBox();
       const bb = l.children[0].geometry.boundingBox; P.set(bb.min.x + (bb.max.x - bb.min.x) * u, bb.min.y + (bb.max.y - bb.min.y) * rnd(), bb.min.z + (bb.max.z - bb.min.z) * u);
       o.position.copy(P).add(V3((rnd() - .5) * 1.1, (rnd() - .1) * .8, (rnd() - .5) * 1.1)); o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); o.scale.setScalar(.45 + rnd() * .35); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
-    inst.castShadow = true; l.add(inst); }); }
+    inst.castShadow = false; l.add(inst); }); }
 // the hut wall and the door
 const hutM = new THREE.MeshStandardMaterial({ map: woodTex([66, 50, 38], 71, 1024, 1024, 9), roughness: .45, envMap: env, envMapIntensity: .4 });
 mesh(new THREE.BoxGeometry(2.2, 2.6, .12), hutM, scene, -.1, 1.0, DZ1 - .06);
@@ -188,7 +188,11 @@ window.renderAt = (t) => {
   spl.forEach(s => { const ph = ((t / s.per + s.ph) % 1); s.s.position.set(s.x, s.y + ph * .03, s.z); s.s.scale.set(.03 + ph * .05, .012 + ph * .02, 1); s.s.material.opacity = (1 - ph) * .35 * (1 + F * 2); });
   grade.uniforms.uFlash.value = F * .05; grade.uniforms.uVig.value = .6;
   bloom.strength = .45 + F * .4;
-  if (PAINT) S.painter.uniforms.uVort.value.set(.5, .5, 0, .3);
+  if (PAINT) { S.painter.uniforms.uVort.value.set(.5, .5, 0, .3);   // the placard stays sharp under the paint: its words must read on the flash
+    camera.updateMatrixWorld(); placard.updateMatrixWorld(); const xs = [], ys = [];
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const v = placard.localToWorld(V3(x * plW / 2, y * plH / 2, .01)).project(camera); xs.push(v.x * .5 + .5); ys.push(v.y * .5 + .5); }
+    const on = t > E.flash1 - .06 && t < E.flash2 + .7;
+    if (on) S.painter.uniforms.uSharp.value.set(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); else S.painter.uniforms.uSharp.value.set(0, 0, 0, 0); }
   S.draw(t);
   captionAt(cap, t, tl.cues, text);
 };

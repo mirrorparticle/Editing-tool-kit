@@ -33,8 +33,8 @@ export function makePainter(renderer, W, H, opt = {}) {
       c = mix(c, vec3(.95,.82,.36), smoothstep(.42,.66,l)); c = mix(c, vec3(1.,.96,.8), smoothstep(.78,1.,l)); return c; }
     vec3 paintCol(vec3 c){ c = lift(c); float l = lum(c); return mix(mix(vec3(l), c, 1.6), ramp(l), uPal); }`;
   const U = { tColor: { value: null }, tT: { value: rtT.texture }, tB: { value: rtB.texture }, uRes: { value: new THREE.Vector2(W, H) },
-    uTime: { value: 0 }, uSeed: { value: 0 }, uVort: { value: new THREE.Vector4(.5, .5, 0, .35) }, uGam: { value: o.gamma }, uPal: { value: o.palette }, uSw: { value: o.swirlScale } };
-  const head = `uniform sampler2D tColor, tT, tB; uniform vec2 uRes; uniform vec4 uVort; uniform float uTime, uSeed, uGam, uPal, uSw;`;
+    uTime: { value: 0 }, uSeed: { value: 0 }, uVort: { value: new THREE.Vector4(.5, .5, 0, .35) }, uSharp: { value: new THREE.Vector4(0, 0, 0, 0) }, uGam: { value: o.gamma }, uPal: { value: o.palette }, uSw: { value: o.swirlScale } };
+  const head = `uniform sampler2D tColor, tT, tB; uniform vec2 uRes; uniform vec4 uVort, uSharp; uniform float uTime, uSeed, uGam, uPal, uSw;`;
   const tensorMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vsq, fragmentShader: head + lib + `
     varying vec2 vUv; float L(vec2 uv){ return lum(lift(texture2D(tColor, uv).rgb)); }
     void main(){ vec2 px = 1.0/uRes;
@@ -48,7 +48,8 @@ export function makePainter(renderer, W, H, opt = {}) {
   const underMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vsq, fragmentShader: head + lib + `
     varying vec2 vUv; void main(){ vec2 px = 1.0/uRes; vec3 s = vec3(0.);
       for (int i=-2;i<=2;i++) for (int j=-2;j<=2;j++) s += texture2D(tColor, vUv + vec2(float(i),float(j))*px*4.0).rgb;
-      gl_FragColor = vec4(paintCol(s/25.0)*.85, 1.0); }` });
+      vec2 e = min(vUv - uSharp.xy, uSharp.zw - vUv); float k = smoothstep(0.0, .012, min(e.x, e.y));
+      gl_FragColor = vec4(mix(paintCol(s/25.0)*.85, paintCol(texture2D(tColor, vUv).rgb)*.95, k), 1.0); }` });
   quad.material = underMat;
 
   // ---- stroke layers ----
@@ -87,8 +88,8 @@ export function makePainter(renderer, W, H, opt = {}) {
           c *= lean*(.78 + .44*aS.w);
           c = mix(c, c*vec3(1.3,1.15,.6), step(.75, aS.w)*smoothstep(.2,.6,l)*.8);
           c = mix(c, c + vec3(.0,.04,.03), step(aS.z, .15)*(1.0 - smoothstep(.0,.2,l)));   // green-blue strokes in the dark    // yellow flecks in the light
-          float keep = 1.0;
-          if (uKeep > 0.0) keep = step(uKeep, uCont > .5 ? edgeRaw : sqrt(B.w*B.w + .0)*1.0);
+          vec2 se = min(pos - uSharp.xy, uSharp.zw - pos); float keep = 1.0 - step(0.0, min(se.x, se.y) - aS.w*.012);   // OPTIONAL sharp rect (uSharp = x0,y0,x1,y1 in uv): no strokes there
+          if (uKeep > 0.0) keep *= step(uKeep, uCont > .5 ? edgeRaw : sqrt(B.w*B.w + .0)*1.0);
           if (uCont > .5) c = mix(vec3(.05,.08,.2), c*.35, .35);
           vCol = c; vAng = ang; vR = aS.z*37.0 + aS.w*11.0;
           vQ = position.xy + .5;
