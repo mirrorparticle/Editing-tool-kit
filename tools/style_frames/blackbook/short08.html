@@ -149,7 +149,7 @@ for (let i = 0; i < NS; i++) { const s = new THREE.Sprite(new THREE.SpriteMateri
 const amb = new THREE.HemisphereLight('#41567f', '#0d0b0a', .45); scene.add(amb);
 const lamp = new THREE.PointLight('#ffae5a', 6, 14, 1.6); lamp.position.set(4.5, -3.5, -2); scene.add(lamp);
 const bolt = new THREE.DirectionalLight('#dfe6ff', 0); bolt.position.set(3.5, 4.5, 4); bolt.target.position.set(0, 1.2, -9); scene.add(bolt, bolt.target);
-bolt.castShadow = true; bolt.shadow.mapSize.set(1024, 1024); Object.assign(bolt.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 }); bolt.shadow.bias = -.0006;
+bolt.castShadow = true; bolt.shadow.mapSize.set(2048, 2048); Object.assign(bolt.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -2, near: 1, far: 30 }); bolt.shadow.bias = -.0006; bolt.shadow.radius = 4;
 const winLt = new THREE.PointLight('#ffad62', 2.2, 4.5, 1.6); winLt.position.set(HX + .35, 1.65, .6); scene.add(winLt);
 const doorLt = new THREE.PointLight('#7d8fb8', .25, 3, 2); doorLt.position.set(.4, 1.8, DZ1 + .9); scene.add(doorLt);
 const skyU = { uFlash: { value: 0 }, uTime: { value: 0 } };
@@ -181,7 +181,7 @@ window.renderAt = (t) => {
   camera.fov = 52 - ss(12, 15, t) * 10 - ss(16.5, 25.5, t) * 8; camera.updateProjectionMatrix();
   updateRain(t, camera.position);
   rainM.opacity = .1 + F * .35; rainM.color.setRGB(.55 + F * .4, .65 + F * .3, .8 + F * .2);
-  const dk = ss(E.flash1 - 1.5, E.flash1 - .2, t); bolt.intensity = F * 9; amb.intensity = .4 - .26 * dk + F * 2.0; skyU.uFlash.value = F; doorLt.intensity = .2 * (1 - dk);
+  const dk = ss(E.flash1 - 1.5, E.flash1 - .2, t); bolt.intensity = F * 9; amb.intensity = .4 - .34 * dk + F * 2.0; skyU.uFlash.value = F; doorLt.intensity = .2 * (1 - dk);
   const g = Math.sin(t * .9) * .02 + Math.sin(t * 2.3) * .01; limbs.forEach((L, i) => { L.rotation.x = g * (1 + i * .3); L.rotation.z = Math.sin(t * 1.4 + i) * .015; });
   bottles.forEach((b, i) => { const lvl = (b.fill + t * .004) * b.top; b.water.scale.set(1, lvl, 1); b.water.position.y = lvl / 2 + .003; b.surf.position.y = lvl + .0035;
     b.surf.material.uniforms.uTime.value = t; b.surf.material.uniforms.uFlash.value = F; });
