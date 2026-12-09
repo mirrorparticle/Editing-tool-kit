@@ -13,6 +13,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makePainter } from '../painter/painter.js';
+const PAINT = new URLSearchParams(location.search).get('paint') === '1';
 
 const W = 720, H = 1280;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -189,7 +191,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { v
       // what you 'see' in total darkness: slow coloured blotches + speckle (eigengrau)
       float e = n(vUv*vec2(7.,12.) + uTime*.25)*n(vUv*vec2(3.,5.) - uTime*.15);
       c += (vec3(.06,.04,.09)*e + vec3(.035,.05,.04)*n(vUv*vec2(11.,19.) - uTime*.4)*e)*uNoise;
-      c += (h(vUv*vec2(720.,1280.) + fract(uTime*7.31)*91.)-.5)*(.03 + .05*uNoise);
+      c += (h(vUv*vec2(720.,1280.) + fract(uTime*7.31)*91.)-.5)*(.03 + .05*uNoise)*(1.0 - uBlack*0.0)*${PAINT ? '0.0' : '1.0'};
       // eyelids
       float lid = smoothstep(uLid*.62 - .06, uLid*.62 + .02, .5 - abs(vUv.y - .5)/1.0*(1.0 - .25*pow(abs(q.x)*3.0, 2.0)));
       lid = uLid >= .999 ? 1.0 : 1.0 - smoothstep(uLid*.55, uLid*.55 + .1, abs(vUv.y - .5) + .25*pow(q.x*3.0,2.0)*uLid);
@@ -198,6 +200,8 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { v
       c *= 1.0 - uBlack;
       gl_FragColor = vec4(c,1.0); }` });
 composer.addPass(grade);
+const painter = PAINT ? makePainter(renderer, W, H) : null;
+if (PAINT) composer.renderToScreen = false;
 
 // ---------- the shot: one continuous POV ----------
 const key = (t, ks) => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) {
@@ -236,6 +240,7 @@ window.renderAt = (t) => {
   camera.fov = 58 - ss(10.4, 12.0, t) * 6 + ss(12.6, 13.4, t) * 6; camera.updateProjectionMatrix();
   bloom.strength = .35 + I * .25;
   composer.render();
+  if (PAINT) painter.render(composer.readBuffer.texture, t, Math.round(t * 12));
 };
 window.ready = true;
 window.renderAt(+(new URLSearchParams(location.search).get('t') || 11));
