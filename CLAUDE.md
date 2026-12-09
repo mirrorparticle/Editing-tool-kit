@@ -11,6 +11,12 @@ One chat per video; the repo is the memory. At the start of a new chat:
 2. `python3 tools/new_video.py <NNN> <slug> "<title>"`, then follow `docs/HOW_WE_MAKE_A_VIDEO.md` step by step.
    All the rules below apply by default; the owner only states what is DIFFERENT for this video (brief.md).
 
+## Model roles: save tokens (owner, 2026-12-09)
+Main session runs on **Sonnet** (`.claude/settings.json`) and writes the code. Delegate:
+- **`reader` agent (Haiku)**: any search or bulk reading (docs, LEARNINGS, transcripts, finding files). Ask for a short summary, not file dumps.
+- **`advisor` agent (Opus)**: only to plan a new video/part, to unstick an error that came back twice, and to review before handing over.
+Do not read large files in the main session when `reader` can summarise them.
+
 ## The deal with the owner
 - **Do not deliver a finished, baked video** unless asked. Deliver **editable building blocks**:
   After Effects motion-graphics comps built from the template library, plus cue sheets, audio, captions.
