@@ -1,0 +1,53 @@
+# voedit: edit a voiceover through its transcript
+
+A small local app for cutting a voiceover together (owner + Claude). Waveform on top, transcript below, live
+playback that skips the cuts, and a command channel so Claude can see where the owner is and move him around.
+Cuts are **non-destructive** (`edl.json`); the audio file is never changed until you export.
+
+## Start
+```
+pip install faster-whisper imageio-ffmpeg numpy        # once
+python tools/voedit/voedit.py init  <project_dir> <voiceover audio or video>   # copies audio.wav + transcribes -> words.json
+python tools/voedit/voedit.py serve <project_dir>                              # open http://localhost:8765
+```
+Project folder (keep it OUT of the repo, it holds the owner's media): `audio.wav`, `words.json`, `edl.json`,
+`ui_state.json`, `commands.json`.
+
+## The owner, in the browser
+- Click a word = jump there. Drag or shift-click = select. **Delete** cuts, **R** restores, **Ctrl+Z / Ctrl+Y**.
+- Silences show as dashed chips (`1.7s`). Red dashed = longer than the "Silences over" box. **K** protects a silence
+  (green): *Trim all* never touches it. **T** trims one silence to the "→" length.
+- **Trim all** shortens every real silence over N s down to M s, skipping protected ones.
+- Double-click a word to fix its spelling (audio unchanged). Wheel on the waveform = zoom, shift+wheel = scroll.
+- The clock shows source time and edited time / edited length. **Export WAV** renders the result.
+
+## Claude, from the terminal (same folder)
+```
+voedit.py where   <dir>                 # what the owner has selected / where the playhead is, with the words
+voedit.py find    <dir> "phrase"        # word index + times of a phrase
+voedit.py goto    <dir> "phrase"|word:N|SECONDS    # the owner's screen jumps there and highlights it
+voedit.py read    <dir> [a b]           # transcript with <pauses> and [[cut words]]
+voedit.py cut|uncut|keep|unkeep <dir> a b
+voedit.py silences <dir> --min 0.8      # real silences (energy based), protected ones marked
+voedit.py trim    <dir> --over 1.0 --to 0.45
+voedit.py export  <dir> out.wav         # + out.map.json (source time -> edited time, for syncing pictures)
+```
+The browser picks up Claude's edits within a second ("Updated from Claude"); Claude sees the owner's selection
+through `where`. Both write the same `edl.json` (revision-checked, so nothing is silently overwritten).
+
+## How the cuts are made carefully
+- **Word times are tightened to the real sound.** Whisper stretches words across pauses and sometimes squeezes a
+  word to 0 s; `refine_words` fixes both (energy based, originals kept as `o0/o1`).
+- **Silence = real quiet, not "a gap between words".** Breaths and room noise are not silence. Gated recordings have
+  exact-zero pauses, so the noise floor never drops below 0.0006.
+- **Cut points snap to quiet valleys** (+-120 ms search) so a cut never lands inside a syllable, and every join gets
+  an 8 ms fade.
+- **Protected silences** (green) are skipped by every automatic trim.
+
+## Rules (the owner's rule from CLAUDE.md still stands)
+Claude never trims or cuts the owner's voice on its own initiative. Use voedit when the owner asks, cut what the
+owner asked for, keep the pauses he marks as protected, and tell him what was cut.
+
+## Ideas to improve
+Forced alignment for exact word edges, repeated-take detector (flag a sentence said twice, keep the better take),
+waveform-accurate preview with a crossfade, per-take A/B, markers from the beat sheet, drag cut edges on the waveform.
