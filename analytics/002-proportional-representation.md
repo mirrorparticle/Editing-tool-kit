@@ -63,3 +63,5 @@ Same shape as day 2: ~54% at 0:20, ~33% at 0:40, ~25% at 1:10, ~20% at 1:50, ~16
 - Slow trickle (~190 views/day). Browse still alive and its CTR rose (thumbnail test / title).
 - Suggested is the dead channel: shown ~1.9k times beside other videos, almost never clicked.
 - Shorts → long video: "Other YouTube features" 22 views (Related video link) = the Shorts barely send viewers.
+
+## 2026-12-11 · Title changed (owner) → "Is India's Voting System Broken? First Past The Post, Explained" (assumed, confirm) · compare Suggested + Search CTR from here on.
