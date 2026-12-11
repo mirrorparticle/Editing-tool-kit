@@ -1,55 +1,158 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>voedit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#0f0e0d;--panel:#1a1816;--ink:#ece4d3;--dim:#8f8b84;--red:#c8321e;--gold:#c9a24b;--green:#5e9c6a;--sel:#2c4a73}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Georgia,serif;height:100vh;display:flex;flex-direction:column}
-header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid #000;flex-wrap:wrap;font:13px system-ui}
-button,input{background:#2a2622;color:var(--ink);border:1px solid #3a352f;border-radius:5px;padding:4px 9px;font:13px system-ui;cursor:pointer}
-button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}input{width:52px;cursor:text}
-#time{font:600 14px ui-monospace,monospace;min-width:230px}.sp{flex:1}#msg{color:var(--gold)}
-#wave{padding:6px 12px 0;background:#121110}canvas{display:block;width:100%;background:#0b0a09;border-radius:4px}
-#ov{height:46px;margin-bottom:5px}#main{height:170px}
-#tr{flex:1;overflow:auto;padding:14px 20px 80px;font-size:17px;line-height:2.15;max-width:1100px;margin:0 auto;width:100%;user-select:none}
-.w{padding:2px 1px;border-radius:3px;cursor:pointer}.w:hover{background:#2a2622}.w.cur{background:var(--gold);color:#000}
-.w.cut{color:#6b4a44;text-decoration:line-through;text-decoration-color:var(--red)}.w.sel{background:var(--sel)}
-.sil{display:inline-block;font:11px system-ui;color:var(--dim);border:1px dashed #4a443c;border-radius:9px;padding:0 7px;margin:0 3px;cursor:pointer;vertical-align:middle;line-height:17px}
-.sil.cut{color:#6b4a44;border-color:#6b4a44;text-decoration:line-through}.sil.keep{border:1px solid var(--green);color:var(--green)}.sil.sel{background:var(--sel);color:#fff}
-.sil.long{border-color:var(--red);color:var(--red)}
-#help{font:12px system-ui;color:var(--dim);padding:2px 12px 6px}
-#marks{background:#14120f;border-top:1px solid #000;border-bottom:1px solid #000;max-height:150px;overflow:auto;font:12.5px system-ui;display:none}
-#marks .hd{position:sticky;top:0;background:#1d1a16;padding:4px 12px;display:flex;gap:8px;align-items:center}
-.mk-row{display:flex;gap:8px;align-items:center;padding:3px 12px;border-bottom:1px solid #1f1c18}.mk-row:hover{background:#1c1915}
-.mk-row .k{font-weight:700;width:62px}.mk-row .k.repeat{color:#e8892c}.mk-row .k.silence{color:#5b9bd5}.mk-row .t{color:var(--dim);width:128px;font-family:ui-monospace,monospace}.mk-row .n{flex:1}
-.w.mk{box-shadow:inset 0 -3px #e8892c}
-.w.mv,.sil.mv{background:#2c2142;color:#d6c4ff;border-bottom:2px solid #9a6bff}.w.mvto{border-left:3px solid #9a6bff;padding-left:3px}body.moving #tr .w,body.moving #tr .sil{cursor:crosshair}
-.w.note::before,.w.notedone::before{content:"📝";font-size:12px;margin-right:2px}.w.note{background:#3a3016}.w.notedone{opacity:.7}.sil.mk{border-color:#5b9bd5;color:#5b9bd5}
+:root{--bg:#0b0a09;--bg2:#12100e;--panel:#1a1714;--panel2:#221e1a;--line:#2e2924;--ink:#efe7d6;--dim:#948f86;--red:#e0452c;--gold:#d8ae52;--green:#6fb27c;--sel:#2c4a73;
+ --orange:#f09a3e;--blue:#6aa8e0;--violet:#a580ff;--r:10px;--shadow:0 6px 24px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#1d1812 0,var(--bg) 60%);color:var(--ink);font:14px/1.5 Georgia,serif;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#33302a;border-radius:8px;border:2px solid transparent;background-clip:content-box}::-webkit-scrollbar-thumb:hover{background:#4a443b;background-clip:content-box;border:2px solid transparent}
+button,input,summary{font:500 12.5px system-ui,-apple-system,"Segoe UI",sans-serif}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;transition:background .12s,border-color .12s,transform .05s,box-shadow .12s;white-space:nowrap}
+button:hover{background:#2c2721;border-color:#4a4238}button:active{transform:translateY(1px)}
+button.on{background:var(--gold);color:#1b1407;border-color:var(--gold)}
+button.primary{background:linear-gradient(180deg,#e3ba62,#c99a3d);color:#1b1407;border-color:#e3ba62;font-weight:700;box-shadow:0 2px 10px rgba(216,174,82,.25)}
+button.primary:hover{background:linear-gradient(180deg,#edc874,#d4a548)}
+button.ghost{background:transparent;border-color:transparent;color:var(--dim)}button.ghost:hover{background:var(--panel2);color:var(--ink)}
+button.danger:hover{background:#3a1d17;border-color:var(--red);color:#ffb4a6}
+button.round{width:28px;height:28px;padding:0;border-radius:50%;display:inline-grid;place-items:center;font-size:13px}
+input{background:#0f0d0b;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 7px;width:54px;text-align:center;cursor:text}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,174,82,.15)}
+
+/* ---- top bar */
+header{display:flex;gap:14px;align-items:center;padding:9px 14px;background:rgba(22,19,16,.88);backdrop-filter:blur(10px);border-bottom:1px solid #000;box-shadow:0 1px 0 #2a251f;flex-wrap:wrap;z-index:5}
+.grp{display:flex;align-items:center;gap:6px}
+.grp.seg{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
+.grp.seg button{background:transparent;border:0;border-radius:7px;padding:6px 10px}.grp.seg button:hover{background:var(--panel2)}
+.grp small{color:var(--dim);font:600 10.5px system-ui;letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+.sep{width:1px;height:26px;background:var(--line)}
+#time{font:600 15px ui-monospace,Consolas,monospace;letter-spacing:.01em;padding:5px 12px;background:#0d0b0a;border:1px solid var(--line);border-radius:9px;min-width:260px;text-align:center}
+#time em{color:var(--gold);font-style:normal}
+.sp{flex:1}#msg{color:var(--gold);font:600 12.5px system-ui;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.more{position:relative}details.more summary{list-style:none;cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px}
+details.more summary::-webkit-details-marker{display:none}details.more[open] summary{border-color:var(--gold)}
+details.more .menu{position:absolute;right:0;top:36px;background:var(--panel);border:1px solid #3a342d;border-radius:12px;padding:8px;display:grid;gap:4px;min-width:230px;box-shadow:var(--shadow);z-index:20}
+details.more .menu button{text-align:left;background:transparent;border:0}details.more .menu button:hover{background:var(--panel2)}
+details.more .menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+
+/* ---- layout */
+.app{flex:1;display:flex;min-height:0}
+.left{flex:1;display:flex;flex-direction:column;min-width:0}
+aside{width:384px;flex:none;border-left:1px solid #000;background:linear-gradient(180deg,#15120f,#100e0c);overflow:auto;padding:10px 10px 40px;display:flex;flex-direction:column;gap:10px;transition:margin .2s}
+body.noside aside{display:none}
+#wave{padding:10px 14px 0}
+canvas{display:block;width:100%;background:#080706;border-radius:10px;border:1px solid #262119;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+#ov{height:46px;margin-bottom:6px}#main{height:176px}
+#helpbar{display:flex;align-items:center;gap:8px;padding:6px 14px;font:12px system-ui;color:var(--dim)}
+#helpbar .chips{display:flex;flex-wrap:wrap;gap:6px 12px}
+#helpbar.collapsed .chips{display:none}
+kbd{font:600 10.5px ui-monospace,Consolas,monospace;background:#241f1a;border:1px solid #3a342d;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.chip{white-space:nowrap}
+#tr{flex:1;overflow:auto;padding:18px 28px 120px;font-size:18px;line-height:2.2;max-width:1000px;margin:0 auto;width:100%;user-select:none}
+
+/* ---- transcript */
+.w{padding:2px 2px;border-radius:5px;cursor:pointer;transition:background .08s}.w:hover{background:#2a2520}
+.w.cur{background:var(--gold);color:#1b1407;box-shadow:0 0 0 3px rgba(216,174,82,.25)}
+.w.cut{color:#6e4a43;text-decoration:line-through;text-decoration-color:var(--red)}.w.sel{background:var(--sel)}
+.sil{display:inline-block;font:600 10.5px system-ui;color:var(--dim);border:1px dashed #4a443c;border-radius:10px;padding:0 8px;margin:0 3px;cursor:pointer;vertical-align:middle;line-height:18px}
+.sil:hover{border-color:var(--dim)}
+.sil.cut{color:#6b4a44;border-color:#6b4a44;text-decoration:line-through}.sil.keep{border:1px solid var(--green);color:var(--green);background:rgba(111,178,124,.08)}.sil.sel{background:var(--sel);color:#fff}
+.sil.long{border-color:var(--red);color:#ff8a76;background:rgba(224,69,44,.08)}
+.w.mk{box-shadow:inset 0 -3px var(--orange)}.sil.mk{border-color:var(--blue);color:var(--blue)}
+.w.mv,.sil.mv{background:#2c2142;color:#d9c9ff;border-bottom:2px solid var(--violet)}.w.mvto{border-left:3px solid var(--violet);padding-left:3px}
+body.moving #tr .w,body.moving #tr .sil{cursor:crosshair}
+.w.note::before,.w.notedone::before{content:"📝";font-size:12px;margin-right:2px}.w.note{background:#3a3016}.w.notedone{opacity:.7}
+
+/* ---- action bars (move / note) */
+.bar{display:none;gap:10px;align-items:center;padding:9px 14px;font:13px system-ui;border-top:1px solid #000;border-bottom:1px solid #000}
+#movebar{background:linear-gradient(90deg,#2a1d45,#1b1330)}#notebar{background:linear-gradient(90deg,#33290f,#211a0a)}
+
+/* ---- side cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.card>header{all:unset;display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;user-select:none;font:700 12.5px system-ui;letter-spacing:.02em}
+.card>header:hover{background:#201c18}
+.card .ico{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px}
+.card .ttl{flex:1}
+.badge{font:700 11px system-ui;border-radius:20px;padding:1px 8px;background:#2b2620;color:var(--dim);min-width:22px;text-align:center}
+.badge.hot{background:var(--gold);color:#1b1407}
+.chev{color:var(--dim);transition:transform .18s;font-size:11px}
+.card.collapsed .chev{transform:rotate(-90deg)}
+.card .acts{display:flex;gap:6px;padding:0 12px 8px}
+.card.collapsed .acts,.card.collapsed .body,.card.collapsed .seg2,.card.collapsed .stats{display:none!important}
+.card .body{max-height:320px;overflow:auto;border-top:1px solid var(--line);font:12.5px system-ui}
+.card .hd{padding:6px 12px;color:var(--dim);font:11.5px system-ui;background:#16130f}
+.empty{padding:16px 14px;color:var(--dim);font:12.5px system-ui;text-align:center}
+#c-marks .ico{background:rgba(240,154,62,.15);color:var(--orange)}#c-moves .ico{background:rgba(165,128,255,.15);color:var(--violet)}
+#c-notes .ico{background:rgba(216,174,82,.15);color:var(--gold)}#c-hist .ico{background:rgba(106,168,224,.15);color:var(--blue)}
+#c-marks .stats{padding:8px 12px 0;color:var(--dim);font:11.5px system-ui}
+.seg2{display:flex;gap:4px;padding:8px 12px 2px}
+.seg2 button{flex:1;padding:4px 6px;font-size:11.5px;background:transparent;color:var(--dim)}.seg2 button.on{background:var(--panel2);color:var(--ink);border-color:#4a4238}
+
+/* ---- rows */
+.mk-row{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #221e19;cursor:default}
+.mk-row:hover{background:#1f1b17}
+.mk-row .k{font:700 10px system-ui;text-transform:uppercase;letter-spacing:.08em;border-radius:20px;padding:2px 8px}
+.mk-row .k.repeat{color:var(--orange);background:rgba(240,154,62,.14)}.mk-row .k.silence{color:var(--blue);background:rgba(106,168,224,.14)}
+.mk-row .mid{flex:1;min-width:0}
+.mk-row .t{color:var(--dim);font:11.5px ui-monospace,Consolas,monospace}
+.mk-row .n{display:block;color:#d8d0bf;margin-top:1px;line-height:1.35;word-break:break-word}
+.mk-row .btns{display:flex;gap:4px;flex:none}
+.mk-row .go{cursor:pointer}
+.mk-row button{padding:4px 8px;font-size:11.5px}
+.mk-row .ok{background:rgba(111,178,124,.14);border-color:#3d6a47;color:#a7e0b1}.mk-row .ok:hover{background:rgba(111,178,124,.28)}
+
+@media(max-width:1100px){aside{width:320px}#time{min-width:0}}
 </style></head><body>
 <header>
-  <button id="play">▶ Play</button><span id="time">0:00.00</span>
-  <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
-  <span class="sp"></span>
-  <span>Silences over <input id="over" value="1.0">s → <input id="to" value="0.45">s</span><button id="trim">Trim all</button>
-  <button id="dmove" title="shift the selection to another place (M); Alt+←/→ nudges it by a word">⇄ Move</button><button id="movesbtn">Moves</button>
-  <button id="dcut">✂ Cut selection</button><button id="dkeep">🛡 Keep silence</button><button id="drest">Restore</button>
-  <button id="addnote" title="pin a note for the video edit at the playhead (N)">📝 Note</button><button id="notesbtn">Notes</button>
-  <button id="saveround"title="save this round as a version">💾 Save round</button><button id="hist">History</button>
-  <button id="rsil" title="put back every silence that was cut">Restore silences</button><button id="rall" title="put back everything that was cut">Restore all</button>
-  <button id="follow" class="on">Follow</button><button id="export">Export WAV</button><span id="msg"></span>
+  <div class="grp"><button id="play" class="primary" style="min-width:92px">▶ Play</button><span id="time">0:00.00</span></div>
+  <div class="grp seg"><button id="undo" title="Ctrl+Z">↶ Undo</button><button id="redo" title="Ctrl+Y">↷ Redo</button></div>
+  <div class="sep"></div>
+  <div class="grp seg">
+    <button id="dcut" title="Delete">✂ Cut</button><button id="drest" title="R">↺ Restore</button><button id="dkeep" title="K - protect a silence from Trim all">🛡 Keep</button>
+    <button id="dmove" title="shift the selection to another place (M); Alt+←/→ nudges it by a word">⇄ Move</button><button id="addnote" title="pin a note for the video edit (N)">📝 Note</button>
+  </div>
+  <div class="grp"><small>Silences</small>over <input id="over" value="1.0">s → <input id="to" value="0.45">s <button id="trim">Trim all</button></div>
+  <span class="sp"></span><span id="msg"></span>
+  <button id="follow" class="on" title="scroll along with playback">Follow</button>
+  <details class="more"><summary>⋯ More</summary><div class="menu">
+    <button id="saveround" title="save this round as a version">💾 Save this round…</button>
+    <button id="rsil" title="put back every silence that was cut">↺ Restore all silences</button>
+    <button id="rall" title="put back everything that was cut">↺ Restore everything</button>
+    <hr>
+    <button id="notesbtn">📝 Notes</button><button id="movesbtn">⇄ Moves</button><button id="hist">🕘 History</button>
+    <button id="togside">▤ Show / hide side panel</button>
+  </div></details>
+  <button id="export" class="primary">⤓ Export WAV</button>
 </header>
-<div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
-<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>M</b> move the selection elsewhere · <b>Alt+←/→</b> nudge it a word · <b>N</b> pin a note for the video edit · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
-<div id="movebar" style="display:none;background:#241a38;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
-  <span id="movewhat" style="color:#d6c4ff;flex:1"></span>
-  <button id="mvstart">To the start</button><button id="mvend">To the end</button><button id="mvcancel">Cancel (Esc)</button></div>
-<div id="movesbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
-<div id="notebar"style="display:none;background:#2a2314;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
-  <span id="notewhere" style="color:#c9a24b;white-space:nowrap"></span>
-  <input id="notetext" style="flex:1;width:auto" placeholder="What should happen in the video edit here? (type or dictate, Enter saves, Esc cancels)">
-  <button id="notesave">Save note</button><button id="notecancel">Cancel</button></div>
-<div id="notesbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:190px;overflow:auto;font:12.5px system-ui"></div>
-<div id="histbox"style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
-<div id="marks"></div>
-<div id="tr"></div>
+<div class="app">
+<div class="left">
+  <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
+  <div id="helpbar"><button class="ghost" id="helptog" style="padding:2px 8px">⌨ Shortcuts ▾</button><div class="chips">
+    <span class="chip"><kbd>Space</kbd> play</span><span class="chip"><kbd>←</kbd><kbd>→</kbd> word</span><span class="chip"><kbd>Del</kbd> cut</span><span class="chip"><kbd>R</kbd> restore</span>
+    <span class="chip"><kbd>K</kbd> keep silence</span><span class="chip"><kbd>T</kbd> trim silence</span><span class="chip"><kbd>M</kbd> move</span><span class="chip"><kbd>Alt</kbd>+<kbd>←→</kbd> nudge</span>
+    <span class="chip"><kbd>N</kbd> note</span><span class="chip"><kbd>A</kbd>/<kbd>X</kbd> accept / dismiss suggestion</span><span class="chip"><kbd>Ctrl+Z</kbd> undo</span>
+    <span class="chip">drag / shift-click = select · double-click = fix spelling · wheel = zoom</span></div></div>
+  <div id="movebar" class="bar">
+    <span id="movewhat" style="color:#d9c9ff;flex:1"></span>
+    <button id="mvstart">⇤ To the start</button><button id="mvend">To the end ⇥</button><button id="mvcancel" class="danger">Cancel (Esc)</button></div>
+  <div id="notebar" class="bar">
+    <span id="notewhere" style="color:var(--gold);white-space:nowrap"></span>
+    <input id="notetext" style="flex:1;width:auto;text-align:left;padding:7px 10px" placeholder="What should happen in the video edit here? (type or dictate · Enter saves · Esc cancels)">
+    <button id="notesave" class="primary">Save note</button><button id="notecancel">Cancel</button></div>
+  <div id="tr"></div>
+</div>
+<aside id="side">
+  <section class="card" id="c-marks"><header onclick="toggleCard('c-marks')"><span class="ico">✨</span><span class="ttl">Suggestions</span><span class="badge" id="b-marks">0</span><span class="chev">▼</span></header>
+    <div class="acts" id="marks-acts" style="display:none"><button class="ok" onclick="acceptAll()">✓ Accept all</button><button onclick="clearMarks()">Clear</button></div>
+    <div class="seg2" id="marks-filter"><button data-f="all" class="on">All</button><button data-f="repeat">Repeats</button><button data-f="silence">Silences</button></div>
+    <div class="stats" id="marks-stats"></div>
+    <div class="body" id="marks"></div></section>
+  <section class="card" id="c-moves"><header onclick="toggleCard('c-moves')"><span class="ico">⇄</span><span class="ttl">Moved parts</span><span class="badge" id="b-moves">0</span><span class="chev">▼</span></header><div class="body" id="movesbox"></div></section>
+  <section class="card" id="c-notes"><header onclick="toggleCard('c-notes')"><span class="ico">📝</span><span class="ttl">Notes for the video edit</span><span class="badge" id="b-notes">0</span><span class="chev">▼</span></header><div class="body" id="notesbox"></div></section>
+  <section class="card collapsed" id="c-hist"><header onclick="toggleCard('c-hist')"><span class="ico">🕘</span><span class="ttl">Saved versions</span><span class="badge" id="b-hist">0</span><span class="chev">▼</span></header><div class="body" id="histbox"></div></section>
+</aside>
+</div>
 <audio id="au" src="/audio" preload="auto"></audio>
 <script>
 const $=id=>document.getElementById(id), au=$('au');
@@ -103,13 +206,14 @@ function nudge(dir){const s=sel;if(!s){say('Select words first');return}
   let to;if(dir<0){const p=[...ws].reverse().find(w=>w.b<=s[0]+0.001);if(!p){say('Already at the start');return}to=p.a}
   else{const q=ws.find(w=>w.a>=s[1]-0.001);if(!q){say('Already at the end');return}to=q.b}
   commit(()=>{edl.moves=edl.moves||[];edl.moves.push({id:Math.max(0,...edl.moves.map(x=>x.id))+1,a:s[0],b:s[1],to})},'');say('Nudged '+(dir<0?'earlier':'later')+' · edit '+fmt(edPos(s[0])))}
-function renderMoves(){$('movesbtn').textContent='Moves ('+(edl.moves||[]).length+')';const box=$('movesbox');if(box.style.display!=='block')return;
-  const ms=edl.moves||[];box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Moved parts</b> <span style="color:#8f8b84">the transcript stays in recording order; playback and export follow the new order. Undo puts a part back.</span></div>'+
-   (ms.length?ms.map(m=>'<div class="mk-row"><span class="t" style="width:150px">src '+fmt(m.a)+' → before '+fmt(m.to)+'</span><span class="n">'+words_in(m.a,m.b).replace(/</g,'&lt;')+' <span style="color:#8f8b84">('+(m.b-m.a).toFixed(1)+'s, now at edit '+fmt(edPos(m.a))+')</span></span><button onclick="goMove('+m.id+')">Go</button><button onclick="unMove('+m.id+')">Undo move</button></div>').join(''):'<div class="mk-row">No moves yet. Select words, press M, then click where they should go.</div>')}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function renderMoves(){const ms=edl.moves||[];$('b-moves').textContent=ms.length;$('b-moves').classList.toggle('hot',ms.length>0);$('movesbtn').textContent='⇄ Moves ('+ms.length+')';const box=$('movesbox');
+  box.innerHTML='<div class="hd">The transcript stays in recording order; playback and export follow the new order.</div>'+
+   (ms.length?ms.map(m=>'<div class="mk-row"><div class="mid go" onclick="goMove('+m.id+')"><span class="t">src '+fmt(m.a)+' → before '+fmt(m.to)+' · now at edit '+fmt(edPos(m.a))+' · '+(m.b-m.a).toFixed(1)+'s</span><span class="n">'+esc(words_in(m.a,m.b))+'</span></div><div class="btns"><button onclick="unMove('+m.id+')">Undo</button></div></div>').join(''):'<div class="empty">Nothing moved yet.<br>Select words, press <kbd>M</kbd>, then click where they should go.</div>')}
 function goMove(id){const m=edl.moves.find(x=>x.id===id);au.currentTime=Math.max(0,m.a-0.3);sel=[m.a,m.b];const s=view.t1-view.t0;view.t0=Math.max(0,m.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();paintTr();draw();upState()}
 function unMove(id){commit(()=>{edl.moves=edl.moves.filter(m=>m.id!==id)},'Move undone');renderMoves()}
 $('dmove').onclick=startMove;$('mvcancel').onclick=endMove;$('mvstart').onclick=()=>placeMove(0,'to the start');$('mvend').onclick=()=>placeMove(P.dur,'to the end');
-$('movesbtn').onclick=()=>{const b=$('movesbox');b.style.display=b.style.display==='block'?'none':'block';renderMoves()};
+$('movesbtn').onclick=()=>openCard('c-moves');
 
 // ---------------- notes: "at this point do X in the video edit" (Claude reminds you and does them)
 let notes=[],noteT=0;
@@ -133,40 +237,59 @@ const edT=t=>edPos(t);
 function openNote(){noteT=sel?sel[0]:au.currentTime;$('notewhere').textContent='📝 at '+fmt(noteT)+' (edit '+fmt(edT(noteT))+')';
   $('notebar').style.display='flex';$('notetext').value='';$('notetext').focus()}
 async function saveNote(){const t=$('notetext').value.trim();if(!t)return;const r=await api('/api/note',{op:'add',t:noteT,text:t});notes=r.j;$('notebar').style.display='none';noteChanged();say('Note pinned')}
-function noteChanged(){paintTr();draw();renderNotes();$('notesbtn').textContent='Notes ('+notes.filter(n=>!n.done).length+')'}
-function renderNotes(){const box=$('notesbox');if(box.style.display!=='block')return;
-  box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Notes for the video edit</b> <span style="color:#8f8b84">Claude reminds you of the open ones while editing and does them as you instruct</span></div>'+
-   (notes.length?notes.map(n=>'<div class="mk-row"><span class="t" style="width:150px">edit '+fmt(edT(n.t))+' · src '+fmt(n.t)+'</span><span class="n" style="'+(n.done?'text-decoration:line-through;color:#8f8b84':'')+'"><b>'+n.text.replace(/</g,'&lt;')+'</b> <span style="color:#8f8b84">…'+n.ctx.replace(/</g,'&lt;')+'…'+(n.done&&n.how?' · done: '+n.how.replace(/</g,'&lt;'):'')+'</span></span><button onclick="noteGo('+n.id+')">Go</button><button onclick="noteOp('+n.id+',\''+(n.done?'reopen':'done')+'\')">'+(n.done?'Reopen':'✓ Done')+'</button><button onclick="noteEdit('+n.id+')">Edit</button><button onclick="noteOp('+n.id+',\'del\')">✕</button></div>').join(''):'<div class="mk-row">No notes yet. Press N where something should happen in the video.</div>')}
+function noteChanged(){paintTr();draw();renderNotes()}
+function renderNotes(){const open=notes.filter(n=>!n.done).length;$('b-notes').textContent=open;$('b-notes').classList.toggle('hot',open>0);$('notesbtn').textContent='📝 Notes ('+open+')';const box=$('notesbox');
+  box.innerHTML='<div class="hd">Claude reminds you of the open ones while editing and does them as you instruct.</div>'+
+   (notes.length?notes.map(n=>'<div class="mk-row"><div class="mid go" onclick="noteGo('+n.id+')"><span class="t">edit '+fmt(edT(n.t))+' · src '+fmt(n.t)+'</span><span class="n" style="'+(n.done?'text-decoration:line-through;color:#8f8b84':'')+'"><b>'+esc(n.text)+'</b></span><span class="t">…'+esc(n.ctx)+'…'+(n.done&&n.how?' · done: '+esc(n.how):'')+'</span></div><div class="btns"><button class="'+(n.done?'':'ok')+'" onclick="noteOp('+n.id+',\''+(n.done?'reopen':'done')+'\')">'+(n.done?'Reopen':'✓')+'</button><button onclick="noteEdit('+n.id+')" title="edit">✎</button><button onclick="noteOp('+n.id+',\'del\')" title="delete">✕</button></div></div>').join(''):'<div class="empty">No notes yet.<br>Press <kbd>N</kbd> where something should happen in the video.</div>')}
 function noteGo(id){const n=notes.find(x=>x.id===id);au.currentTime=Math.max(0,n.t-0.5);const s=view.t1-view.t0;view.t0=Math.max(0,n.t-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
   const i=itemAt(n.t),el=trEl.children[i];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
 async function noteOp(id,op,extra){const r=await api('/api/note',{op,id,...(extra||{})});notes=r.j;noteChanged()}
 function noteEdit(id){const n=notes.find(x=>x.id===id);const v=prompt('Edit note:',n.text);if(v&&v.trim())noteOp(id,'edit',{text:v})}
 $('addnote').onclick=openNote;$('notesave').onclick=saveNote;$('notecancel').onclick=()=>$('notebar').style.display='none';
 $('notetext').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')saveNote();if(e.key==='Escape')$('notebar').style.display='none'});
-$('notesbtn').onclick=()=>{const b=$('notesbox');b.style.display=b.style.display==='block'?'none':'block';renderNotes()};
+$('notesbtn').onclick=()=>openCard('c-notes');
 async function loadNotes(){notes=(await api('/api/notes')).j;noteChanged()}
 
 // ---------------- history: saved versions + selective restore
 async function snap(label,auto){await api('/api/snapshot',{label,auto})}
 async function showHist(){
-  const box=$('histbox');if(box.style.display==='block'){box.style.display='none';return}
-  const h=(await api('/api/history')).j;box.style.display='block';
-  box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Saved versions</b> <span style="color:#8f8b84">restoring first saves the current state, so you can always come back</span></div>'+
-   (h.length?h.map(s=>'<div class="mk-row"><span class="t" style="width:130px">'+new Date(s.time*1000).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span><span class="n">#'+s.id+' '+(s.label||(s.auto?'(auto)':''))+' · '+s.cuts+' cuts, '+s.removed.toFixed(1)+'s removed</span><button onclick="restoreVer('+s.id+')">Restore this</button></div>').join(''):'<div class="mk-row">none yet</div>');
+  const box=$('histbox');const h=(await api('/api/history')).j;$('b-hist').textContent=h.length;
+  box.innerHTML='<div class="hd">Restoring first saves the current state, so you can always come back.</div>'+
+   (h.length?h.map(s=>'<div class="mk-row"><div class="mid"><span class="t">'+new Date(s.time*1000).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · #'+s.id+'</span><span class="n">'+esc(s.label||(s.auto?'(auto-saved)':''))+' <span class="t">'+s.cuts+' cuts · '+s.removed.toFixed(1)+'s removed</span></span></div><div class="btns"><button onclick="restoreVer('+s.id+')">Restore</button></div></div>').join(''):'<div class="empty">No saved versions yet.</div>');
 }
-async function restoreVer(id){const r=await api('/api/restore',{id});edl=r.j.edl;edl.marks=edl.marks||[];renderTr();renderMarks();draw();say('Restored version #'+id);showHist();showHist()}
+async function restoreVer(id){const r=await api('/api/restore',{id});edl=r.j.edl;edl.marks=edl.marks||[];edl.moves=edl.moves||[];renderTr();renderMarks();draw();say('Restored version #'+id);showHist()}
 async function restoreKinds(body,msg){const r=await api('/api/restore',body);edl=r.j.edl;edl.marks=edl.marks||[];renderTr();renderMarks();draw();say(msg+' ('+r.j.restored+' cuts put back)')}
-$('hist').onclick=showHist;
-$('saveround').onclick=async()=>{const l=prompt('Name this round (optional):','');if(l===null)return;await snap(l||'round',false);say('Saved');if($('histbox').style.display==='block'){showHist();showHist()}};
+$('hist').onclick=()=>openCard('c-hist');
+$('saveround').onclick=async()=>{const l=prompt('Name this round (optional):','');if(l===null)return;await snap(l||'round',false);say('Saved');showHist()};
 $('rsil').onclick=()=>restoreKinds({kinds:['silence','trim']},'Silences restored');
 $('rall').onclick=()=>{if(confirm('Put back everything that was cut?'))restoreKinds({all:true},'Everything restored')};
 
 // ---------------- marks = suggestions from Claude (accept / dismiss; nothing is cut until accepted)
+let markFilter='all';
 function renderMarks(){
-  const m=edl.marks||[],box=$('marks');box.style.display=m.length?'block':'none';if(!m.length){box.innerHTML='';return}
-  box.innerHTML='<div class="hd"><b>'+m.length+' suggestions</b><button onclick="acceptAll()">Accept all</button><button onclick="clearMarks()">Clear</button><span style="color:#8f8b84">nothing is cut until you accept · A accept / X dismiss the mark at the playhead</span></div>'+
-   m.map((k,i)=>'<div class="mk-row"><span class="k '+k.kind+'">'+k.kind+'</span><span class="t">'+fmt(k.a)+' - '+fmt(k.b)+' ('+(k.b-k.a).toFixed(1)+'s)</span><span class="n">'+k.note+'</span><button onclick="goMark('+i+')">Go</button><button onclick="acceptMark('+i+')">Accept</button><button onclick="dismissMark('+i+')">✕</button></div>').join('');
+  const m=edl.marks||[],box=$('marks');$('b-marks').textContent=m.length;$('b-marks').classList.toggle('hot',m.length>0);
+  $('marks-acts').style.display=m.length&&!$('c-marks').classList.contains('collapsed')?'flex':'none';
+  const tot=m.reduce((s,k)=>s+k.b-k.a,0),nr=m.filter(k=>k.kind==='repeat').length;
+  $('marks-stats').textContent=m.length?m.length+' suggestions · saves about '+tot.toFixed(0)+'s · nothing is cut until you accept (A / X at the playhead)':'';
+  document.querySelectorAll('#marks-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f===markFilter));
+  $('marks-filter').style.display=m.length?'flex':'none';
+  if(!m.length){box.innerHTML='<div class="empty">No suggestions right now.<br>Ask Claude to mark repeated takes and long silences.</div>';return}
+  box.innerHTML=m.map((k,i)=>markFilter!=='all'&&k.kind!==markFilter?'':'<div class="mk-row"><div class="mid go" onclick="goMark('+i+')"><span class="t"><span class="k '+k.kind+'">'+k.kind+'</span> '+fmt(k.a)+' – '+fmt(k.b)+' · '+(k.b-k.a).toFixed(1)+'s</span><span class="n">'+esc(k.note)+'</span></div><div class="btns"><button class="ok round" title="Accept (A)" onclick="acceptMark('+i+')">✓</button><button class="round danger" title="Dismiss (X)" onclick="dismissMark('+i+')">✕</button></div></div>').join('');
 }
+document.querySelectorAll('#marks-filter button').forEach(b=>b.onclick=()=>{markFilter=b.dataset.f;renderMarks()});
+
+// ---------------- collapsible cards / side panel / shortcuts (remembered)
+const UI=JSON.parse(localStorage.getItem('voedit_ui')||'{}');const saveUI=()=>localStorage.setItem('voedit_ui',JSON.stringify(UI));
+function toggleCard(id,force){const c=$(id);c.classList.toggle('collapsed',force);UI[id]=c.classList.contains('collapsed');saveUI();if(id==='c-marks')renderMarks();if(id==='c-hist'&&!c.classList.contains('collapsed'))showHist()}
+function openCard(id){document.body.classList.remove('noside');UI.noside=false;saveUI();toggleCard(id,false);$(id).scrollIntoView({behavior:'smooth',block:'nearest'});document.querySelector('details.more').open=false}
+for(const id of ['c-marks','c-moves','c-notes','c-hist'])if(id in UI)$(id).classList.toggle('collapsed',UI[id]);
+if(UI.noside)document.body.classList.add('noside');
+$('togside').onclick=()=>{document.body.classList.toggle('noside');UI.noside=document.body.classList.contains('noside');saveUI();document.querySelector('details.more').open=false;draw()};
+if(UI.help)$('helpbar').classList.add('collapsed');
+$('helptog').onclick=()=>{$('helpbar').classList.toggle('collapsed');UI.help=$('helpbar').classList.contains('collapsed');saveUI();$('helptog').textContent=UI.help?'⌨ Shortcuts ▸':'⌨ Shortcuts ▾'};
+$('helptog').textContent=UI.help?'⌨ Shortcuts ▸':'⌨ Shortcuts ▾';
+addEventListener('click',e=>{const d=document.querySelector('details.more');if(d.open&&!d.contains(e.target))d.open=false});
+addEventListener('resize',()=>draw());
 function goMark(i){const k=edl.marks[i];au.currentTime=Math.max(0,k.a-0.8);sel=[k.a,k.b];const s=view.t1-view.t0;view.t0=Math.max(0,k.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
   const n=itemAt(k.a+0.01),el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
 function acceptMark(i){const k=edl.marks[i];commit(()=>{edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks.splice(i,1)},'Accepted: '+k.kind)}
@@ -260,7 +383,7 @@ function tick(){
         if(i<0){let b=-1;pl.forEach((s,k)=>{if(s[0]>=t&&(b<0||s[0]<pl[b][0]))b=k});if(b>=0){i=b;au.currentTime=pl[b][0]+0.001}}
         curIdx=i}}
     if(follow&&!au.paused){const s=view.t1-view.t0;if(t>view.t1-s*.1||t<view.t0){view.t0=Math.max(0,t-s*.15);view.t1=view.t0+s;fetchPeaks()}}
-    $('time').textContent=`${fmt(t)}  ·  edit ${fmt(edPos(t))} / ${fmt(edTotal())}`;
+    $('time').innerHTML=`${fmt(t)} <span style="color:#6a655c">·</span> <em>${fmt(edPos(t))}</em> <span style="color:#6a655c">/ ${fmt(edTotal())}</span>`;$('time').title='source time · edited time / edited length';
     paintTr();draw();
     if(!au.paused){const n=itemAt(t),el=trEl.children[n];if(follow&&el){const r=el.getBoundingClientRect(),h=trEl.getBoundingClientRect();if(r.top<h.top+40||r.bottom>h.bottom-60)trEl.scrollTop+=r.top-h.top-h.height/3}}}
   requestAnimationFrame(tick);
@@ -313,5 +436,5 @@ setInterval(async()=>{if(!P)return;
     await api('/api/ack',{id:c.id});paintTr();draw();upState()}},600);
 addEventListener('resize',()=>{peaksKey='';fetchPeaks();draw()});
 au.addEventListener('seeked',()=>upState());
-load().then(()=>{loadNotes();fetchPeaks();tick()});
+load().then(()=>{loadNotes();showHist();fetchPeaks();tick()});
 </script></body></html>
