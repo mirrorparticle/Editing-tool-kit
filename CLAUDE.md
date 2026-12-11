@@ -54,6 +54,13 @@ The owner only states what is DIFFERENT for a video (brief.md); every rule below
 2. `docs/TROUBLESHOOTING.md` AE limits (slider ±1e6; font ≤1296; null opacity doesn't reach children; expressions use `c ? a : b`).
 3. On an error dialog, ask the owner for a screenshot (it names the line).
 
+## Voiceover editing together: `tools/voedit` (owner's request, 2026-12-12)
+- To cut a voiceover with the owner use **voedit** (`tools/voedit/README.md`): a browser UI (waveform + transcript,
+  live playback that skips cuts) that we both edit. Claude reads where the owner is (`where`), moves him (`goto`),
+  finds phrases, lists real silences and trims them, exports with quiet-point cuts + a source->edit time map.
+- Only when the owner asks: never cut his voice on your own initiative, keep the silences he protects, tell him
+  what was cut. Project folders hold his media: never commit them.
+
 ## Tools & paths
 - **Filmit MCP** drives AE + Premiere: 50 actions/day; batch (`pr_applyEditPlan`, `setKeyframes`) or write one builder .jsx.
   Can't run raw ExtendScript or save AE projects. **vidIQ** for YouTube research/analytics. ffmpeg/Remotion in the cloud.
