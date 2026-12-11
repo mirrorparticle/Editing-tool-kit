@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """voedit - edit a voiceover through its transcript. Waveform + transcript + playback in a browser; cuts are
 non-destructive (edl.json) and exported with quiet-point snapping and tiny fades.
 
@@ -15,6 +15,7 @@ Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
   python voedit.py cut|uncut|keep|unkeep <dir> a b
   python voedit.py silences <dir> [--min 0.8]
   python voedit.py trim  <dir> --over 1.0 --to 0.45     shorten long real silences, skips protected ones
+  python voedit.py marks <dir> file.json|(none=clear)   suggest cuts (repeat/silence); the owner accepts them in the UI
   python voedit.py export <dir> out.wav           renders the edit + out.map.json (source->edited times)
 """
 import argparse, base64, json, os, re, shutil, struct, sys, threading, time, wave
@@ -41,7 +42,7 @@ def jsave(path, obj):
 
 def load_edl(d):
     e = jload(P(d, "edl.json"), {"rev": 0, "cuts": [], "keep": []})
-    e.setdefault("cuts", []); e.setdefault("keep", []); e.setdefault("rev", 0); return e
+    e.setdefault("cuts", []); e.setdefault("keep", []); e.setdefault("rev", 0); e.setdefault("marks", []); return e
 
 def merge(rs, eps=0.002):
     rs = sorted(({"a": float(r["a"]), "b": float(r["b"]), "why": r.get("why", "")} for r in rs if r["b"] - r["a"] > 1e-4), key=lambda r: r["a"])
@@ -245,7 +246,7 @@ def make_handler(S):
                 if u.path == "/api/edl":
                     cur = load_edl(S.d)
                     if int(b.get("base", -1)) != cur["rev"]: return self.send(409, cur)
-                    cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]
+                    cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]; cur["marks"] = b.get("marks", cur.get("marks", []))
                     return self.send(200, save_edl(S.d, cur))
                 if u.path == "/api/state":
                     b["time"] = time.time(); jsave(P(S.d, "ui_state.json"), b); return self.send(200, {"ok": 1})
@@ -355,6 +356,14 @@ def cmd_trim(a):
         if cb - ca > 0.05: e["cuts"].append({"a": ca, "b": cb, "why": "silence"}); n += 1
     save_edl(a.dir, e); print("trimmed", n, "silences (protected ones skipped)")
 
+def cmd_marks(a):
+    """marks <dir> file.json  -> replace suggestions (list of {a,b,kind,note}); the owner accepts/dismisses them in the UI.
+       marks <dir> (no file)  -> clear them"""
+    e = load_edl(a.dir)
+    e["marks"] = [] if a.file is None else [{"a": float(m["a"]), "b": float(m["b"]), "kind": m.get("kind", "repeat"), "note": m.get("note", "")}
+                                           for m in json.load(open(a.file, encoding="utf-8"))]
+    e["marks"].sort(key=lambda m: m["a"]); save_edl(a.dir, e); print(len(e["marks"]), "marks")
+
 def cmd_export(a):
     dur, src, n = render(a.dir, a.out); print(f"wrote {a.out}  {dur:.1f}s (from {src:.1f}s, {n} cuts)")
 
@@ -388,6 +397,7 @@ def main():
         add(k, (lambda kk: lambda a: edit_ranges(a, kk))(k), ("a", dict(type=float)), ("b", dict(type=float)))
     add("silences", cmd_silences, ("--min", dict(type=float, default=0.8)))
     add("trim", cmd_trim, ("--over", dict(type=float, default=1.0)), ("--to", dict(type=float, default=0.45)))
+    add("marks", cmd_marks, ("file", dict(nargs="?")))
     add("export", cmd_export, ("out", {}))
     add("init", cmd_init, ("audio", {}), ("--model", dict(default="medium")), ("--prompt", dict(default="")))
     a = ap.parse_args(); a.fn(a)
@@ -395,3 +405,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
