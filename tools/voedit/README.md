@@ -47,8 +47,8 @@ Warm-dark theme; top bar = transport, edit tools (Cut / Restore / Keep / Move / 
 
 ## Moving parts of the voiceover
 Select words, press **M** (or ⇄ Move), then click the word it should go BEFORE (Shift+click = AFTER, or the Start / End buttons).
-**Alt+←/→** nudges a selected (or already moved) part one word earlier / later. The transcript stays in recording order (moved
-words are purple, a purple marker shows the destination); playback, the "edit" clock, notes times and the export all follow the new
+**Alt+←/→** nudges a selected (or already moved) part one word earlier / later. The transcript is re-ordered to match (moved
+words are purple, a purple marker shows the destination; cut words stay struck-through after the words they followed; a selection never crosses a join between moved pieces); playback, the "edit" clock, notes times and the export all follow the new
 order. **Moves** lists them with Undo move; Ctrl+Z works too. Stored as `edl.moves` = `[{id,a,b,to}]` (chunk a-b plays right before
 source time `to`), applied in order after the cuts; cut edges inside a moved chunk still apply. Export snaps chunk edges to quiet
 valleys and fades every join (8 ms); `out.map.json` lists the new source->edit segments and the moves.
@@ -87,5 +87,6 @@ owner asked for, keep the pauses he marks as protected, and tell him what was cu
 ## Ideas to improve
 Forced alignment for exact word edges, repeated-take detector (flag a sentence said twice, keep the better take),
 waveform-accurate preview with a crossfade, per-take A/B, markers from the beat sheet, drag cut edges on the waveform.
+
 
 
