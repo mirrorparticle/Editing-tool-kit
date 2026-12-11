@@ -16,7 +16,10 @@ Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
   python voedit.py silences <dir> [--min 0.8]
   python voedit.py trim  <dir> --over 1.0 --to 0.45     shorten long real silences, skips protected ones
   python voedit.py marks <dir> file.json|(none=clear)   suggest cuts (repeat/silence); the owner accepts them in the UI
-  python voedit.py export <dir> out.wav           renders the edit + out.map.json (source->edited times)
+  python voedit.py update <dir> [out.wav]         "update the timeline": snapshot the round, export edited audio + map, write CHANGES.txt
+  python voedit.py history <dir> | snapshot <dir> [label] | restore <dir> ID | restore-kind <dir> silences|repeat|all
+  python voedit.py forget <dir> --yes             delete the saved versions (ask the owner ONCE, when the VO is final)
+  python voedit.py export <dir> out.wav          renders the edit + out.map.json (source->edited times)
 """
 import argparse, base64, json, os, re, shutil, struct, sys, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -47,8 +50,8 @@ def load_edl(d):
 def merge(rs, eps=0.002):
     rs = sorted(({"a": float(r["a"]), "b": float(r["b"]), "why": r.get("why", "")} for r in rs if r["b"] - r["a"] > 1e-4), key=lambda r: r["a"])
     out = []
-    for r in rs:
-        if out and r["a"] <= out[-1]["b"] + eps:
+    for r in rs:   # touching cuts of different kinds stay separate (so "restore the silences" can be exact)
+        if out and r["a"] <= out[-1]["b"] + eps and (r["why"] == out[-1]["why"] or r["a"] < out[-1]["b"] - 1e-6):
             out[-1]["b"] = max(out[-1]["b"], r["b"]); out[-1]["why"] = out[-1]["why"] or r["why"]
         else: out.append(dict(r))
     return out
@@ -60,6 +63,71 @@ def subtract(rs, a, b):
         if r["a"] < a: out.append({**r, "b": a})
         if r["b"] > b: out.append({**r, "a": b})
     return out
+
+# ------------------------------------------------------------------ history (snapshots of the edit; small, prunable)
+SNAP_MAX = 30
+SILENCE_KINDS = ("silence", "trim")
+
+def snap_dir(d):
+    p = P(d, "snapshots"); os.makedirs(p, exist_ok=True); return p
+
+def list_snaps(d):
+    p = snap_dir(d); out = []
+    for f in sorted(os.listdir(p)):
+        if f.endswith(".json"): out.append(jload(os.path.join(p, f), None))
+    return [s for s in out if s]
+
+def removed_s(edl): return sum(c["b"] - c["a"] for c in edl["cuts"])
+
+def take_snapshot(d, label="", auto=False):
+    e = load_edl(d); snaps = list_snaps(d); last = snaps[-1] if snaps else None
+    same = last and last["edl"]["cuts"] == e["cuts"] and last["edl"]["keep"] == e["keep"] and last["edl"].get("marks") == e["marks"]
+    if same and auto: return last
+    sid = (last["id"] + 1) if last else 1
+    s = {"id": sid, "time": time.time(), "label": label, "auto": auto, "removed": round(removed_s(e), 2),
+         "edl": {"cuts": e["cuts"], "keep": e["keep"], "marks": e["marks"]}}
+    jsave(os.path.join(snap_dir(d), f"{sid:04d}.json"), s)
+    snaps.append(s)
+    while len(snaps) > SNAP_MAX:                      # keep it light: drop old automatic ones first
+        old = next((x for x in snaps if x["auto"]), snaps[0]); snaps.remove(old)
+        os.remove(os.path.join(snap_dir(d), f"{old['id']:04d}.json"))
+    return s
+
+def restore_snapshot(d, sid):
+    s = next((x for x in list_snaps(d) if x["id"] == sid), None)
+    if not s: raise SystemExit(f"no snapshot {sid}")
+    take_snapshot(d, f"before restoring #{sid}", auto=True)
+    e = load_edl(d); e["cuts"], e["keep"], e["marks"] = s["edl"]["cuts"], s["edl"]["keep"], s["edl"].get("marks", [])
+    return save_edl(d, e)
+
+def restore_kinds(d, kinds, everything=False):
+    """put back what was cut: kinds=('silence','trim') = only silences; everything=True = all cuts."""
+    take_snapshot(d, "before restore " + ("all" if everything else "/".join(kinds)), auto=True)
+    e = load_edl(d); n = len(e["cuts"])
+    e["cuts"] = [] if everything else [c for c in e["cuts"] if c.get("why") not in kinds]
+    save_edl(d, e); return n - len(e["cuts"])
+
+def diff_ranges(A, B):
+    """parts of cut list A that are not in cut list B"""
+    out = []
+    for r in A:
+        parts = [dict(r)]
+        for b in B: parts = [q for p in parts for q in subtract([p], b["a"], b["b"])]
+        out += parts
+    return [r for r in out if r["b"] - r["a"] > 0.02]
+
+def words_in(words, a, b): return " ".join(w["w"] for w in words if a <= (w["t0"] + w["t1"]) / 2 <= b)
+
+def changes_report(d, base):
+    e = load_edl(d); words = jload(P(d, "words.json"), []); prev = base["edl"]["cuts"] if base else []
+    add, back = diff_ranges(e["cuts"], prev), diff_ranges(prev, e["cuts"])
+    lines = [f"Changes since {'the last update (#%d)' % base['id'] if base else 'the start'}: "
+             f"{len(add)} cuts added ({sum(r['b'] - r['a'] for r in add):.1f}s), {len(back)} restored ({sum(r['b'] - r['a'] for r in back):.1f}s)", ""]
+    for tag, rs in (("CUT", add), ("RESTORED", back)):
+        for r in sorted(rs, key=lambda r: r["a"]):
+            t = words_in(words, r["a"], r["b"])
+            lines.append(f"{tag:9} {fmt_t(r['a'])}-{fmt_t(r['b'])} ({r['b'] - r['a']:.1f}s, {r.get('why', '')}): " + (f"\"{t}\"" if t else "(silence)"))
+    return "\n".join(lines)
 
 def save_edl(d, edl, bump=True):
     edl["cuts"] = merge(edl["cuts"]); edl["keep"] = merge(edl["keep"])
@@ -221,6 +289,9 @@ def make_handler(S):
                 return self.send(200, {"name": os.path.basename(os.path.abspath(S.d)), "dur": S.au.dur, "sr": S.au.sr,
                                        "words": S.words(), "edl": load_edl(S.d), "floor": S.au.floor, "sil_min": SIL_MIN})
             if u.path == "/api/edl": return self.send(200, load_edl(S.d))
+            if u.path == "/api/history":
+                return self.send(200, [{"id": s["id"], "time": s["time"], "label": s["label"], "auto": s["auto"], "removed": s["removed"],
+                                        "cuts": len(s["edl"]["cuts"])} for s in reversed(list_snaps(S.d))])
             if u.path == "/api/peaks":
                 mn, mx = S.au.peaks(float(q["t0"][0]), float(q["t1"][0]), min(4000, int(q["n"][0])))
                 return self.send(200, {"min": mn, "max": mx})
@@ -246,8 +317,16 @@ def make_handler(S):
                 if u.path == "/api/edl":
                     cur = load_edl(S.d)
                     if int(b.get("base", -1)) != cur["rev"]: return self.send(409, cur)
+                    sn = list_snaps(S.d)                      # automatic safety snapshot of the state BEFORE this change, every 10 min
+                    if not sn or time.time() - sn[-1]["time"] > 600: take_snapshot(S.d, "auto", auto=True)
                     cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]; cur["marks"] = b.get("marks", cur.get("marks", []))
                     return self.send(200, save_edl(S.d, cur))
+                if u.path == "/api/snapshot":
+                    s = take_snapshot(S.d, b.get("label", ""), bool(b.get("auto"))); return self.send(200, {"id": s["id"]})
+                if u.path == "/api/restore":
+                    if "id" in b: restore_snapshot(S.d, int(b["id"])); n = None
+                    else: n = restore_kinds(S.d, tuple(b.get("kinds", [])), bool(b.get("all")))
+                    return self.send(200, {"edl": load_edl(S.d), "restored": n})
                 if u.path == "/api/state":
                     b["time"] = time.time(); jsave(P(S.d, "ui_state.json"), b); return self.send(200, {"ok": 1})
                 if u.path == "/api/ack":
@@ -349,6 +428,7 @@ def cmd_silences(a):
     print(len(res), "silences >=", a.min, "s")
 
 def cmd_trim(a):
+    take_snapshot(a.dir, "before trim", auto=True)
     au, words, res = silence_list(a.dir, a.over); e = load_edl(a.dir); n = 0
     for i, s, t in res:
         if any(k["a"] < t and k["b"] > s for k in e["keep"]): continue
@@ -359,10 +439,39 @@ def cmd_trim(a):
 def cmd_marks(a):
     """marks <dir> file.json  -> replace suggestions (list of {a,b,kind,note}); the owner accepts/dismisses them in the UI.
        marks <dir> (no file)  -> clear them"""
+    take_snapshot(a.dir, "before marks", auto=True)
     e = load_edl(a.dir)
     e["marks"] = [] if a.file is None else [{"a": float(m["a"]), "b": float(m["b"]), "kind": m.get("kind", "repeat"), "note": m.get("note", "")}
                                            for m in json.load(open(a.file, encoding="utf-8"))]
     e["marks"].sort(key=lambda m: m["a"]); save_edl(a.dir, e); print(len(e["marks"]), "marks")
+
+def cmd_snapshot(a):
+    s = take_snapshot(a.dir, a.label or "", False); print("snapshot", s["id"], s["label"])
+
+def cmd_history(a):
+    for s in reversed(list_snaps(a.dir)):
+        print(f"#{s['id']:<3} {time.strftime('%d %b %H:%M', time.localtime(s['time']))}  {len(s['edl']['cuts']):3} cuts  -{s['removed']:6.1f}s  "
+              f"{s['label'] or ('(auto)' if s['auto'] else '')}")
+
+def cmd_restore(a): restore_snapshot(a.dir, a.id); print("restored version", a.id, "(current state saved as a snapshot first)")
+
+def cmd_restore_kind(a):
+    kinds = tuple(a.kinds.split(","))
+    if a.kinds == "all": n = restore_kinds(a.dir, (), True)
+    else: n = restore_kinds(a.dir, SILENCE_KINDS if a.kinds == "silences" else kinds)
+    print("restored", n, "cuts")
+
+def cmd_update(a):
+    """'update the timeline': snapshot the owner's round, export the edited audio + time map, write CHANGES.txt."""
+    snaps = list_snaps(a.dir); base = next((s for s in reversed(snaps) if s["label"].startswith("update")), None)
+    rep = changes_report(a.dir, base); s = take_snapshot(a.dir, "update", False)
+    out = a.out or P(a.dir, "voiceover_edited.wav"); dur, src, n = render(a.dir, out)
+    open(P(a.dir, "CHANGES.txt"), "w", encoding="utf-8").write(rep + f"\n\nExported {out}: {dur:.1f}s from {src:.1f}s ({n} cuts). Snapshot #{s['id']}.\n")
+    print(rep); print(f"\nexported {out}  {dur:.1f}s (from {src:.1f}s)  snapshot #{s['id']}  map: {os.path.splitext(out)[0]}.map.json")
+
+def cmd_forget(a):
+    if not a.yes: print("this deletes all saved versions. Ask the owner once, then re-run with --yes"); return
+    import shutil as sh; sh.rmtree(snap_dir(a.dir), ignore_errors=True); print("history cleared")
 
 def cmd_export(a):
     dur, src, n = render(a.dir, a.out); print(f"wrote {a.out}  {dur:.1f}s (from {src:.1f}s, {n} cuts)")
@@ -398,6 +507,12 @@ def main():
     add("silences", cmd_silences, ("--min", dict(type=float, default=0.8)))
     add("trim", cmd_trim, ("--over", dict(type=float, default=1.0)), ("--to", dict(type=float, default=0.45)))
     add("marks", cmd_marks, ("file", dict(nargs="?")))
+    add("snapshot", cmd_snapshot, ("label", dict(nargs="?")))
+    add("history", cmd_history)
+    add("restore", cmd_restore, ("id", dict(type=int)))
+    add("restore-kind", cmd_restore_kind, ("kinds", {}))
+    add("update", cmd_update, ("out", dict(nargs="?")))
+    add("forget", cmd_forget, ("--yes", dict(action="store_true")))
     add("export", cmd_export, ("out", {}))
     add("init", cmd_init, ("audio", {}), ("--model", dict(default="medium")), ("--prompt", dict(default="")))
     a = ap.parse_args(); a.fn(a)
