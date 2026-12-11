@@ -30,6 +30,8 @@ voedit.py read    <dir> [a b]           # transcript with <pauses> and [[cut wor
 voedit.py cut|uncut|keep|unkeep <dir> a b
 voedit.py silences <dir> --min 0.8      # real silences (energy based), protected ones marked
 voedit.py trim    <dir> --over 1.0 --to 0.45
+voedit.py marks   <dir> file.json       # SUGGEST cuts [{a,b,kind:"repeat"|"silence",note}]: shown orange/blue on the waveform
+                                        # and in a list (Go / Accept / dismiss, Accept all). Nothing is cut until he accepts.
 voedit.py export  <dir> out.wav         # + out.map.json (source time -> edited time, for syncing pictures)
 ```
 The browser picks up Claude's edits within a second ("Updated from Claude"); Claude sees the owner's selection
