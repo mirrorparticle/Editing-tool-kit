@@ -20,7 +20,8 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
 #marks .hd{position:sticky;top:0;background:#1d1a16;padding:4px 12px;display:flex;gap:8px;align-items:center}
 .mk-row{display:flex;gap:8px;align-items:center;padding:3px 12px;border-bottom:1px solid #1f1c18}.mk-row:hover{background:#1c1915}
 .mk-row .k{font-weight:700;width:62px}.mk-row .k.repeat{color:#e8892c}.mk-row .k.silence{color:#5b9bd5}.mk-row .t{color:var(--dim);width:128px;font-family:ui-monospace,monospace}.mk-row .n{flex:1}
-.w.mk{box-shadow:inset 0 -3px #e8892c}.sil.mk{border-color:#5b9bd5;color:#5b9bd5}
+.w.mk{box-shadow:inset 0 -3px #e8892c}
+.w.note::before,.w.notedone::before{content:"📝";font-size:12px;margin-right:2px}.w.note{background:#3a3016}.w.notedone{opacity:.7}.sil.mk{border-color:#5b9bd5;color:#5b9bd5}
 </style></head><body>
 <header>
   <button id="play">▶ Play</button><span id="time">0:00.00</span>
@@ -28,13 +29,19 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
   <span class="sp"></span>
   <span>Silences over <input id="over" value="1.0">s → <input id="to" value="0.45">s</span><button id="trim">Trim all</button>
   <button id="dcut">✂ Cut selection</button><button id="dkeep">🛡 Keep silence</button><button id="drest">Restore</button>
-  <button id="saveround" title="save this round as a version">💾 Save round</button><button id="hist">History</button>
+  <button id="addnote" title="pin a note for the video edit at the playhead (N)">📝 Note</button><button id="notesbtn">Notes</button>
+  <button id="saveround"title="save this round as a version">💾 Save round</button><button id="hist">History</button>
   <button id="rsil" title="put back every silence that was cut">Restore silences</button><button id="rall" title="put back everything that was cut">Restore all</button>
   <button id="follow" class="on">Follow</button><button id="export">Export WAV</button><span id="msg"></span>
 </header>
 <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
-<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
-<div id="histbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
+<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>N</b> pin a note for the video edit · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
+<div id="notebar" style="display:none;background:#2a2314;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
+  <span id="notewhere" style="color:#c9a24b;white-space:nowrap"></span>
+  <input id="notetext" style="flex:1;width:auto" placeholder="What should happen in the video edit here? (type or dictate, Enter saves, Esc cancels)">
+  <button id="notesave">Save note</button><button id="notecancel">Cancel</button></div>
+<div id="notesbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:190px;overflow:auto;font:12.5px system-ui"></div>
+<div id="histbox"style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
 <div id="marks"></div>
 <div id="tr"></div>
 <audio id="au" src="/audio" preload="auto"></audio>
@@ -71,6 +78,25 @@ async function save(){
   if(r.s===409){edl=r.j;say('Edited elsewhere - reloaded')} else edl=r.j;
   edl.marks=edl.marks||[]; renderTr(); renderMarks(); draw();
 }
+
+// ---------------- notes: "at this point do X in the video edit" (Claude reminds you and does them)
+let notes=[],noteT=0;
+const edT=t=>t-edl.cuts.reduce((s,c)=>s+Math.max(0,Math.min(t,c.b)-c.a),0);
+function openNote(){noteT=sel?sel[0]:au.currentTime;$('notewhere').textContent='📝 at '+fmt(noteT)+' (edit '+fmt(edT(noteT))+')';
+  $('notebar').style.display='flex';$('notetext').value='';$('notetext').focus()}
+async function saveNote(){const t=$('notetext').value.trim();if(!t)return;const r=await api('/api/note',{op:'add',t:noteT,text:t});notes=r.j;$('notebar').style.display='none';noteChanged();say('Note pinned')}
+function noteChanged(){paintTr();draw();renderNotes();$('notesbtn').textContent='Notes ('+notes.filter(n=>!n.done).length+')'}
+function renderNotes(){const box=$('notesbox');if(box.style.display!=='block')return;
+  box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Notes for the video edit</b> <span style="color:#8f8b84">Claude reminds you of the open ones while editing and does them as you instruct</span></div>'+
+   (notes.length?notes.map(n=>'<div class="mk-row"><span class="t" style="width:150px">edit '+fmt(edT(n.t))+' · src '+fmt(n.t)+'</span><span class="n" style="'+(n.done?'text-decoration:line-through;color:#8f8b84':'')+'"><b>'+n.text.replace(/</g,'&lt;')+'</b> <span style="color:#8f8b84">…'+n.ctx.replace(/</g,'&lt;')+'…'+(n.done&&n.how?' · done: '+n.how.replace(/</g,'&lt;'):'')+'</span></span><button onclick="noteGo('+n.id+')">Go</button><button onclick="noteOp('+n.id+',\''+(n.done?'reopen':'done')+'\')">'+(n.done?'Reopen':'✓ Done')+'</button><button onclick="noteEdit('+n.id+')">Edit</button><button onclick="noteOp('+n.id+',\'del\')">✕</button></div>').join(''):'<div class="mk-row">No notes yet. Press N where something should happen in the video.</div>')}
+function noteGo(id){const n=notes.find(x=>x.id===id);au.currentTime=Math.max(0,n.t-0.5);const s=view.t1-view.t0;view.t0=Math.max(0,n.t-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
+  const i=itemAt(n.t),el=trEl.children[i];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
+async function noteOp(id,op,extra){const r=await api('/api/note',{op,id,...(extra||{})});notes=r.j;noteChanged()}
+function noteEdit(id){const n=notes.find(x=>x.id===id);const v=prompt('Edit note:',n.text);if(v&&v.trim())noteOp(id,'edit',{text:v})}
+$('addnote').onclick=openNote;$('notesave').onclick=saveNote;$('notecancel').onclick=()=>$('notebar').style.display='none';
+$('notetext').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')saveNote();if(e.key==='Escape')$('notebar').style.display='none'});
+$('notesbtn').onclick=()=>{const b=$('notesbox');b.style.display=b.style.display==='block'?'none':'block';renderNotes()};
+async function loadNotes(){notes=(await api('/api/notes')).j;noteChanged()}
 
 // ---------------- history: saved versions + selective restore
 async function snap(label,auto){await api('/api/snapshot',{label,auto})}
@@ -117,6 +143,7 @@ function paintTr(){
     if(it.k==='sil'){if(isKept(it.a,it.b))c+=' keep';else if(it.b-it.a>=parseFloat($('over').value)&&f<0.6)c+=' long'}
     if(sel&&it.b>sel[0]&&it.a<sel[1])c+=' sel';
     if((edl.marks||[]).some(k=>k.a<it.b&&k.b>it.a))c+=' mk';
+    if(it.k==='w'&&notes.some(nt=>nt.t>=it.a-0.05&&nt.t<it.b+0.05))c+=notes.some(nt=>!nt.done&&nt.t>=it.a-0.05&&nt.t<it.b+0.05)?' note':' notedone';
     if(ct>=it.a&&ct<it.b&&it.k==='w')c+=' cur'; e.className=c;});
 }
 function itemAt(t){return items.findIndex(it=>t>=it.a&&t<it.b)}
@@ -144,6 +171,7 @@ function drawWave(c,pk,t0,t1,bars){
   for(const k of edl.keep){x.fillStyle='rgba(94,156,106,.22)';x.fillRect(X(k.a),0,X(k.b)-X(k.a),h)}
   for(const k of edl.cuts){x.fillStyle='rgba(200,50,30,.35)';x.fillRect(X(k.a),0,Math.max(1,X(k.b)-X(k.a)),h)}
   for(const k of (edl.marks||[])){x.fillStyle=k.kind==='silence'?'rgba(91,155,213,.45)':'rgba(232,137,44,.45)';x.fillRect(X(k.a),h*0.55,Math.max(1,X(k.b)-X(k.a)),h*0.45)}
+  for(const n of notes){const px=X(n.t);if(px<-5||px>w+5)continue;x.fillStyle=n.done?'#6b6558':'#ffd24a';x.fillRect(px,0,2,h*0.5);x.beginPath();x.moveTo(px,0);x.lineTo(px+12,5);x.lineTo(px,10);x.fill()}
   if(sel){x.fillStyle='rgba(60,110,190,.35)';x.fillRect(X(sel[0]),0,X(sel[1])-X(sel[0]),h)}
   if(pk){x.fillStyle='#c9a24b';const n=pk.min.length;for(let i=0;i<n;i++){const y1=mid-pk.max[i]*mid*.95,y2=mid-pk.min[i]*mid*.95;x.fillRect(i*w/n,y1,Math.max(1,w/n),Math.max(1,y2-y1))}}
   return {x,w,h,X};
@@ -207,6 +235,7 @@ $('over').oninput=paintTr;
 $('export').onclick=async()=>{say('Exporting...');const r=await api('/api/export',{});say(`Exported ${fmt(r.j.duration)} (from ${fmt(r.j.source)}) -> ${r.j.out}`)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();$('play').click()}
+  else if(e.key==='n'||e.key==='N'){e.preventDefault();openNote()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();doCut()}
   else if(e.key==='a'||e.key==='A'){const i=markAtPlayhead();if(i>=0)acceptMark(i)}else if(e.key==='x'||e.key==='X'){const i=markAtPlayhead();if(i>=0)dismissMark(i)}
   else if(e.key==='r'||e.key==='R')doRestore();else if(e.key==='k'||e.key==='K')doKeep();else if(e.key==='t'||e.key==='T')doTrimSel();
@@ -218,11 +247,12 @@ let lastUp=0;function upState(){const now=Date.now();if(now-lastUp<250)return;la
 setInterval(()=>{if(P&&!au.paused)upState()},800);
 setInterval(async()=>{if(!P)return;
   const e=(await api('/api/edl')).j;if(e.rev!==edl.rev){edl=e;edl.marks=edl.marks||[];say('Updated from Claude');renderTr();renderMarks();draw()}
+  const nn=(await api('/api/notes')).j;if(JSON.stringify(nn)!==JSON.stringify(notes)){notes=nn;noteChanged()}
   const c=(await api('/api/command')).j;if(c.id&&!c.done&&c.id!==window._cid){window._cid=c.id;
     if(c.seek!=null){au.currentTime=c.seek;const s=1*(view.t1-view.t0);view.t0=Math.max(0,c.seek-s*.3);view.t1=view.t0+s;fetchPeaks()}
     if(c.select){sel=c.select;const n=itemAt(c.select[0]);if(n>=0){const el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3}}
     await api('/api/ack',{id:c.id});paintTr();draw();upState()}},600);
 addEventListener('resize',()=>{peaksKey='';fetchPeaks();draw()});
 au.addEventListener('seeked',()=>upState());
-load().then(()=>{fetchPeaks();tick()});
+load().then(()=>{loadNotes();fetchPeaks();tick()});
 </script></body></html>
