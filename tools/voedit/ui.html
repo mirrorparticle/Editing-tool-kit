@@ -16,6 +16,11 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
 .sil.cut{color:#6b4a44;border-color:#6b4a44;text-decoration:line-through}.sil.keep{border:1px solid var(--green);color:var(--green)}.sil.sel{background:var(--sel);color:#fff}
 .sil.long{border-color:var(--red);color:var(--red)}
 #help{font:12px system-ui;color:var(--dim);padding:2px 12px 6px}
+#marks{background:#14120f;border-top:1px solid #000;border-bottom:1px solid #000;max-height:150px;overflow:auto;font:12.5px system-ui;display:none}
+#marks .hd{position:sticky;top:0;background:#1d1a16;padding:4px 12px;display:flex;gap:8px;align-items:center}
+.mk-row{display:flex;gap:8px;align-items:center;padding:3px 12px;border-bottom:1px solid #1f1c18}.mk-row:hover{background:#1c1915}
+.mk-row .k{font-weight:700;width:62px}.mk-row .k.repeat{color:#e8892c}.mk-row .k.silence{color:#5b9bd5}.mk-row .t{color:var(--dim);width:128px;font-family:ui-monospace,monospace}.mk-row .n{flex:1}
+.w.mk{box-shadow:inset 0 -3px #e8892c}.sil.mk{border-color:#5b9bd5;color:#5b9bd5}
 </style></head><body>
 <header>
   <button id="play">▶ Play</button><span id="time">0:00.00</span>
@@ -27,6 +32,7 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
 </header>
 <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
 <div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
+<div id="marks"></div>
 <div id="tr"></div>
 <audio id="au" src="/audio" preload="auto"></audio>
 <script>
@@ -40,7 +46,7 @@ const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.
 // ---------------- data
 async function load(){
   const r=await api('/api/project'); P=r.j; W=P.words; edl=P.edl; view.t1=Math.min(P.dur,40);
-  buildItems(); renderTr(); ovPeaks=(await api(`/api/peaks?t0=0&t1=${P.dur}&n=2000`)).j; draw();
+  buildItems(); renderTr(); renderMarks(); ovPeaks=(await api(`/api/peaks?t0=0&t1=${P.dur}&n=2000`)).j; draw();
 }
 function buildItems(){
   items=[]; if(W.length&&W[0].t0>=P.sil_min)items.push({k:'sil',a:0,b:W[0].t0,i:-1});
@@ -58,10 +64,24 @@ async function commit(mut,label){
   mut(); edl.cuts=merge(edl.cuts); edl.keep=merge(edl.keep); await save(); if(label)say(label);
 }
 async function save(){
-  const r=await api('/api/edl',{base:edl.rev,cuts:edl.cuts,keep:edl.keep});
+  const r=await api('/api/edl',{base:edl.rev,cuts:edl.cuts,keep:edl.keep,marks:edl.marks||[]});
   if(r.s===409){edl=r.j;say('Edited elsewhere - reloaded')} else edl=r.j;
-  renderTr(); draw();
+  edl.marks=edl.marks||[]; renderTr(); renderMarks(); draw();
 }
+
+// ---------------- marks = suggestions from Claude (accept / dismiss; nothing is cut until accepted)
+function renderMarks(){
+  const m=edl.marks||[],box=$('marks');box.style.display=m.length?'block':'none';if(!m.length){box.innerHTML='';return}
+  box.innerHTML='<div class="hd"><b>'+m.length+' suggestions</b><button onclick="acceptAll()">Accept all</button><button onclick="clearMarks()">Clear</button><span style="color:#8f8b84">nothing is cut until you accept · A accept / X dismiss the mark at the playhead</span></div>'+
+   m.map((k,i)=>'<div class="mk-row"><span class="k '+k.kind+'">'+k.kind+'</span><span class="t">'+fmt(k.a)+' - '+fmt(k.b)+' ('+(k.b-k.a).toFixed(1)+'s)</span><span class="n">'+k.note+'</span><button onclick="goMark('+i+')">Go</button><button onclick="acceptMark('+i+')">Accept</button><button onclick="dismissMark('+i+')">✕</button></div>').join('');
+}
+function goMark(i){const k=edl.marks[i];au.currentTime=Math.max(0,k.a-0.8);sel=[k.a,k.b];const s=view.t1-view.t0;view.t0=Math.max(0,k.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
+  const n=itemAt(k.a+0.01),el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
+function acceptMark(i){const k=edl.marks[i];commit(()=>{edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks.splice(i,1)},'Accepted: '+k.kind)}
+function dismissMark(i){commit(()=>{edl.marks.splice(i,1)},'Dismissed')}
+function acceptAll(){const n=edl.marks.length;commit(()=>{for(const k of edl.marks)edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks=[]},'Accepted '+n)}
+function clearMarks(){commit(()=>{edl.marks=[]},'Cleared suggestions')}
+function markAtPlayhead(){const s=sel||[au.currentTime,au.currentTime];return (edl.marks||[]).findIndex(k=>k.a<s[1]+0.02&&k.b>s[0]-0.02)}
 
 // ---------------- transcript
 function renderTr(){
@@ -78,6 +98,7 @@ function paintTr(){
     const f=cutFrac(it.a,it.b); if(f>0.6)c+=' cut';
     if(it.k==='sil'){if(isKept(it.a,it.b))c+=' keep';else if(it.b-it.a>=parseFloat($('over').value)&&f<0.6)c+=' long'}
     if(sel&&it.b>sel[0]&&it.a<sel[1])c+=' sel';
+    if((edl.marks||[]).some(k=>k.a<it.b&&k.b>it.a))c+=' mk';
     if(ct>=it.a&&ct<it.b&&it.k==='w')c+=' cur'; e.className=c;});
 }
 function itemAt(t){return items.findIndex(it=>t>=it.a&&t<it.b)}
@@ -104,6 +125,7 @@ function drawWave(c,pk,t0,t1,bars){
   const x=fit(c),w=c.width,h=c.height,mid=h/2;x.clearRect(0,0,w,h);const X=t=>(t-t0)/(t1-t0)*w;
   for(const k of edl.keep){x.fillStyle='rgba(94,156,106,.22)';x.fillRect(X(k.a),0,X(k.b)-X(k.a),h)}
   for(const k of edl.cuts){x.fillStyle='rgba(200,50,30,.35)';x.fillRect(X(k.a),0,Math.max(1,X(k.b)-X(k.a)),h)}
+  for(const k of (edl.marks||[])){x.fillStyle=k.kind==='silence'?'rgba(91,155,213,.45)':'rgba(232,137,44,.45)';x.fillRect(X(k.a),h*0.55,Math.max(1,X(k.b)-X(k.a)),h*0.45)}
   if(sel){x.fillStyle='rgba(60,110,190,.35)';x.fillRect(X(sel[0]),0,X(sel[1])-X(sel[0]),h)}
   if(pk){x.fillStyle='#c9a24b';const n=pk.min.length;for(let i=0;i<n;i++){const y1=mid-pk.max[i]*mid*.95,y2=mid-pk.min[i]*mid*.95;x.fillRect(i*w/n,y1,Math.max(1,w/n),Math.max(1,y2-y1))}}
   return {x,w,h,X};
@@ -159,14 +181,15 @@ async function trimAll(){
   // refine with the server's energy-based export snapping happens at export time
 }
 $('dcut').onclick=doCut;$('drest').onclick=doRestore;$('dkeep').onclick=doKeep;$('trim').onclick=trimAll;
-$('undo').onclick=async()=>{if(!undo.length)return;redo.push(JSON.stringify(edl));const e=JSON.parse(undo.pop());edl.cuts=e.cuts;edl.keep=e.keep;await save()};
-$('redo').onclick=async()=>{if(!redo.length)return;undo.push(JSON.stringify(edl));const e=JSON.parse(redo.pop());edl.cuts=e.cuts;edl.keep=e.keep;await save()};
+$('undo').onclick=async()=>{if(!undo.length)return;redo.push(JSON.stringify(edl));const e=JSON.parse(undo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];await save()};
+$('redo').onclick=async()=>{if(!redo.length)return;undo.push(JSON.stringify(edl));const e=JSON.parse(redo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];await save()};
 $('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow)};
 $('over').oninput=paintTr;
 $('export').onclick=async()=>{say('Exporting...');const r=await api('/api/export',{});say(`Exported ${fmt(r.j.duration)} (from ${fmt(r.j.source)}) -> ${r.j.out}`)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();$('play').click()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();doCut()}
+  else if(e.key==='a'||e.key==='A'){const i=markAtPlayhead();if(i>=0)acceptMark(i)}else if(e.key==='x'||e.key==='X'){const i=markAtPlayhead();if(i>=0)dismissMark(i)}
   else if(e.key==='r'||e.key==='R')doRestore();else if(e.key==='k'||e.key==='K')doKeep();else if(e.key==='t'||e.key==='T')doTrimSel();
   else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}else if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Z')){e.preventDefault();$('redo').click()}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();let n=itemAt(au.currentTime);n=Math.max(0,Math.min(items.length-1,n+(e.key==='ArrowRight'?1:-1)));au.currentTime=items[n].a;anchor=n;setSel(n,n);paintTr();draw()}});
@@ -175,7 +198,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
 let lastUp=0;function upState(){const now=Date.now();if(now-lastUp<250)return;lastUp=now;api('/api/state',{t:au.currentTime,playing:!au.paused,sel})}
 setInterval(()=>{if(P&&!au.paused)upState()},800);
 setInterval(async()=>{if(!P)return;
-  const e=(await api('/api/edl')).j;if(e.rev!==edl.rev){edl=e;say('Updated from Claude');renderTr();draw()}
+  const e=(await api('/api/edl')).j;if(e.rev!==edl.rev){edl=e;edl.marks=edl.marks||[];say('Updated from Claude');renderTr();renderMarks();draw()}
   const c=(await api('/api/command')).j;if(c.id&&!c.done&&c.id!==window._cid){window._cid=c.id;
     if(c.seek!=null){au.currentTime=c.seek;const s=1*(view.t1-view.t0);view.t0=Math.max(0,c.seek-s*.3);view.t1=view.t0+s;fetchPeaks()}
     if(c.select){sel=c.select;const n=itemAt(c.select[0]);if(n>=0){const el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3}}
