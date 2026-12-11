@@ -208,7 +208,7 @@ function nudge(dir){const s=sel;if(!s){say('Select words first');return}
   commit(()=>{edl.moves=edl.moves||[];edl.moves.push({id:Math.max(0,...edl.moves.map(x=>x.id))+1,a:s[0],b:s[1],to})},'');say('Nudged '+(dir<0?'earlier':'later')+' · edit '+fmt(edPos(s[0])))}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function renderMoves(){const ms=edl.moves||[];$('b-moves').textContent=ms.length;$('b-moves').classList.toggle('hot',ms.length>0);$('movesbtn').textContent='⇄ Moves ('+ms.length+')';const box=$('movesbox');
-  box.innerHTML='<div class="hd">The transcript stays in recording order; playback and export follow the new order.</div>'+
+  box.innerHTML='<div class="hd">The transcript, playback and export all follow the new order (moved words are purple).</div>'+
    (ms.length?ms.map(m=>'<div class="mk-row"><div class="mid go" onclick="goMove('+m.id+')"><span class="t">src '+fmt(m.a)+' → before '+fmt(m.to)+' · now at edit '+fmt(edPos(m.a))+' · '+(m.b-m.a).toFixed(1)+'s</span><span class="n">'+esc(words_in(m.a,m.b))+'</span></div><div class="btns"><button onclick="unMove('+m.id+')">Undo</button></div></div>').join(''):'<div class="empty">Nothing moved yet.<br>Select words, press <kbd>M</kbd>, then click where they should go.</div>')}
 function goMove(id){const m=edl.moves.find(x=>x.id===id);au.currentTime=Math.max(0,m.a-0.3);sel=[m.a,m.b];const s=view.t1-view.t0;view.t0=Math.max(0,m.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();paintTr();draw();upState()}
 function unMove(id){commit(()=>{edl.moves=edl.moves.filter(m=>m.id!==id)},'Move undone');renderMoves()}
@@ -242,7 +242,7 @@ function renderNotes(){const open=notes.filter(n=>!n.done).length;$('b-notes').t
   box.innerHTML='<div class="hd">Claude reminds you of the open ones while editing and does them as you instruct.</div>'+
    (notes.length?notes.map(n=>'<div class="mk-row"><div class="mid go" onclick="noteGo('+n.id+')"><span class="t">edit '+fmt(edT(n.t))+' · src '+fmt(n.t)+'</span><span class="n" style="'+(n.done?'text-decoration:line-through;color:#8f8b84':'')+'"><b>'+esc(n.text)+'</b></span><span class="t">…'+esc(n.ctx)+'…'+(n.done&&n.how?' · done: '+esc(n.how):'')+'</span></div><div class="btns"><button class="'+(n.done?'':'ok')+'" onclick="noteOp('+n.id+',\''+(n.done?'reopen':'done')+'\')">'+(n.done?'Reopen':'✓')+'</button><button onclick="noteEdit('+n.id+')" title="edit">✎</button><button onclick="noteOp('+n.id+',\'del\')" title="delete">✕</button></div></div>').join(''):'<div class="empty">No notes yet.<br>Press <kbd>N</kbd> where something should happen in the video.</div>')}
 function noteGo(id){const n=notes.find(x=>x.id===id);au.currentTime=Math.max(0,n.t-0.5);const s=view.t1-view.t0;view.t0=Math.max(0,n.t-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
-  const i=itemAt(n.t),el=trEl.children[i];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
+  const i=itemAt(n.t),el=trEls[i];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
 async function noteOp(id,op,extra){const r=await api('/api/note',{op,id,...(extra||{})});notes=r.j;noteChanged()}
 function noteEdit(id){const n=notes.find(x=>x.id===id);const v=prompt('Edit note:',n.text);if(v&&v.trim())noteOp(id,'edit',{text:v})}
 $('addnote').onclick=openNote;$('notesave').onclick=saveNote;$('notecancel').onclick=()=>$('notebar').style.display='none';
@@ -291,7 +291,7 @@ $('helptog').textContent=UI.help?'⌨ Shortcuts ▸':'⌨ Shortcuts ▾';
 addEventListener('click',e=>{const d=document.querySelector('details.more');if(d.open&&!d.contains(e.target))d.open=false});
 addEventListener('resize',()=>draw());
 function goMark(i){const k=edl.marks[i];au.currentTime=Math.max(0,k.a-0.8);sel=[k.a,k.b];const s=view.t1-view.t0;view.t0=Math.max(0,k.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
-  const n=itemAt(k.a+0.01),el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
+  const n=itemAt(k.a+0.01),el=trEls[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
 function acceptMark(i){const k=edl.marks[i];commit(()=>{edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks.splice(i,1)},'Accepted: '+k.kind)}
 function dismissMark(i){commit(()=>{edl.marks.splice(i,1)},'Dismissed')}
 async function acceptAll(){await snap('before accept all',true);const n=edl.marks.length;commit(()=>{for(const k of edl.marks)edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks=[]},'Accepted '+n)}
@@ -299,16 +299,26 @@ function clearMarks(){commit(()=>{edl.marks=[]},'Cleared suggestions')}
 function markAtPlayhead(){const s=sel||[au.currentTime,au.currentTime];return (edl.marks||[]).findIndex(k=>k.a<s[1]+0.02&&k.b>s[0]-0.02)}
 
 // ---------------- transcript
+// The transcript follows the ARRANGED order (cuts + moves). order[d] = item index shown at position d; dpos[n] = its position;
+// pieceOf[n] = which contiguous stretch of the arrangement it belongs to (cut items trail the piece they followed in the recording).
+let order=[],dpos=[],pieceOf=[],trEls=[];
 function renderTr(){
+  const pl=getPlan(),key=items.map((it,n)=>{const m=(it.a+it.b)/2;let pi=pl.findIndex(s=>m>=s[0]&&m<s[1]);
+    if(pi<0){let b=-1;pl.forEach((s,k)=>{if(s[1]<=m&&(b<0||s[1]>pl[b][1]))b=k});pi=b}   // a cut item stays right after the piece that preceded it
+    return {n,pi,m}});
+  key.sort((x,y)=>x.pi-y.pi||x.m-y.m);
+  order=key.map(k=>k.n);dpos=[];pieceOf=[];key.forEach((k,d)=>{dpos[k.n]=d;pieceOf[k.n]=k.pi});
   const h=[];
-  for(const [n,it] of items.entries()){
+  for(const n of order){const it=items[n];
     if(it.k==='w'){const w=W[it.i];h.push(`<span class="w" data-n="${n}">${w.w}</span> `)}
     else{const d=it.b-it.a;h.push(`<span class="sil" data-n="${n}">${d.toFixed(1)}s</span> `)}
   }
-  $('tr').innerHTML=h.join(''); paintTr(); renderMoves();
+  const keep=$('tr').scrollTop;$('tr').innerHTML=h.join('');$('tr').scrollTop=keep;
+  const byN={};for(const el of $('tr').children)byN[el.dataset.n]=el;trEls=items.map((_,n)=>byN[n]);
+  paintTr(); renderMoves();
 }
 function paintTr(){
-  const els=$('tr').children, ct=au.currentTime||0;
+  const els=trEls, ct=au.currentTime||0;
   items.forEach((it,n)=>{const e=els[n];if(!e)return;let c=it.k==='w'?'w':'sil';
     const f=cutFrac(it.a,it.b); if(f>0.6)c+=' cut';
     if(it.k==='sil'){if(isKept(it.a,it.b))c+=' keep';else if(it.b-it.a>=parseFloat($('over').value)&&f<0.6)c+=' long'}
@@ -328,7 +338,12 @@ trEl.addEventListener('mouseover',e=>{if(dragSel==null)return;const el=e.target.
 addEventListener('mouseup',()=>{dragSel=null;upState()});
 trEl.addEventListener('dblclick',async e=>{const el=e.target.closest('.w');if(!el)return;const it=items[+el.dataset.n];
   const v=prompt('Fix spelling of this word (audio unchanged):',W[it.i].w);if(v!=null&&v.trim()){W[it.i].w=v.trim();await api('/api/word',{i:it.i,w:v.trim()});renderTr()}});
-function setSel(n1,n2){const a=Math.min(n1,n2),b=Math.max(n1,n2);sel=[items[a].a,items[b].b];
+function setSel(n1,n2){   // selection follows the DISPLAYED order but never crosses a join between moved pieces
+  const d1=dpos[n1],d2=dpos[n2],dir=d2>=d1?1:-1;let last=d1;
+  for(let d=d1;d!==d2+dir;d+=dir){if(pieceOf[order[d]]!==pieceOf[n1])break;last=d}
+  const A=order[d1],B=order[last];let a=Math.min(items[A].a,items[B].a),b=Math.max(items[A].b,items[B].b);
+  for(let d=Math.min(d1,last);d<=Math.max(d1,last);d++){a=Math.min(a,items[order[d]].a);b=Math.max(b,items[order[d]].b)}
+  sel=[a,b];
   if(sel[1]-sel[0]<0.06){const m=(sel[0]+sel[1])/2;sel=[m-0.03,m+0.03]}}
 
 // ---------------- waveform
@@ -385,7 +400,7 @@ function tick(){
     if(follow&&!au.paused){const s=view.t1-view.t0;if(t>view.t1-s*.1||t<view.t0){view.t0=Math.max(0,t-s*.15);view.t1=view.t0+s;fetchPeaks()}}
     $('time').innerHTML=`${fmt(t)} <span style="color:#6a655c">·</span> <em>${fmt(edPos(t))}</em> <span style="color:#6a655c">/ ${fmt(edTotal())}</span>`;$('time').title='source time · edited time / edited length';
     paintTr();draw();
-    if(!au.paused){const n=itemAt(t),el=trEl.children[n];if(follow&&el){const r=el.getBoundingClientRect(),h=trEl.getBoundingClientRect();if(r.top<h.top+40||r.bottom>h.bottom-60)trEl.scrollTop+=r.top-h.top-h.height/3}}}
+    if(!au.paused){const n=itemAt(t),el=trEls[n];if(follow&&el){const r=el.getBoundingClientRect(),h=trEl.getBoundingClientRect();if(r.top<h.top+40||r.bottom>h.bottom-60)trEl.scrollTop+=r.top-h.top-h.height/3}}}
   requestAnimationFrame(tick);
 }
 $('play').onclick=()=>au.paused?au.play():au.pause();
@@ -422,7 +437,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   else if(e.key==='a'||e.key==='A'){const i=markAtPlayhead();if(i>=0)acceptMark(i)}else if(e.key==='x'||e.key==='X'){const i=markAtPlayhead();if(i>=0)dismissMark(i)}
   else if(e.key==='r'||e.key==='R')doRestore();else if(e.key==='k'||e.key==='K')doKeep();else if(e.key==='t'||e.key==='T')doTrimSel();
   else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}else if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Z')){e.preventDefault();$('redo').click()}
-  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();let n=itemAt(au.currentTime);n=Math.max(0,Math.min(items.length-1,n+(e.key==='ArrowRight'?1:-1)));au.currentTime=items[n].a;anchor=n;setSel(n,n);paintTr();draw()}});
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();let n=itemAt(au.currentTime);const dd=Math.max(0,Math.min(items.length-1,(n<0?0:dpos[n])+(e.key==='ArrowRight'?1:-1)));n=order[dd];au.currentTime=items[n].a;anchor=n;setSel(n,n);paintTr();draw()}});
 
 // ---------------- sync with Claude (state out, commands in, edl in)
 let lastUp=0;function upState(){const now=Date.now();if(now-lastUp<250)return;lastUp=now;api('/api/state',{t:au.currentTime,playing:!au.paused,sel})}
@@ -432,7 +447,7 @@ setInterval(async()=>{if(!P)return;
   const nn=(await api('/api/notes')).j;if(JSON.stringify(nn)!==JSON.stringify(notes)){notes=nn;noteChanged()}
   const c=(await api('/api/command')).j;if(c.id&&!c.done&&c.id!==window._cid){window._cid=c.id;
     if(c.seek!=null){au.currentTime=c.seek;const s=1*(view.t1-view.t0);view.t0=Math.max(0,c.seek-s*.3);view.t1=view.t0+s;fetchPeaks()}
-    if(c.select){sel=c.select;const n=itemAt(c.select[0]);if(n>=0){const el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3}}
+    if(c.select){sel=c.select;const n=itemAt(c.select[0]);if(n>=0){const el=trEls[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3}}
     await api('/api/ack',{id:c.id});paintTr();draw();upState()}},600);
 addEventListener('resize',()=>{peaksKey='';fetchPeaks();draw()});
 au.addEventListener('seeked',()=>upState());
