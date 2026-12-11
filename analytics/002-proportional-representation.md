@@ -45,3 +45,9 @@ Read off the curve (approx.): 0:13 86% · 0:22 56% · 0:30 ~46% · 0:45 ~37% · 
   Most likely cause: home-page viewers also left early (AVD 2:06 ≈ 18%), i.e. the opening (see retention above).
   CTR (3.0–4.6%) was acceptable: the PACKAGE got clicks, the FIRST MINUTE lost them.
 - Lesson for 003: the fix is the first 60 s, not the thumbnail.
+
+## Day 5 retention (AVD 1:54 = 16.6%)
+Same shape as day 2: ~54% at 0:20, ~33% at 0:40, ~25% at 1:10, ~20% at 1:50, ~16% at 3:48, ~13% at 7:35, 5.9% at the end.
+- The early drop did not soften as home-page traffic grew → it is the opening itself, not only the shout-out audience.
+- Small BUMP at ~7:00–7:15 = Chapter 5 "The alternative" (the fix): viewers jump/rewind via chapters to the SOLUTION.
+  → For 003: promise the payoff early (one line in the first 20 s) and get to it sooner; chapters are used.

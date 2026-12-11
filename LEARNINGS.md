@@ -107,3 +107,7 @@ New lesson → one line here under its topic (newest wins) + the detail at the t
 - Owner's Windows PC (no admin, no git): `pip install --user imageio-ffmpeg faster-whisper opencv-python-headless pillow`;
   feed faster-whisper numpy audio from ffmpeg; fetch repos as zipball, commit via the GitHub API.
 - DeepFilterNet needs a torchaudio shim and weights from raw.githubusercontent.com.
+
+## 2026-12-11 · 002 day-5 retention: the solution chapter gets a re-watch bump
+- Viewers skip/rewind to the "what's the fix" chapter (7:00). Promise the payoff in the first 20 s and reach it
+  earlier; keep chapters (they are used). The opening drop (~half gone by 0:20) is confirmed with mostly YouTube traffic.
