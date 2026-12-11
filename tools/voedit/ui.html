@@ -21,6 +21,7 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
 .mk-row{display:flex;gap:8px;align-items:center;padding:3px 12px;border-bottom:1px solid #1f1c18}.mk-row:hover{background:#1c1915}
 .mk-row .k{font-weight:700;width:62px}.mk-row .k.repeat{color:#e8892c}.mk-row .k.silence{color:#5b9bd5}.mk-row .t{color:var(--dim);width:128px;font-family:ui-monospace,monospace}.mk-row .n{flex:1}
 .w.mk{box-shadow:inset 0 -3px #e8892c}
+.w.mv,.sil.mv{background:#2c2142;color:#d6c4ff;border-bottom:2px solid #9a6bff}.w.mvto{border-left:3px solid #9a6bff;padding-left:3px}body.moving #tr .w,body.moving #tr .sil{cursor:crosshair}
 .w.note::before,.w.notedone::before{content:"📝";font-size:12px;margin-right:2px}.w.note{background:#3a3016}.w.notedone{opacity:.7}.sil.mk{border-color:#5b9bd5;color:#5b9bd5}
 </style></head><body>
 <header>
@@ -28,6 +29,7 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
   <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
   <span class="sp"></span>
   <span>Silences over <input id="over" value="1.0">s → <input id="to" value="0.45">s</span><button id="trim">Trim all</button>
+  <button id="dmove" title="shift the selection to another place (M); Alt+←/→ nudges it by a word">⇄ Move</button><button id="movesbtn">Moves</button>
   <button id="dcut">✂ Cut selection</button><button id="dkeep">🛡 Keep silence</button><button id="drest">Restore</button>
   <button id="addnote" title="pin a note for the video edit at the playhead (N)">📝 Note</button><button id="notesbtn">Notes</button>
   <button id="saveround"title="save this round as a version">💾 Save round</button><button id="hist">History</button>
@@ -35,8 +37,12 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
   <button id="follow" class="on">Follow</button><button id="export">Export WAV</button><span id="msg"></span>
 </header>
 <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
-<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>N</b> pin a note for the video edit · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
-<div id="notebar" style="display:none;background:#2a2314;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
+<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>M</b> move the selection elsewhere · <b>Alt+←/→</b> nudge it a word · <b>N</b> pin a note for the video edit · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
+<div id="movebar" style="display:none;background:#241a38;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
+  <span id="movewhat" style="color:#d6c4ff;flex:1"></span>
+  <button id="mvstart">To the start</button><button id="mvend">To the end</button><button id="mvcancel">Cancel (Esc)</button></div>
+<div id="movesbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
+<div id="notebar"style="display:none;background:#2a2314;padding:6px 12px;font:13px system-ui;border-top:1px solid #000;gap:8px;align-items:center">
   <span id="notewhere" style="color:#c9a24b;white-space:nowrap"></span>
   <input id="notetext" style="flex:1;width:auto" placeholder="What should happen in the video edit here? (type or dictate, Enter saves, Esc cancels)">
   <button id="notesave">Save note</button><button id="notecancel">Cancel</button></div>
@@ -74,14 +80,56 @@ async function commit(mut,label){
   mut(); edl.cuts=merge(edl.cuts); edl.keep=merge(edl.keep); await save(); if(label)say(label);
 }
 async function save(){
-  const r=await api('/api/edl',{base:edl.rev,cuts:edl.cuts,keep:edl.keep,marks:edl.marks||[]});
+  const r=await api('/api/edl',{base:edl.rev,cuts:edl.cuts,keep:edl.keep,marks:edl.marks||[],moves:edl.moves||[]});
   if(r.s===409){edl=r.j;say('Edited elsewhere - reloaded')} else edl=r.j;
   edl.marks=edl.marks||[]; renderTr(); renderMarks(); draw();
 }
 
+// ---------------- moves: shift a part of the voiceover to another place
+let moveMode=null;
+const words_in=(a,b)=>W.filter(w=>(w.t0+w.t1)/2>=a&&(w.t0+w.t1)/2<=b).map(w=>w.w).join(' ');
+function startMove(){const s=sel;if(!s){say('Select the words to move first');return}
+  moveMode={a:s[0],b:s[1]};document.body.classList.add('moving');$('movebar').style.display='flex';
+  const t=words_in(s[0],s[1]);$('movewhat').textContent='⇄ Moving “'+(t.length>70?t.slice(0,70)+'…':t)+'” ('+(s[1]-s[0]).toFixed(1)+'s) — click the word it should go BEFORE · Shift+click = AFTER it'}
+function endMove(){moveMode=null;document.body.classList.remove('moving');$('movebar').style.display='none'}
+async function placeMove(to,how,it){const m=moveMode;if(to>=m.a-0.001&&to<=m.b+0.001){say('That is inside the part being moved — pick somewhere else');return}
+  const t=words_in(m.a,m.b);endMove();await commit(()=>{edl.moves=edl.moves||[];edl.moves.push({id:Math.max(0,...edl.moves.map(x=>x.id))+1,a:m.a,b:m.b,to})},'');
+  say('Moved “'+t.slice(0,40)+'” '+how+' '+fmt(to)+' · edit time now '+fmt(edPos(m.a)));renderMoves()}
+function moveAt(s){return (edl.moves||[]).find(m=>Math.abs(m.a-s[0])<0.02&&Math.abs(m.b-s[1])<0.02)}
+function nudge(dir){const s=sel;if(!s){say('Select words first');return}
+  const ws=items.filter(i=>i.k==='w'),ex=moveAt(s);
+  if(ex){const k=ws.findIndex(w=>w.a>=ex.to-0.01),cur=k<0?ws.length:k;const nk=Math.max(0,Math.min(ws.length,cur+dir));const nt=nk>=ws.length?P.dur:ws[nk].a;
+    if(nt>=s[0]-0.001&&nt<=s[1]+0.001){say('Cannot nudge into itself');return}commit(()=>{ex.to=nt},'');say('Nudged '+(dir<0?'earlier':'later')+' → before '+fmt(nt)+' · edit '+fmt(edPos(s[0])));return}
+  let to;if(dir<0){const p=[...ws].reverse().find(w=>w.b<=s[0]+0.001);if(!p){say('Already at the start');return}to=p.a}
+  else{const q=ws.find(w=>w.a>=s[1]-0.001);if(!q){say('Already at the end');return}to=q.b}
+  commit(()=>{edl.moves=edl.moves||[];edl.moves.push({id:Math.max(0,...edl.moves.map(x=>x.id))+1,a:s[0],b:s[1],to})},'');say('Nudged '+(dir<0?'earlier':'later')+' · edit '+fmt(edPos(s[0])))}
+function renderMoves(){$('movesbtn').textContent='Moves ('+(edl.moves||[]).length+')';const box=$('movesbox');if(box.style.display!=='block')return;
+  const ms=edl.moves||[];box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Moved parts</b> <span style="color:#8f8b84">the transcript stays in recording order; playback and export follow the new order. Undo puts a part back.</span></div>'+
+   (ms.length?ms.map(m=>'<div class="mk-row"><span class="t" style="width:150px">src '+fmt(m.a)+' → before '+fmt(m.to)+'</span><span class="n">'+words_in(m.a,m.b).replace(/</g,'&lt;')+' <span style="color:#8f8b84">('+(m.b-m.a).toFixed(1)+'s, now at edit '+fmt(edPos(m.a))+')</span></span><button onclick="goMove('+m.id+')">Go</button><button onclick="unMove('+m.id+')">Undo move</button></div>').join(''):'<div class="mk-row">No moves yet. Select words, press M, then click where they should go.</div>')}
+function goMove(id){const m=edl.moves.find(x=>x.id===id);au.currentTime=Math.max(0,m.a-0.3);sel=[m.a,m.b];const s=view.t1-view.t0;view.t0=Math.max(0,m.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();paintTr();draw();upState()}
+function unMove(id){commit(()=>{edl.moves=edl.moves.filter(m=>m.id!==id)},'Move undone');renderMoves()}
+$('dmove').onclick=startMove;$('mvcancel').onclick=endMove;$('mvstart').onclick=()=>placeMove(0,'to the start');$('mvend').onclick=()=>placeMove(P.dur,'to the end');
+$('movesbtn').onclick=()=>{const b=$('movesbox');b.style.display=b.style.display==='block'?'none':'block';renderMoves()};
+
 // ---------------- notes: "at this point do X in the video edit" (Claude reminds you and does them)
 let notes=[],noteT=0;
-const edT=t=>t-edl.cuts.reduce((s,c)=>s+Math.max(0,Math.min(t,c.b)-c.a),0);
+// ---------------- arrangement (cuts + moved chunks) -> ordered source pieces (same algorithm as voedit.py arrange())
+let plan=[],planKey='',curIdx=-1;
+function arrange(cuts,moves,dur){
+  let L=[],t=0;for(const c of [...cuts].sort((x,y)=>x.a-y.a)){if(c.a>t)L.push([t,c.a]);t=Math.max(t,c.b)}if(t<dur)L.push([t,dur]);
+  for(const m of moves){if(m.to>=m.a-1e-6&&m.to<=m.b+1e-6)continue;const chunk=[];let N=[];
+    for(const s of L){if(s[0]<m.a)N.push([s[0],Math.min(s[1],m.a)]);const lo=Math.max(s[0],m.a),hi=Math.min(s[1],m.b);if(hi>lo)chunk.push([lo,hi]);if(s[1]>m.b)N.push([Math.max(s[0],m.b),s[1]])}
+    N=N.filter(s=>s[1]-s[0]>1e-6);let i=N.findIndex(s=>s[0]<m.to&&m.to<s[1]);
+    if(i>=0){N.splice(i,1,[N[i][0],m.to],[m.to,N[i][1]]);i++}
+    else{let best=-1;N.forEach((s,k)=>{if(s[0]>=m.to-1e-9&&(best<0||s[0]<N[best][0]))best=k});i=best<0?N.length:best}
+    L=[...N.slice(0,i),...chunk,...N.slice(i)]}
+  const o=[];for(const s of L){const l=o[o.length-1];if(l&&Math.abs(l[1]-s[0])<1e-6)l[1]=s[1];else o.push([...s])}return o}
+function getPlan(){const mv=edl.moves||[];const k=edl.cuts.length+':'+mv.length+':'+edl.cuts.reduce((s,c)=>s+c.a+c.b,0)+':'+mv.reduce((s,m)=>s+m.a+m.b+m.to,0);
+  if(k!==planKey){planKey=k;plan=arrange(edl.cuts,mv,P.dur);curIdx=-1}return plan}
+function edPos(t){const pl=getPlan();let pos=0;for(const s of pl){if(t>=s[0]&&t<s[1])return pos+t-s[0];pos+=s[1]-s[0]}
+  let p=0,best=null;for(const s of pl){if(s[0]>=t&&(!best||s[0]<best[0]))best=[s[0],p];p+=s[1]-s[0]}return best?best[1]:pos}
+const edTotal=()=>getPlan().reduce((s,x)=>s+x[1]-x[0],0);
+const edT=t=>edPos(t);
 function openNote(){noteT=sel?sel[0]:au.currentTime;$('notewhere').textContent='📝 at '+fmt(noteT)+' (edit '+fmt(edT(noteT))+')';
   $('notebar').style.display='flex';$('notetext').value='';$('notetext').focus()}
 async function saveNote(){const t=$('notetext').value.trim();if(!t)return;const r=await api('/api/note',{op:'add',t:noteT,text:t});notes=r.j;$('notebar').style.display='none';noteChanged();say('Note pinned')}
@@ -134,7 +182,7 @@ function renderTr(){
     if(it.k==='w'){const w=W[it.i];h.push(`<span class="w" data-n="${n}">${w.w}</span> `)}
     else{const d=it.b-it.a;h.push(`<span class="sil" data-n="${n}">${d.toFixed(1)}s</span> `)}
   }
-  $('tr').innerHTML=h.join(''); paintTr();
+  $('tr').innerHTML=h.join(''); paintTr(); renderMoves();
 }
 function paintTr(){
   const els=$('tr').children, ct=au.currentTime||0;
@@ -142,6 +190,7 @@ function paintTr(){
     const f=cutFrac(it.a,it.b); if(f>0.6)c+=' cut';
     if(it.k==='sil'){if(isKept(it.a,it.b))c+=' keep';else if(it.b-it.a>=parseFloat($('over').value)&&f<0.6)c+=' long'}
     if(sel&&it.b>sel[0]&&it.a<sel[1])c+=' sel';
+    for(const m of edl.moves||[]){if(it.a>=m.a-0.01&&it.b<=m.b+0.01)c+=' mv';if(it.k==='w'&&m.to>=it.a-0.005&&m.to<it.a+0.02)c+=' mvto'}
     if((edl.marks||[]).some(k=>k.a<it.b&&k.b>it.a))c+=' mk';
     if(it.k==='w'&&notes.some(nt=>nt.t>=it.a-0.05&&nt.t<it.b+0.05))c+=notes.some(nt=>!nt.done&&nt.t>=it.a-0.05&&nt.t<it.b+0.05)?' note':' notedone';
     if(ct>=it.a&&ct<it.b&&it.k==='w')c+=' cur'; e.className=c;});
@@ -149,6 +198,7 @@ function paintTr(){
 function itemAt(t){return items.findIndex(it=>t>=it.a&&t<it.b)}
 const trEl=$('tr');
 trEl.addEventListener('mousedown',e=>{const el=e.target.closest('[data-n]');if(!el)return;const n=+el.dataset.n,it=items[n];
+  if(moveMode){e.preventDefault();placeMove(e.shiftKey?it.b:it.a,e.shiftKey?'after':'before',it);return}
   if(e.shiftKey&&anchor!=null){setSel(anchor,n)}else{anchor=n;setSel(n,n);au.currentTime=it.a;dragSel=n}
   paintTr();upState()});
 trEl.addEventListener('mouseover',e=>{if(dragSel==null)return;const el=e.target.closest('[data-n]');if(el){setSel(dragSel,+el.dataset.n);paintTr()}});
@@ -169,6 +219,8 @@ async function fetchPeaks(){
 function drawWave(c,pk,t0,t1,bars){
   const x=fit(c),w=c.width,h=c.height,mid=h/2;x.clearRect(0,0,w,h);const X=t=>(t-t0)/(t1-t0)*w;
   for(const k of edl.keep){x.fillStyle='rgba(94,156,106,.22)';x.fillRect(X(k.a),0,X(k.b)-X(k.a),h)}
+  for(const m of edl.moves||[]){x.fillStyle='rgba(154,107,255,.30)';x.fillRect(X(m.a),0,Math.max(1,X(m.b)-X(m.a)),h);
+    const px=X(m.to);x.fillStyle='#9a6bff';x.fillRect(px-1,0,2,h);x.beginPath();x.moveTo(px-7,h);x.lineTo(px+7,h);x.lineTo(px,h-11);x.fill()}
   for(const k of edl.cuts){x.fillStyle='rgba(200,50,30,.35)';x.fillRect(X(k.a),0,Math.max(1,X(k.b)-X(k.a)),h)}
   for(const k of (edl.marks||[])){x.fillStyle=k.kind==='silence'?'rgba(91,155,213,.45)':'rgba(232,137,44,.45)';x.fillRect(X(k.a),h*0.55,Math.max(1,X(k.b)-X(k.a)),h*0.45)}
   for(const n of notes){const px=X(n.t);if(px<-5||px>w+5)continue;x.fillStyle=n.done?'#6b6558':'#ffd24a';x.fillRect(px,0,2,h*0.5);x.beginPath();x.moveTo(px,0);x.lineTo(px+12,5);x.lineTo(px,10);x.fill()}
@@ -199,12 +251,16 @@ mc.addEventListener('wheel',e=>{e.preventDefault();const s=view.t1-view.t0;
 
 // ---------------- playback (skips cuts live)
 function tick(){
-  if(P){const t=au.currentTime,c=inCuts(t);
-    if(c&&!au.paused){au.currentTime=c.b+0.001}
+  if(P){const t=au.currentTime,pl=getPlan();
+    if(!au.paused){
+      const cs=curIdx>=0?pl[curIdx]:null;
+      if(cs&&t>=cs[0]-0.06&&t<cs[1]){/* inside the current piece */}
+      else if(cs&&t>=cs[1]&&t<cs[1]+0.25&&curIdx+1<pl.length){curIdx++;au.currentTime=pl[curIdx][0]}   // piece ended: go to the next one in the arrangement
+      else{let i=pl.findIndex(s=>t>=s[0]&&t<s[1]);
+        if(i<0){let b=-1;pl.forEach((s,k)=>{if(s[0]>=t&&(b<0||s[0]<pl[b][0]))b=k});if(b>=0){i=b;au.currentTime=pl[b][0]+0.001}}
+        curIdx=i}}
     if(follow&&!au.paused){const s=view.t1-view.t0;if(t>view.t1-s*.1||t<view.t0){view.t0=Math.max(0,t-s*.15);view.t1=view.t0+s;fetchPeaks()}}
-    let removed=0;for(const k of edl.cuts){removed+=Math.max(0,Math.min(t,k.b)-k.a)}
-    const total=edl.cuts.reduce((s,k)=>s+k.b-k.a,0);
-    $('time').textContent=`${fmt(t)}  ·  edit ${fmt(t-removed)} / ${fmt(P.dur-total)}`;
+    $('time').textContent=`${fmt(t)}  ·  edit ${fmt(edPos(t))} / ${fmt(edTotal())}`;
     paintTr();draw();
     if(!au.paused){const n=itemAt(t),el=trEl.children[n];if(follow&&el){const r=el.getBoundingClientRect(),h=trEl.getBoundingClientRect();if(r.top<h.top+40||r.bottom>h.bottom-60)trEl.scrollTop+=r.top-h.top-h.height/3}}}
   requestAnimationFrame(tick);
@@ -228,13 +284,16 @@ async function trimAll(){
   // refine with the server's energy-based export snapping happens at export time
 }
 $('dcut').onclick=doCut;$('drest').onclick=doRestore;$('dkeep').onclick=doKeep;$('trim').onclick=trimAll;
-$('undo').onclick=async()=>{if(!undo.length)return;redo.push(JSON.stringify(edl));const e=JSON.parse(undo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];await save()};
-$('redo').onclick=async()=>{if(!redo.length)return;undo.push(JSON.stringify(edl));const e=JSON.parse(redo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];await save()};
+$('undo').onclick=async()=>{if(!undo.length)return;redo.push(JSON.stringify(edl));const e=JSON.parse(undo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];edl.moves=e.moves||[];await save()};
+$('redo').onclick=async()=>{if(!redo.length)return;undo.push(JSON.stringify(edl));const e=JSON.parse(redo.pop());edl.cuts=e.cuts;edl.keep=e.keep;edl.marks=e.marks||[];edl.moves=e.moves||[];await save()};
 $('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow)};
 $('over').oninput=paintTr;
 $('export').onclick=async()=>{say('Exporting...');const r=await api('/api/export',{});say(`Exported ${fmt(r.j.duration)} (from ${fmt(r.j.source)}) -> ${r.j.out}`)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();$('play').click()}
+  else if(e.key==='Escape'&&moveMode)endMove();
+  else if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();nudge(e.key==='ArrowLeft'?-1:1)}
+  else if(e.key==='m'||e.key==='M'){e.preventDefault();moveMode?endMove():startMove()}
   else if(e.key==='n'||e.key==='N'){e.preventDefault();openNote()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();doCut()}
   else if(e.key==='a'||e.key==='A'){const i=markAtPlayhead();if(i>=0)acceptMark(i)}else if(e.key==='x'||e.key==='X'){const i=markAtPlayhead();if(i>=0)dismissMark(i)}
