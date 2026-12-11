@@ -32,10 +32,22 @@ voedit.py silences <dir> --min 0.8      # real silences (energy based), protecte
 voedit.py trim    <dir> --over 1.0 --to 0.45
 voedit.py marks   <dir> file.json       # SUGGEST cuts [{a,b,kind:"repeat"|"silence",note}]: shown orange/blue on the waveform
                                         # and in a list (Go / Accept / dismiss, Accept all). Nothing is cut until he accepts.
+voedit.py update  <dir> [out.wav]       # "update the timeline" (only when the owner asks): saves the round as a version,
+                                        # exports the edited audio + map.json, writes CHANGES.txt (what was cut / restored, with the words)
+voedit.py history <dir>                 # saved versions (auto-saved before bulk actions and every 10 min; max 30, oldest auto ones drop first)
+voedit.py snapshot <dir> [label] | restore <dir> ID | restore-kind <dir> silences|repeat|all
+voedit.py forget  <dir> --yes           # delete the versions: ask the owner ONCE, when the final voiceover is locked
 voedit.py export  <dir> out.wav         # + out.map.json (source time -> edited time, for syncing pictures)
 ```
 The browser picks up Claude's edits within a second ("Updated from Claude"); Claude sees the owner's selection
 through `where`. Both write the same `edl.json` (revision-checked, so nothing is silently overwritten).
+
+## History and restore
+Every cut remembers its kind (`silence`, `trim`, `repeat`, `user`), so **Restore silences** (button / `restore-kind silences`)
+puts back exactly the silences that were cut and leaves the rest. **Restore all** puts back everything. **History** lists the
+saved versions with *Restore this*; restoring always saves the current state first. **Save round** names a version.
+Versions are light (cut lists only, the audio is never changed) and are deleted with `forget --yes` once the voiceover is final.
+**Never run test commands on the owner's live project folder**: copy the folder (hard-link audio.wav) and test there.
 
 ## How the cuts are made carefully
 - **Word times are tightened to the real sound.** Whisper stretches words across pauses and sometimes squeezes a
