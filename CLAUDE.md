@@ -61,6 +61,8 @@ The owner only states what is DIFFERENT for a video (brief.md); every rule below
 - Only when the owner asks: never cut his voice on your own initiative, keep the silences he protects, tell him
   what was cut. Project folders hold his media: never commit them.
 
+- **Notes for the video edit:** the owner pins notes to points of the VO (N key, or dictated). At the START of any video-edit work run `voedit.py notes <dir>`, remind him of each open note when the edit reaches it, carry out the ones he instructs, then `note-done <dir> ID --how "..."`. Never drop a note silently. Details in tools/voedit/README.md.
+
 ## Tools & paths
 - **Filmit MCP** drives AE + Premiere: 50 actions/day; batch (`pr_applyEditPlan`, `setKeyframes`) or write one builder .jsx.
   Can't run raw ExtendScript or save AE projects. **vidIQ** for YouTube research/analytics. ffmpeg/Remotion in the cloud.
