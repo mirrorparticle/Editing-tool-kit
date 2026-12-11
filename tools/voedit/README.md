@@ -42,6 +42,16 @@ voedit.py export  <dir> out.wav         # + out.map.json (source time -> edited 
 The browser picks up Claude's edits within a second ("Updated from Claude"); Claude sees the owner's selection
 through `where`. Both write the same `edl.json` (revision-checked, so nothing is silently overwritten).
 
+## Notes for the video edit ("at this point, do X")
+The owner pins notes to points of the voiceover (press **N** in the editor, or the 📝 button; the box takes typing or
+dictation) and Claude can pin them from chat: `voedit.py note <dir> "phrase"|playhead|SEC "what to do"`. Notes are stored
+in `notes.json`, tied to the words (they survive re-cutting) and shown on the waveform (gold flags), in the transcript (📝)
+and in the Notes list, with the time in the **edited** voiceover (it follows the cuts, and `update` re-prints it).
+**Claude's job during the video edit:** run `voedit.py notes <dir>` FIRST, remind the owner of every open note when the
+edit reaches it (say the edited time and the words), do the ones he instructs (he directs, Claude implements in the
+shot list / sequence), then `note-done <dir> ID --how "what was done"`. Never drop a note silently; `note-reopen` if a
+change is undone. Notes stay with the project folder (never in the repo).
+
 ## History and restore
 Every cut remembers its kind (`silence`, `trim`, `repeat`, `user`), so **Restore silences** (button / `restore-kind silences`)
 puts back exactly the silences that were cut and leaves the rest. **Restore all** puts back everything. **History** lists the
