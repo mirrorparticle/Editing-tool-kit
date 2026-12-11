@@ -698,6 +698,9 @@ def do_update(d, out=None, gap_min=0.35):
                "moves": len(edl["moves"]), "words": len(ew), "pauses": len(sil), "longest_pause": max([s["len"] for s in sil], default=0),
                "clipped": [{"w": w["w"], "t": w["t0"]} for w in partial], "open_notes": len(notes), "silences": sil[:200],
                "changes": rep, "folder": ud}
+    for dest in jload(P(d, "project.json"), {}).get("publish", []):      # e.g. the copy the video build reads
+        try: shutil.copy2(out, dest); shutil.copy2(os.path.splitext(out)[0] + ".map.json", os.path.splitext(dest)[0] + ".map.json"); summary.setdefault("published", []).append(dest)
+        except Exception as ex: summary.setdefault("publish_errors", []).append(f"{dest}: {ex}")
     jsave(P(ud, "summary.json"), summary); return summary
 
 def cmd_update(a):
