@@ -16,6 +16,8 @@ Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
   python voedit.py silences <dir> [--min 0.8]
   python voedit.py trim  <dir> --over 1.0 --to 0.45     shorten long real silences, skips protected ones
   python voedit.py marks <dir> file.json|(none=clear)   suggest cuts (repeat/silence); the owner accepts them in the UI
+  python voedit.py move  <dir> selection|A-B|"phrase" start|end|SEC|word:N|"phrase" [--after]   shift a chunk to another place
+  python voedit.py moves <dir> | unmove <dir> ID (0 = all)
   python voedit.py note  <dir> playhead|SEC|word:N|"phrase" "text"   pin a note for the VIDEO edit at that point
   python voedit.py notes <dir> [--all]            open notes in order, with edited-VO time + words; note-done/reopen/del/edit ID
   python voedit.py update <dir> [out.wav]        "update the timeline": snapshot the round, export edited audio + map, write CHANGES.txt
@@ -47,7 +49,55 @@ def jsave(path, obj):
 
 def load_edl(d):
     e = jload(P(d, "edl.json"), {"rev": 0, "cuts": [], "keep": []})
-    e.setdefault("cuts", []); e.setdefault("keep", []); e.setdefault("rev", 0); e.setdefault("marks", []); return e
+    e.setdefault("cuts", []); e.setdefault("keep", []); e.setdefault("rev", 0); e.setdefault("marks", []); e.setdefault("moves", []); return e
+
+# ------------------------------------------------------------------ arrangement: cuts + moved chunks -> ordered source pieces
+def arrange(cuts, moves, dur):
+    """ordered list of source pieces [a,b] that make the edited voiceover.
+    moves = [{a,b,to}]: the chunk [a,b] is lifted out and played right before the material at source time `to`."""
+    L, t = [], 0.0
+    for c in sorted(cuts, key=lambda c: c["a"]):
+        if c["a"] > t: L.append([t, c["a"]])
+        t = max(t, c["b"])
+    if t < dur: L.append([t, dur])
+    for m in moves:
+        if m["a"] - 1e-6 <= m["to"] <= m["b"] + 1e-6: continue
+        chunk, N = [], []
+        for s in L:
+            if s[0] < m["a"]: N.append([s[0], min(s[1], m["a"])])
+            lo, hi = max(s[0], m["a"]), min(s[1], m["b"])
+            if hi > lo: chunk.append([lo, hi])
+            if s[1] > m["b"]: N.append([max(s[0], m["b"]), s[1]])
+        N = [s for s in N if s[1] - s[0] > 1e-6]
+        i = next((k for k, s in enumerate(N) if s[0] < m["to"] < s[1]), None)
+        if i is not None: N[i:i + 1] = [[N[i][0], m["to"]], [m["to"], N[i][1]]]; i += 1
+        else:
+            after = [k for k, s in enumerate(N) if s[0] >= m["to"] - 1e-9]
+            i = min(after, key=lambda k: N[k][0]) if after else len(N)
+        L = N[:i] + chunk + N[i:]
+    out = []
+    for s in L:
+        if out and abs(out[-1][1] - s[0]) < 1e-6: out[-1][1] = s[1]
+        else: out.append(list(s))
+    return out
+
+def wav_dur(d):
+    with wave.open(P(d, "audio.wav"), "rb") as w: return w.getnframes() / w.getframerate()
+
+def plan_for(d):
+    e = load_edl(d); return arrange(e["cuts"], e["moves"], wav_dur(d))
+
+def edit_pos(plan, t):
+    """source time -> time in the edited voiceover (a point inside a cut maps to the next piece in source order)"""
+    pos = 0.0
+    for a, b in plan:
+        if a <= t < b: return pos + t - a
+        pos += b - a
+    p, best = 0.0, None
+    for a, b in plan:
+        if a >= t and (best is None or a < best[0]): best = (a, p)
+        p += b - a
+    return best[1] if best else pos
 
 def merge(rs, eps=0.002):
     rs = sorted(({"a": float(r["a"]), "b": float(r["b"]), "why": r.get("why", "")} for r in rs if r["b"] - r["a"] > 1e-4), key=lambda r: r["a"])
@@ -111,11 +161,11 @@ def removed_s(edl): return sum(c["b"] - c["a"] for c in edl["cuts"])
 
 def take_snapshot(d, label="", auto=False):
     e = load_edl(d); snaps = list_snaps(d); last = snaps[-1] if snaps else None
-    same = last and last["edl"]["cuts"] == e["cuts"] and last["edl"]["keep"] == e["keep"] and last["edl"].get("marks") == e["marks"]
+    same = last and last["edl"]["cuts"] == e["cuts"] and last["edl"]["keep"] == e["keep"] and last["edl"].get("marks") == e["marks"] and last["edl"].get("moves", []) == e["moves"]
     if same and auto: return last
     sid = (last["id"] + 1) if last else 1
     s = {"id": sid, "time": time.time(), "label": label, "auto": auto, "removed": round(removed_s(e), 2),
-         "edl": {"cuts": e["cuts"], "keep": e["keep"], "marks": e["marks"]}}
+         "edl": {"cuts": e["cuts"], "keep": e["keep"], "marks": e["marks"], "moves": e["moves"]}}
     jsave(os.path.join(snap_dir(d), f"{sid:04d}.json"), s)
     snaps.append(s)
     while len(snaps) > SNAP_MAX:                      # keep it light: drop old automatic ones first
@@ -128,6 +178,7 @@ def restore_snapshot(d, sid):
     if not s: raise SystemExit(f"no snapshot {sid}")
     take_snapshot(d, f"before restoring #{sid}", auto=True)
     e = load_edl(d); e["cuts"], e["keep"], e["marks"] = s["edl"]["cuts"], s["edl"]["keep"], s["edl"].get("marks", [])
+    e["moves"] = s["edl"].get("moves", [])
     return save_edl(d, e)
 
 def restore_kinds(d, kinds, everything=False):
@@ -153,6 +204,12 @@ def changes_report(d, base):
     add, back = diff_ranges(e["cuts"], prev), diff_ranges(prev, e["cuts"])
     lines = [f"Changes since {'the last update (#%d)' % base['id'] if base else 'the start'}: "
              f"{len(add)} cuts added ({sum(r['b'] - r['a'] for r in add):.1f}s), {len(back)} restored ({sum(r['b'] - r['a'] for r in back):.1f}s)", ""]
+    pm = {m["id"]: m for m in (base["edl"].get("moves", []) if base else [])}
+    for m in e["moves"]:
+        if m["id"] not in pm or pm[m["id"]] != m:
+            lines.append(f"MOVED     {fmt_t(m['a'])}-{fmt_t(m['b'])} ({m['b'] - m['a']:.1f}s) to before {fmt_t(m['to'])}: \"{words_in(words, m['a'], m['b'])}\"")
+    for i in pm:
+        if i not in [m["id"] for m in e["moves"]]: lines.append(f"MOVE UNDONE #{i}")
     for tag, rs in (("CUT", add), ("RESTORED", back)):
         for r in sorted(rs, key=lambda r: r["a"]):
             t = words_in(words, r["a"], r["b"])
@@ -263,11 +320,9 @@ def gaps(words, au, min_gap=SIL_MIN):
 def render(d, out, fade=0.008):
     au = Audio(P(d, "audio.wav")); words = jload(P(d, "words.json"), []); edl = load_edl(d)
     cuts = snap_cuts(au, edl["cuts"], words)
-    keep, t = [], 0.0
-    for c in cuts:
-        if c["a"] > t: keep.append((t, c["a"]))
-        t = max(t, c["b"])
-    if t < au.dur: keep.append((t, au.dur))
+    qp = lambda x: au.quiet_point(x, x - 0.12, x + 0.12) if 0 < x < au.dur else x
+    moves = [{**m, "a": qp(m["a"]), "b": qp(m["b"]), "to": qp(m["to"])} for m in edl["moves"]]
+    keep = [tuple(s) for s in arrange(cuts, moves, au.dur)]
     pieces, mapping, pos = [], [], 0.0
     nf = int(fade * au.sr)
     for (a, b) in keep:
@@ -281,7 +336,7 @@ def render(d, out, fade=0.008):
     with wave.open(out, "wb") as w:
         w.setnchannels(au.ch); w.setsampwidth(2); w.setframerate(au.sr)
         w.writeframes(np.clip(y, -32768, 32767).astype("<i2").tobytes())
-    jsave(os.path.splitext(out)[0] + ".map.json", {"duration": pos, "source_duration": au.dur, "segments": mapping,
+    jsave(os.path.splitext(out)[0] + ".map.json", {"duration": pos, "source_duration": au.dur, "segments": mapping, "moves": edl["moves"],
                                                   "cuts": [{"a": round(c["a"], 4), "b": round(c["b"], 4), "why": c["why"]} for c in cuts]})
     return pos, au.dur, len(cuts)
 
@@ -350,6 +405,7 @@ def make_handler(S):
                     if int(b.get("base", -1)) != cur["rev"]: return self.send(409, cur)
                     sn = list_snaps(S.d)                      # automatic safety snapshot of the state BEFORE this change, every 10 min
                     if not sn or time.time() - sn[-1]["time"] > 600: take_snapshot(S.d, "auto", auto=True)
+                    cur["moves"] = b.get("moves", cur.get("moves", []))
                     cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]; cur["marks"] = b.get("marks", cur.get("marks", []))
                     return self.send(200, save_edl(S.d, cur))
                 if u.path == "/api/note": return self.send(200, note_op(S.d, b))
@@ -490,17 +546,66 @@ def resolve_where(d, where):
     if not h: raise SystemExit("phrase not found")
     return words[h[0][0]]["t0"]
 
+def resolve_range(d, what):
+    """'selection' | 'A-B' seconds | phrase -> (a, b); a phrase takes half of the pauses around it so the delivery stays natural"""
+    words = jload(P(d, "words.json"), [])
+    if what == "selection":
+        st = jload(P(d, "ui_state.json"), None)
+        if not st or not st.get("sel"): raise SystemExit("nothing selected in the editor")
+        return tuple(st["sel"])
+    m = re.fullmatch(r"([\d.]+)-([\d.]+)", what)
+    if m: return float(m.group(1)), float(m.group(2))
+    h = find_phrase(words, what)
+    if not h: raise SystemExit("phrase not found")
+    i, j = h[0]
+    a = (words[i - 1]["t1"] + words[i]["t0"]) / 2 if i > 0 else words[i]["t0"]
+    b = (words[j]["t1"] + words[j + 1]["t0"]) / 2 if j + 1 < len(words) else words[j]["t1"]
+    return a, b
+
+def add_move(d, a, b, to):
+    e = load_edl(d)
+    if a - 1e-6 <= to <= b + 1e-6: raise SystemExit("destination is inside the chunk being moved")
+    mid = max([m["id"] for m in e["moves"]], default=0) + 1
+    e["moves"].append({"id": mid, "a": round(a, 3), "b": round(b, 3), "to": round(to, 3)}); save_edl(d, e); return mid
+
+def cmd_move(a):
+    take_snapshot(a.dir, "before move", auto=True)
+    words = jload(P(a.dir, "words.json"), []); x, y = resolve_range(a.dir, a.what)
+    if a.where == "start": to = 0.0
+    elif a.where == "end": to = wav_dur(a.dir)
+    elif a.where.startswith("word:"):
+        w = words[int(a.where[5:])]; to = w["t1"] if a.after else w["t0"]
+    elif re.fullmatch(r"[\d.]+", a.where): to = float(a.where)
+    else:
+        h = find_phrase(words, a.where)
+        if not h: raise SystemExit("destination phrase not found")
+        i, j = h[0]
+        to = (words[j]["t1"] + words[j + 1]["t0"]) / 2 if a.after and j + 1 < len(words) else words[j]["t1"] if a.after else \
+             ((words[i - 1]["t1"] + words[i]["t0"]) / 2 if i > 0 else words[i]["t0"])
+    mid = add_move(a.dir, x, y, to); plan = plan_for(a.dir)
+    print(f"move #{mid}: \"{words_in(words, x, y)}\" ({y - x:.1f}s) now plays before {fmt_t(to)} (edit {fmt_t(edit_pos(plan, x))})")
+
+def cmd_moves(a):
+    words = jload(P(a.dir, "words.json"), []); plan = plan_for(a.dir)
+    for m in load_edl(a.dir)["moves"]:
+        print(f"#{m['id']:<3} {fmt_t(m['a'])}-{fmt_t(m['b'])} ({m['b'] - m['a']:.1f}s) -> before {fmt_t(m['to'])}  edit {fmt_t(edit_pos(plan, m['a']))}  \"{words_in(words, m['a'], m['b'])}\"")
+    if not load_edl(a.dir)["moves"]: print("no moves")
+
+def cmd_unmove(a):
+    take_snapshot(a.dir, "before unmove", auto=True)
+    e = load_edl(a.dir); e["moves"] = [] if a.id == 0 else [m for m in e["moves"] if m["id"] != a.id]; save_edl(a.dir, e); print("moves left:", len(e["moves"]))
+
 def cmd_note(a):
     t = resolve_where(a.dir, a.where); ns = note_op(a.dir, {"op": "add", "t": t, "text": a.text})
     n = next(x for x in ns if abs(x["t"] - round(t, 3)) < 1e-6 and x["text"] == a.text.strip())
     print(f"note #{n['id']} at {fmt_t(t)}  ...{n['ctx']}...  : {n['text']}")
 
 def cmd_notes(a):
-    cuts = load_edl(a.dir)["cuts"]; ns = load_notes(a.dir); shown = 0
+    plan = plan_for(a.dir); ns = load_notes(a.dir); shown = 0
     for n in ns:
         if n["done"] and not a.all: continue
         shown += 1
-        print(f"#{n['id']:<3} {'[done]' if n['done'] else '[open]'}  edit {fmt_t(edited_time(cuts, n['t']))} (source {fmt_t(n['t'])})  ...{n['ctx']}...\n       {n['text']}"
+        print(f"#{n['id']:<3} {'[done]' if n['done'] else '[open]'}  edit {fmt_t(edit_pos(plan, n['t']))} (source {fmt_t(n['t'])})  ...{n['ctx']}...\n       {n['text']}"
               + (f"\n       done: {n['how']}" if n["done"] and n["how"] else ""))
     print(f"{shown} note(s)" + ("" if a.all else " open"))
 
@@ -528,10 +633,10 @@ def cmd_update(a):
     snaps = list_snaps(a.dir); base = next((s for s in reversed(snaps) if s["label"].startswith("update")), None)
     rep = changes_report(a.dir, base); s = take_snapshot(a.dir, "update", False)
     out = a.out or P(a.dir, "voiceover_edited.wav"); dur, src, n = render(a.dir, out)
-    cuts = load_edl(a.dir)["cuts"]
+    plan = plan_for(a.dir)
     opn = [n for n in load_notes(a.dir) if not n["done"]]
     if opn: rep += "\n\nOpen notes (times in the NEW edited voiceover):\n" + "\n".join(
-        f"  #{n['id']} edit {fmt_t(edited_time(cuts, n['t']))}  ...{n['ctx']}...  {n['text']}" for n in opn)
+        f"  #{n['id']} edit {fmt_t(edit_pos(plan, n['t']))}  ...{n['ctx']}...  {n['text']}" for n in opn)
     open(P(a.dir, "CHANGES.txt"), "w", encoding="utf-8").write(rep + f"\n\nExported {out}: {dur:.1f}s from {src:.1f}s ({n} cuts). Snapshot #{s['id']}.\n")
     print(rep); print(f"\nexported {out}  {dur:.1f}s (from {src:.1f}s)  snapshot #{s['id']}  map: {os.path.splitext(out)[0]}.map.json")
 
@@ -573,6 +678,9 @@ def main():
     add("silences", cmd_silences, ("--min", dict(type=float, default=0.8)))
     add("trim", cmd_trim, ("--over", dict(type=float, default=1.0)), ("--to", dict(type=float, default=0.45)))
     add("marks", cmd_marks, ("file", dict(nargs="?")))
+    add("move", cmd_move, ("what", {}), ("where", {}), ("--after", dict(action="store_true")))
+    add("moves", cmd_moves)
+    add("unmove", cmd_unmove, ("id", dict(type=int)))
     add("note", cmd_note, ("where", {}), ("text", {}))
     add("notes", cmd_notes, ("--all", dict(action="store_true")))
     add("note-done", lambda a: cmd_note_op(a, "done"), ("id", dict(type=int)), ("--how", dict(default="")))
