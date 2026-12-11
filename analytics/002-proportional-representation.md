@@ -51,3 +51,15 @@ Same shape as day 2: ~54% at 0:20, ~33% at 0:40, ~25% at 1:10, ~20% at 1:50, ~16
 - The early drop did not soften as home-page traffic grew → it is the opening itself, not only the shout-out audience.
 - Small BUMP at ~7:00–7:15 = Chapter 5 "The alternative" (the fix): viewers jump/rewind via chapters to the SOLUTION.
   → For 003: promise the payoff early (one line in the first 20 s) and get to it sooner; chapters are used.
+
+## Day 5 traffic (vs day 2)
+| Source | Impr. | CTR | Views | AVD |
+|---|---|---|---|---|
+| Total | 14,351 (+2.0k) | 4.1% | 3,330 (+570) | 1:54 |
+| Channel pages | 9,926 | 4.7% | 2,481 (+405) | 1:51 |
+| Browse | 2,409 (+556) | 3.5% (was 3.0) | 629 (+149) | 2:15 |
+| Direct / External / Playlists / Other | - | - / - / 14% / - | 122 / 36 / 26 / 22 | |
+| Suggested | 1,875 | **0.3%** | 9 | 2:02 |
+- Slow trickle (~190 views/day). Browse still alive and its CTR rose (thumbnail test / title).
+- Suggested is the dead channel: shown ~1.9k times beside other videos, almost never clicked.
+- Shorts → long video: "Other YouTube features" 22 views (Related video link) = the Shorts barely send viewers.
