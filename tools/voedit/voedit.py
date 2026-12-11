@@ -25,7 +25,7 @@ Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
   python voedit.py forget <dir> --yes             delete the saved versions (ask the owner ONCE, when the VO is final)
   python voedit.py export <dir> out.wav          renders the edit + out.map.json (source->edited times)
 """
-import argparse, base64, json, os, re, shutil, struct, sys, threading, time, wave
+import argparse, base64, bisect, json, os, re, shutil, struct, sys, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 import numpy as np
@@ -35,7 +35,7 @@ SIL_MIN = 0.30          # gaps shorter than this are not shown as silences
 
 
 # ------------------------------------------------------------------ project files
-def P(d, n): return os.path.join(d, n)
+def P(d, *n): return os.path.join(d, *n)
 
 def jload(path, default):
     try:
@@ -284,12 +284,26 @@ def refine_words(au, words):
     return words, True
 
 
+def snap_edge(au, words, x, spread=0.12):
+    """move an edge to the quietest spot nearby, but never into a word: the search is clamped to the gap the edge sits in.
+    An edge the owner deliberately put inside a word is left exactly where it is."""
+    if not words or not (0 < x < au.dur): return x
+    t0s = [w["t0"] for w in words]
+    k = bisect.bisect_right(t0s, x) - 1                      # last word starting at/before x
+    if k >= 0 and words[k]["t0"] + 0.01 < x < words[k]["t1"] - 0.01: return x
+    lo, hi = x - spread, x + spread
+    if k >= 0 and words[k]["t1"] <= x + 1e-6: lo = max(lo, words[k]["t1"])
+    if k + 1 < len(words): hi = min(hi, words[k + 1]["t0"])
+    if hi <= lo: return x
+    return au.quiet_point(x, lo, hi)
+
+
 def snap_cuts(au, cuts, words, spread=0.12):
-    """move each cut edge to the nearest quiet valley (searching +-spread s), never past a neighbouring cut."""
+    """move each cut edge to the nearest quiet valley (searching +-spread s, inside its gap), never past a neighbouring cut."""
     out = []
     for c in cuts:
-        a = au.quiet_point(c["a"], c["a"] - spread, c["a"] + spread)
-        b = au.quiet_point(c["b"], c["b"] - spread, c["b"] + spread)
+        a = snap_edge(au, words, c["a"], spread)
+        b = snap_edge(au, words, c["b"], spread)
         if b - a > 0.01: out.append({**c, "a": a, "b": b})
     return merge(out)
 
@@ -320,7 +334,7 @@ def gaps(words, au, min_gap=SIL_MIN):
 def render(d, out, fade=0.008):
     au = Audio(P(d, "audio.wav")); words = jload(P(d, "words.json"), []); edl = load_edl(d)
     cuts = snap_cuts(au, edl["cuts"], words)
-    qp = lambda x: au.quiet_point(x, x - 0.12, x + 0.12) if 0 < x < au.dur else x
+    qp = lambda x: snap_edge(au, words, x)
     moves = [{**m, "a": qp(m["a"]), "b": qp(m["b"]), "to": qp(m["to"])} for m in edl["moves"]]
     keep = [tuple(s) for s in arrange(cuts, moves, au.dur)]
     pieces, mapping, pos = [], [], 0.0
@@ -375,6 +389,7 @@ def make_handler(S):
                                        "words": S.words(), "edl": load_edl(S.d), "floor": S.au.floor, "sil_min": SIL_MIN})
             if u.path == "/api/edl": return self.send(200, load_edl(S.d))
             if u.path == "/api/notes": return self.send(200, load_notes(S.d))
+            if u.path == "/api/timeline": return self.send(200, jload(P(S.d, "updated", "summary.json"), {}))
             if u.path == "/api/history":
                 return self.send(200, [{"id": s["id"], "time": s["time"], "label": s["label"], "auto": s["auto"], "removed": s["removed"],
                                         "cuts": len(s["edl"]["cuts"])} for s in reversed(list_snaps(S.d))])
@@ -409,6 +424,7 @@ def make_handler(S):
                     cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]; cur["marks"] = b.get("marks", cur.get("marks", []))
                     return self.send(200, save_edl(S.d, cur))
                 if u.path == "/api/note": return self.send(200, note_op(S.d, b))
+                if u.path == "/api/update": return self.send(200, do_update(S.d))
                 if u.path == "/api/snapshot":
                     s = take_snapshot(S.d, b.get("label", ""), bool(b.get("auto"))); return self.send(200, {"id": s["id"]})
                 if u.path == "/api/restore":
@@ -628,17 +644,66 @@ def cmd_restore_kind(a):
     else: n = restore_kinds(a.dir, SILENCE_KINDS if a.kinds == "silences" else kinds)
     print("restored", n, "cuts")
 
+def edited_words(d, mp):
+    """every spoken word that survives, with its time in the EDITED voiceover (from the exact, snapped segments of the render)"""
+    words = jload(P(d, "words.json"), []); segs = mp["segments"]; out = []
+    for i, w in enumerate(words):
+        m = (w["t0"] + w["t1"]) / 2
+        for s in segs:
+            (a, b), (o0, _) = s["src"], s["out"]
+            if a <= m < b:
+                t0, t1 = max(w["t0"], a), min(w["t1"], b)
+                full = (t1 - t0) / max(1e-6, w["t1"] - w["t0"])
+                out.append({"i": i, "w": w["w"], "t0": round(o0 + t0 - a, 3), "t1": round(o0 + t1 - a, 3), "partial": full < 0.9}); break
+    return sorted(out, key=lambda x: x["t0"])        # moved parts play out of recording order: sort by edited time
+
+def srt_t(t): return f"{int(t // 3600):02}:{int(t % 3600 // 60):02}:{int(t % 60):02},{int(round((t % 1) * 1000)) % 1000:03}"
+
+def do_update(d, out=None, gap_min=0.35):
+    """'update the timeline': version the round, export the edited audio + exact time map, and write the updated transcript,
+    silences, notes and a change report into <dir>/updated/. Returns the summary the panel shows."""
+    snaps = list_snaps(d); base = next((s for s in reversed(snaps) if s["label"].startswith("update")), None)
+    rep = changes_report(d, base); snapd = take_snapshot(d, "update", False)
+    ud = P(d, "updated"); os.makedirs(ud, exist_ok=True)
+    out = out or P(ud, "voiceover_edited.wav"); dur, src, ncuts = render(d, out)
+    mp = jload(os.path.splitext(out)[0] + ".map.json", {"segments": []})
+    ew = edited_words(d, mp); edl = load_edl(d); plan = plan_for(d)
+    # lines: break at a pause >= 0.7s or after sentence-ending punctuation
+    lines, cur = [], []
+    for k, w in enumerate(ew):
+        cur.append(w)
+        nxt = ew[k + 1] if k + 1 < len(ew) else None
+        if nxt is None or nxt["t0"] - w["t1"] >= 0.7 or re.search(r"[.?!][\"')]*$", w["w"]): lines.append(cur); cur = []
+    txt_t = "\n".join(f"[{fmt_t(l[0]['t0'])}] " + " ".join(x["w"] for x in l) for l in lines)
+    txt_n = "\n".join(" ".join(x["w"] for x in l) for l in lines)
+    srt = "\n".join(f"{n + 1}\n{srt_t(l[0]['t0'])} --> {srt_t(l[-1]['t1'])}\n" + " ".join(x["w"] for x in l) + "\n" for n, l in enumerate(lines))
+    # silences in the edited timeline (gaps between kept words, incl. the joins)
+    sil = []
+    for a_, b_ in zip(ew, ew[1:]):
+        g = b_["t0"] - a_["t1"]
+        if g >= gap_min: sil.append({"t": round(a_["t1"], 3), "len": round(g, 2), "after": a_["w"], "before": b_["w"]})
+    if ew and ew[0]["t0"] >= gap_min: sil.insert(0, {"t": 0.0, "len": round(ew[0]["t0"], 2), "after": "(start)", "before": ew[0]["w"]})
+    sil_txt = "\n".join(f"{fmt_t(s['t'])}  {s['len']:>5.2f}s   ...{s['after']} | {s['before']}..." for s in sil) or "none"
+    notes = [n for n in load_notes(d) if not n["done"]]
+    nt = "\n".join(f"  #{n['id']} edit {fmt_t(edit_pos(plan, n['t']))}  ...{n['ctx']}...  {n['text']}" for n in notes)
+    partial = [w for w in ew if w["partial"]]
+    full = (rep + (f"\n\nOpen notes (times in the NEW edited voiceover):\n{nt}" if nt else "") +
+            f"\n\nEdited voiceover: {dur:.1f}s (from {src:.1f}s), {len(ew)} words, {len(sil)} pauses of {gap_min}s or more, "
+            f"longest {max([s['len'] for s in sil], default=0):.1f}s. Snapshot #{snapd['id']}.\n"
+            + (f"Check by ear: {len(partial)} word(s) are clipped at a join: " + ", ".join(f'\"{w["w"]}\" {fmt_t(w["t0"])}' for w in partial[:12]) + "\n" if partial else ""))
+    for name, body in (("transcript_timed.txt", txt_t), ("transcript.txt", txt_n), ("transcript.srt", srt), ("silences.txt", sil_txt), ("CHANGES.txt", full)):
+        open(P(ud, name), "w", encoding="utf-8").write(body + "\n")
+    jsave(P(ud, "edited_words.json"), ew)
+    summary = {"time": time.time(), "rev": edl["rev"], "snapshot": snapd["id"], "audio": out, "duration": round(dur, 2), "source": round(src, 2), "cuts": ncuts,
+               "moves": len(edl["moves"]), "words": len(ew), "pauses": len(sil), "longest_pause": max([s["len"] for s in sil], default=0),
+               "clipped": [{"w": w["w"], "t": w["t0"]} for w in partial], "open_notes": len(notes), "silences": sil[:200],
+               "changes": rep, "folder": ud}
+    jsave(P(ud, "summary.json"), summary); return summary
+
 def cmd_update(a):
-    """'update the timeline': snapshot the owner's round, export the edited audio + time map, write CHANGES.txt."""
-    snaps = list_snaps(a.dir); base = next((s for s in reversed(snaps) if s["label"].startswith("update")), None)
-    rep = changes_report(a.dir, base); s = take_snapshot(a.dir, "update", False)
-    out = a.out or P(a.dir, "voiceover_edited.wav"); dur, src, n = render(a.dir, out)
-    plan = plan_for(a.dir)
-    opn = [n for n in load_notes(a.dir) if not n["done"]]
-    if opn: rep += "\n\nOpen notes (times in the NEW edited voiceover):\n" + "\n".join(
-        f"  #{n['id']} edit {fmt_t(edit_pos(plan, n['t']))}  ...{n['ctx']}...  {n['text']}" for n in opn)
-    open(P(a.dir, "CHANGES.txt"), "w", encoding="utf-8").write(rep + f"\n\nExported {out}: {dur:.1f}s from {src:.1f}s ({n} cuts). Snapshot #{s['id']}.\n")
-    print(rep); print(f"\nexported {out}  {dur:.1f}s (from {src:.1f}s)  snapshot #{s['id']}  map: {os.path.splitext(out)[0]}.map.json")
+    s = do_update(a.dir, a.out)
+    print(s["changes"]); print(f"\nupdated timeline -> {s['folder']}\n  voiceover_edited.wav {s['duration']:.1f}s (from {s['source']:.1f}s), {s['words']} words, {s['pauses']} pauses, longest {s['longest_pause']:.1f}s, snapshot #{s['snapshot']}")
+    if s["clipped"]: print(f"  {len(s['clipped'])} word(s) clipped at a join (check by ear): " + ", ".join(f"{c['w']} {fmt_t(c['t'])}" for c in s["clipped"][:10]))
 
 def cmd_forget(a):
     if not a.yes: print("this deletes all saved versions. Ask the owner once, then re-run with --yes"); return
