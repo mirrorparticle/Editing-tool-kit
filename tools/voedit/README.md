@@ -1,4 +1,4 @@
-# voedit: edit a voiceover through its transcript
+﻿# voedit: edit a voiceover through its transcript
 
 A small local app for cutting a voiceover together (owner + Claude). Waveform on top, transcript below, live
 playback that skips the cuts, and a command channel so Claude can see where the owner is and move him around.
@@ -42,6 +42,15 @@ voedit.py export  <dir> out.wav         # + out.map.json (source time -> edited 
 The browser picks up Claude's edits within a second ("Updated from Claude"); Claude sees the owner's selection
 through `where`. Both write the same `edl.json` (revision-checked, so nothing is silently overwritten).
 
+## Moving parts of the voiceover
+Select words, press **M** (or ⇄ Move), then click the word it should go BEFORE (Shift+click = AFTER, or the Start / End buttons).
+**Alt+←/→** nudges a selected (or already moved) part one word earlier / later. The transcript stays in recording order (moved
+words are purple, a purple marker shows the destination); playback, the "edit" clock, notes times and the export all follow the new
+order. **Moves** lists them with Undo move; Ctrl+Z works too. Stored as `edl.moves` = `[{id,a,b,to}]` (chunk a-b plays right before
+source time `to`), applied in order after the cuts; cut edges inside a moved chunk still apply. Export snaps chunk edges to quiet
+valleys and fades every join (8 ms); `out.map.json` lists the new source->edit segments and the moves.
+CLI: `voedit.py move <dir> selection|A-B|"phrase" start|end|SEC|word:N|"phrase" [--after]`, `moves <dir>`, `unmove <dir> ID|0`.
+(`selection` = what the owner has selected right now.) Moves are saved in versions and listed in `update`'s CHANGES.txt.
 ## Notes for the video edit ("at this point, do X")
 The owner pins notes to points of the voiceover (press **N** in the editor, or the 📝 button; the box takes typing or
 dictation) and Claude can pin them from chat: `voedit.py note <dir> "phrase"|playhead|SEC "what to do"`. Notes are stored
@@ -75,3 +84,4 @@ owner asked for, keep the pauses he marks as protected, and tell him what was cu
 ## Ideas to improve
 Forced alignment for exact word edges, repeated-take detector (flag a sentence said twice, keep the better take),
 waveform-accurate preview with a crossfade, per-take A/B, markers from the beat sheet, drag cut edges on the waveform.
+
