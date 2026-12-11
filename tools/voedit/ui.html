@@ -28,10 +28,13 @@ button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}inpu
   <span class="sp"></span>
   <span>Silences over <input id="over" value="1.0">s → <input id="to" value="0.45">s</span><button id="trim">Trim all</button>
   <button id="dcut">✂ Cut selection</button><button id="dkeep">🛡 Keep silence</button><button id="drest">Restore</button>
+  <button id="saveround" title="save this round as a version">💾 Save round</button><button id="hist">History</button>
+  <button id="rsil" title="put back every silence that was cut">Restore silences</button><button id="rall" title="put back everything that was cut">Restore all</button>
   <button id="follow" class="on">Follow</button><button id="export">Export WAV</button><span id="msg"></span>
 </header>
 <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
 <div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
+<div id="histbox" style="display:none;background:#14120f;border-top:1px solid #000;max-height:170px;overflow:auto;font:12.5px system-ui"></div>
 <div id="marks"></div>
 <div id="tr"></div>
 <audio id="au" src="/audio" preload="auto"></audio>
@@ -56,7 +59,7 @@ function buildItems(){
 const inCuts=(t,L=edl.cuts)=>L.find(c=>t>=c.a&&t<c.b);
 const cutFrac=(a,b)=>{let s=0;for(const c of edl.cuts){const x=Math.max(a,c.a),y=Math.min(b,c.b);if(y>x)s+=y-x}return s/Math.max(1e-6,b-a)};
 const isKept=(a,b)=>edl.keep.some(k=>k.a<b&&k.b>a);
-function merge(rs){rs=rs.filter(r=>r.b-r.a>1e-4).map(r=>({...r})).sort((x,y)=>x.a-y.a);const o=[];for(const r of rs){if(o.length&&r.a<=o[o.length-1].b+0.002)o[o.length-1].b=Math.max(o[o.length-1].b,r.b);else o.push(r)}return o}
+function merge(rs){rs=rs.filter(r=>r.b-r.a>1e-4).map(r=>({...r})).sort((x,y)=>x.a-y.a);const o=[];for(const r of rs){const L=o[o.length-1];if(L&&r.a<=L.b+0.002&&(r.why===L.why||r.a<L.b-1e-6))L.b=Math.max(L.b,r.b);else o.push(r)}return o}
 function sub(rs,a,b){const o=[];for(const r of rs){if(r.b<=a||r.a>=b){o.push(r);continue}if(r.a<a)o.push({...r,b:a});if(r.b>b)o.push({...r,a:b})}return o}
 
 async function commit(mut,label){
@@ -69,6 +72,21 @@ async function save(){
   edl.marks=edl.marks||[]; renderTr(); renderMarks(); draw();
 }
 
+// ---------------- history: saved versions + selective restore
+async function snap(label,auto){await api('/api/snapshot',{label,auto})}
+async function showHist(){
+  const box=$('histbox');if(box.style.display==='block'){box.style.display='none';return}
+  const h=(await api('/api/history')).j;box.style.display='block';
+  box.innerHTML='<div class="hd" style="position:sticky;top:0;background:#1d1a16;padding:4px 12px"><b>Saved versions</b> <span style="color:#8f8b84">restoring first saves the current state, so you can always come back</span></div>'+
+   (h.length?h.map(s=>'<div class="mk-row"><span class="t" style="width:130px">'+new Date(s.time*1000).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span><span class="n">#'+s.id+' '+(s.label||(s.auto?'(auto)':''))+' · '+s.cuts+' cuts, '+s.removed.toFixed(1)+'s removed</span><button onclick="restoreVer('+s.id+')">Restore this</button></div>').join(''):'<div class="mk-row">none yet</div>');
+}
+async function restoreVer(id){const r=await api('/api/restore',{id});edl=r.j.edl;edl.marks=edl.marks||[];renderTr();renderMarks();draw();say('Restored version #'+id);showHist();showHist()}
+async function restoreKinds(body,msg){const r=await api('/api/restore',body);edl=r.j.edl;edl.marks=edl.marks||[];renderTr();renderMarks();draw();say(msg+' ('+r.j.restored+' cuts put back)')}
+$('hist').onclick=showHist;
+$('saveround').onclick=async()=>{const l=prompt('Name this round (optional):','');if(l===null)return;await snap(l||'round',false);say('Saved');if($('histbox').style.display==='block'){showHist();showHist()}};
+$('rsil').onclick=()=>restoreKinds({kinds:['silence','trim']},'Silences restored');
+$('rall').onclick=()=>{if(confirm('Put back everything that was cut?'))restoreKinds({all:true},'Everything restored')};
+
 // ---------------- marks = suggestions from Claude (accept / dismiss; nothing is cut until accepted)
 function renderMarks(){
   const m=edl.marks||[],box=$('marks');box.style.display=m.length?'block':'none';if(!m.length){box.innerHTML='';return}
@@ -79,7 +97,7 @@ function goMark(i){const k=edl.marks[i];au.currentTime=Math.max(0,k.a-0.8);sel=[
   const n=itemAt(k.a+0.01),el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
 function acceptMark(i){const k=edl.marks[i];commit(()=>{edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks.splice(i,1)},'Accepted: '+k.kind)}
 function dismissMark(i){commit(()=>{edl.marks.splice(i,1)},'Dismissed')}
-function acceptAll(){const n=edl.marks.length;commit(()=>{for(const k of edl.marks)edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks=[]},'Accepted '+n)}
+async function acceptAll(){await snap('before accept all',true);const n=edl.marks.length;commit(()=>{for(const k of edl.marks)edl.cuts.push({a:k.a,b:k.b,why:k.kind});edl.marks=[]},'Accepted '+n)}
 function clearMarks(){commit(()=>{edl.marks=[]},'Cleared suggestions')}
 function markAtPlayhead(){const s=sel||[au.currentTime,au.currentTime];return (edl.marks||[]).findIndex(k=>k.a<s[1]+0.02&&k.b>s[0]-0.02)}
 
@@ -175,6 +193,7 @@ function doKeep(){const s=selOrWord();if(!s)return;const was=isKept(s[0],s[1]);
 function doTrimSel(){const s=selOrWord();if(!s)return;const to=parseFloat($('to').value);const mid=(s[0]+s[1])/2;
   commit(()=>{const a=s[0]+to/2,b=s[1]-to/2;if(b>a)edl.cuts.push({a,b,why:'trim'})},'Trimmed to '+to+'s')}
 async function trimAll(){
+  await snap('before trim all',true);
   const over=parseFloat($('over').value),to=parseFloat($('to').value);let n=0;
   await commit(()=>{for(const it of items){if(it.k!=='sil')continue;if(it.b-it.a<over||isKept(it.a,it.b)||cutFrac(it.a,it.b)>.5)continue;
     const a=it.a+to/2,b=it.b-to/2;if(b>a){edl.cuts.push({a,b,why:'silence'});n++}}},'');say(`Trimmed ${n} silences (protected ones left)`);
