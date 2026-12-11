@@ -16,7 +16,9 @@ Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
   python voedit.py silences <dir> [--min 0.8]
   python voedit.py trim  <dir> --over 1.0 --to 0.45     shorten long real silences, skips protected ones
   python voedit.py marks <dir> file.json|(none=clear)   suggest cuts (repeat/silence); the owner accepts them in the UI
-  python voedit.py update <dir> [out.wav]         "update the timeline": snapshot the round, export edited audio + map, write CHANGES.txt
+  python voedit.py note  <dir> playhead|SEC|word:N|"phrase" "text"   pin a note for the VIDEO edit at that point
+  python voedit.py notes <dir> [--all]            open notes in order, with edited-VO time + words; note-done/reopen/del/edit ID
+  python voedit.py update <dir> [out.wav]        "update the timeline": snapshot the round, export edited audio + map, write CHANGES.txt
   python voedit.py history <dir> | snapshot <dir> [label] | restore <dir> ID | restore-kind <dir> silences|repeat|all
   python voedit.py forget <dir> --yes             delete the saved versions (ask the owner ONCE, when the VO is final)
   python voedit.py export <dir> out.wav          renders the edit + out.map.json (source->edited times)
@@ -63,6 +65,34 @@ def subtract(rs, a, b):
         if r["a"] < a: out.append({**r, "b": a})
         if r["b"] > b: out.append({**r, "a": b})
     return out
+
+# ------------------------------------------------------------------ notes: "at this point do X in the video edit"
+def load_notes(d): return jload(P(d, "notes.json"), [])
+
+def edited_time(cuts, t):
+    """source time -> time in the edited voiceover (a point inside a cut maps to where the cut closes up)"""
+    return t - sum(max(0.0, min(t, c["b"]) - c["a"]) for c in cuts)
+
+def note_context(words, t, n=3):
+    if not words: return 0, ""
+    k = min(range(len(words)), key=lambda i: abs((words[i]["t0"] + words[i]["t1"]) / 2 - t))
+    return k, " ".join(w["w"] for w in words[max(0, k - n):k + n + 1])
+
+def note_op(d, b):
+    ns = load_notes(d); words = jload(P(d, "words.json"), []); op = b["op"]
+    if op == "add":
+        k, ctx = note_context(words, float(b["t"]))
+        ns.append({"id": max([n["id"] for n in ns], default=0) + 1, "t": round(float(b["t"]), 3), "w": k, "ctx": ctx,
+                   "text": b["text"].strip(), "done": False, "how": "", "time": time.time()})
+    else:
+        n = next((x for x in ns if x["id"] == int(b["id"])), None)
+        if n is None: raise SystemExit(f"no note {b['id']}")
+        if op == "del": ns.remove(n)
+        elif op == "edit": n["text"] = b["text"].strip()
+        elif op == "done": n["done"] = True; n["how"] = b.get("how", "")
+        elif op == "reopen": n["done"] = False
+        elif op == "move": n["t"] = round(float(b["t"]), 3); n["w"], n["ctx"] = note_context(words, n["t"])
+    ns.sort(key=lambda n: n["t"]); jsave(P(d, "notes.json"), ns); return ns
 
 # ------------------------------------------------------------------ history (snapshots of the edit; small, prunable)
 SNAP_MAX = 30
@@ -289,6 +319,7 @@ def make_handler(S):
                 return self.send(200, {"name": os.path.basename(os.path.abspath(S.d)), "dur": S.au.dur, "sr": S.au.sr,
                                        "words": S.words(), "edl": load_edl(S.d), "floor": S.au.floor, "sil_min": SIL_MIN})
             if u.path == "/api/edl": return self.send(200, load_edl(S.d))
+            if u.path == "/api/notes": return self.send(200, load_notes(S.d))
             if u.path == "/api/history":
                 return self.send(200, [{"id": s["id"], "time": s["time"], "label": s["label"], "auto": s["auto"], "removed": s["removed"],
                                         "cuts": len(s["edl"]["cuts"])} for s in reversed(list_snaps(S.d))])
@@ -321,6 +352,7 @@ def make_handler(S):
                     if not sn or time.time() - sn[-1]["time"] > 600: take_snapshot(S.d, "auto", auto=True)
                     cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]; cur["marks"] = b.get("marks", cur.get("marks", []))
                     return self.send(200, save_edl(S.d, cur))
+                if u.path == "/api/note": return self.send(200, note_op(S.d, b))
                 if u.path == "/api/snapshot":
                     s = take_snapshot(S.d, b.get("label", ""), bool(b.get("auto"))); return self.send(200, {"id": s["id"]})
                 if u.path == "/api/restore":
@@ -445,6 +477,36 @@ def cmd_marks(a):
                                            for m in json.load(open(a.file, encoding="utf-8"))]
     e["marks"].sort(key=lambda m: m["a"]); save_edl(a.dir, e); print(len(e["marks"]), "marks")
 
+def resolve_where(d, where):
+    """seconds | word:N | 'playhead' | phrase  ->  source time"""
+    words = jload(P(d, "words.json"), [])
+    if where == "playhead":
+        st = jload(P(d, "ui_state.json"), None)
+        if not st: raise SystemExit("no playhead known (open the page)")
+        return float(st["t"])
+    if where.startswith("word:"): return words[int(where[5:])]["t0"]
+    if re.fullmatch(r"[\d.]+", where): return float(where)
+    h = find_phrase(words, where)
+    if not h: raise SystemExit("phrase not found")
+    return words[h[0][0]]["t0"]
+
+def cmd_note(a):
+    t = resolve_where(a.dir, a.where); ns = note_op(a.dir, {"op": "add", "t": t, "text": a.text})
+    n = next(x for x in ns if abs(x["t"] - round(t, 3)) < 1e-6 and x["text"] == a.text.strip())
+    print(f"note #{n['id']} at {fmt_t(t)}  ...{n['ctx']}...  : {n['text']}")
+
+def cmd_notes(a):
+    cuts = load_edl(a.dir)["cuts"]; ns = load_notes(a.dir); shown = 0
+    for n in ns:
+        if n["done"] and not a.all: continue
+        shown += 1
+        print(f"#{n['id']:<3} {'[done]' if n['done'] else '[open]'}  edit {fmt_t(edited_time(cuts, n['t']))} (source {fmt_t(n['t'])})  ...{n['ctx']}...\n       {n['text']}"
+              + (f"\n       done: {n['how']}" if n["done"] and n["how"] else ""))
+    print(f"{shown} note(s)" + ("" if a.all else " open"))
+
+def cmd_note_op(a, op):
+    note_op(a.dir, {"op": op, "id": a.id, "how": getattr(a, "how", ""), "text": getattr(a, "text", "")}); print(op, a.id)
+
 def cmd_snapshot(a):
     s = take_snapshot(a.dir, a.label or "", False); print("snapshot", s["id"], s["label"])
 
@@ -466,6 +528,10 @@ def cmd_update(a):
     snaps = list_snaps(a.dir); base = next((s for s in reversed(snaps) if s["label"].startswith("update")), None)
     rep = changes_report(a.dir, base); s = take_snapshot(a.dir, "update", False)
     out = a.out or P(a.dir, "voiceover_edited.wav"); dur, src, n = render(a.dir, out)
+    cuts = load_edl(a.dir)["cuts"]
+    opn = [n for n in load_notes(a.dir) if not n["done"]]
+    if opn: rep += "\n\nOpen notes (times in the NEW edited voiceover):\n" + "\n".join(
+        f"  #{n['id']} edit {fmt_t(edited_time(cuts, n['t']))}  ...{n['ctx']}...  {n['text']}" for n in opn)
     open(P(a.dir, "CHANGES.txt"), "w", encoding="utf-8").write(rep + f"\n\nExported {out}: {dur:.1f}s from {src:.1f}s ({n} cuts). Snapshot #{s['id']}.\n")
     print(rep); print(f"\nexported {out}  {dur:.1f}s (from {src:.1f}s)  snapshot #{s['id']}  map: {os.path.splitext(out)[0]}.map.json")
 
@@ -507,6 +573,12 @@ def main():
     add("silences", cmd_silences, ("--min", dict(type=float, default=0.8)))
     add("trim", cmd_trim, ("--over", dict(type=float, default=1.0)), ("--to", dict(type=float, default=0.45)))
     add("marks", cmd_marks, ("file", dict(nargs="?")))
+    add("note", cmd_note, ("where", {}), ("text", {}))
+    add("notes", cmd_notes, ("--all", dict(action="store_true")))
+    add("note-done", lambda a: cmd_note_op(a, "done"), ("id", dict(type=int)), ("--how", dict(default="")))
+    add("note-reopen", lambda a: cmd_note_op(a, "reopen"), ("id", dict(type=int)))
+    add("note-del", lambda a: cmd_note_op(a, "del"), ("id", dict(type=int)))
+    add("note-edit", lambda a: cmd_note_op(a, "edit"), ("id", dict(type=int)), ("text", {}))
     add("snapshot", cmd_snapshot, ("label", dict(nargs="?")))
     add("history", cmd_history)
     add("restore", cmd_restore, ("id", dict(type=int)))
