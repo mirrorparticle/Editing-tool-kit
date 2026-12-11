@@ -45,6 +45,9 @@ through `where`. Both write the same `edl.json` (revision-checked, so nothing is
 ## The interface
 Warm-dark theme; top bar = transport, edit tools (Cut / Restore / Keep / Move / Note), silence trimming, Follow, **More** menu (versions, restore, panels) and **Export**. The right-hand side panel holds four **collapsible cards** (Suggestions with All/Repeats/Silences filter, Moved parts, Notes, Saved versions); click a card header to fold it, badges show counts, and folded/hidden state plus the shortcut strip are remembered in the browser. Click any suggestion / note / move row to jump to it. When extending the UI keep every element id (voedit.py and the code address them) and add new tools as cards.
 
+## Updating the timeline
+When the owner says *update the timeline* (or presses **⟳ Update timeline**): `voedit.py update <dir>`. It saves a version, exports `<dir>/updated/voiceover_edited.wav` + exact `.map.json`, and writes the edited `transcript_timed.txt` / `transcript.txt` / `transcript.srt` (words in the NEW order and timing), `silences.txt` (every pause >= 0.35 s in the edited voiceover), `CHANGES.txt` (cuts/restores/moves since the last update, open notes at their new times) and `summary.json` (shown in the *Updated timeline* card, which warns when edits are newer than the update). Words clipped by a join are listed to check by ear. Export snapping is clamped to the gap an edge sits in, so a cut never nibbles into a neighbouring word; an edge the owner deliberately put inside a word stays exactly there.
+
 ## Moving parts of the voiceover
 Select words, press **M** (or ⇄ Move), then click the word it should go BEFORE (Shift+click = AFTER, or the Start / End buttons).
 **Alt+←/→** nudges a selected (or already moved) part one word earlier / later. The transcript is re-ordered to match (moved
@@ -87,6 +90,7 @@ owner asked for, keep the pauses he marks as protected, and tell him what was cu
 ## Ideas to improve
 Forced alignment for exact word edges, repeated-take detector (flag a sentence said twice, keep the better take),
 waveform-accurate preview with a crossfade, per-take A/B, markers from the beat sheet, drag cut edges on the waveform.
+
 
 
 
