@@ -30,11 +30,25 @@ header{display:flex;gap:14px;align-items:center;padding:9px 14px;background:rgba
 #time{font:600 15px ui-monospace,Consolas,monospace;letter-spacing:.01em;padding:5px 12px;background:#0d0b0a;border:1px solid var(--line);border-radius:9px;min-width:260px;text-align:center}
 #time em{color:var(--gold);font-style:normal}
 .sp{flex:1}#msg{color:var(--gold);font:600 12.5px system-ui;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-details.more{position:relative}details.more summary{list-style:none;cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 11px}
-details.more summary::-webkit-details-marker{display:none}details.more[open] summary{border-color:var(--gold)}
-details.more .menu{position:absolute;right:0;top:36px;background:var(--panel);border:1px solid #3a342d;border-radius:12px;padding:8px;display:grid;gap:4px;min-width:230px;box-shadow:var(--shadow);z-index:20}
-details.more .menu button{text-align:left;background:transparent;border:0}details.more .menu button:hover{background:var(--panel2)}
-details.more .menu hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.brand{font:italic 600 21px Georgia,serif;letter-spacing:.01em;color:var(--ink);user-select:none;display:flex;align-items:baseline;gap:1px}
+.brand em{color:var(--gold);font-style:italic}.brand span{color:var(--gold);font:11px system-ui;margin-left:4px;transform:translateY(-8px);opacity:.8}
+#morebtn.open{border-color:var(--gold);background:#2c2721}
+#scrim{position:fixed;inset:0;z-index:40;background:rgba(5,4,3,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .16s}
+#scrim.show{opacity:1;pointer-events:auto}
+#menu{position:fixed;z-index:50;width:340px;max-height:calc(100vh - 24px);overflow:auto;padding:8px 8px 10px;border-radius:16px;
+ background:linear-gradient(180deg,rgba(36,31,26,.97),rgba(22,19,16,.98));border:1px solid #4a4034;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(216,174,82,.08),inset 0 1px 0 rgba(255,255,255,.04);
+ opacity:0;transform:translateY(-8px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .16s,transform .16s cubic-bezier(.2,.9,.3,1.2)}
+#menu.show{opacity:1;transform:none;pointer-events:auto}
+#menu .mhd{font:700 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.85;padding:10px 10px 4px}
+#menu .mhd:first-child{padding-top:4px}
+#menu .mi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;background:transparent;border:1px solid transparent;border-radius:11px;padding:8px 10px}
+#menu .mi:hover{background:rgba(255,255,255,.045);border-color:#3a342d;transform:translateX(2px)}
+#menu .mic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+#menu .mtx{flex:1;display:flex;flex-direction:column;line-height:1.25}
+#menu .mtx b{font:600 13px system-ui;color:var(--ink)}#menu .mtx i{font:normal 11.5px system-ui;color:var(--dim);margin-top:1px}
+#menu .mc{flex:none;font:700 11px system-ui;background:#2b2620;color:var(--dim);border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
+#menu .mc:empty{display:none}#menu .mc.hot{background:var(--gold);color:#1b1407}
+#menu .mi.danger:hover{background:rgba(224,69,44,.1);border-color:#6b2a20}
 
 /* ---- layout */
 .app{flex:1;display:flex;min-height:0}
@@ -105,6 +119,7 @@ body.moving #tr .w,body.moving #tr .sil{cursor:crosshair}
 @media(max-width:1100px){aside{width:320px}#time{min-width:0}}
 </style></head><body>
 <header>
+  <div class="brand" title="voiceover editor">vo<em>edit</em><span>✦</span></div>
   <div class="grp"><button id="play" class="primary" style="min-width:92px">▶ Play</button><span id="time">0:00.00</span></div>
   <div class="grp seg"><button id="undo" title="Ctrl+Z">↶ Undo</button><button id="redo" title="Ctrl+Y">↷ Redo</button></div>
   <div class="sep"></div>
@@ -115,16 +130,23 @@ body.moving #tr .w,body.moving #tr .sil{cursor:crosshair}
   <div class="grp"><small>Silences</small>over <input id="over" value="1.0">s → <input id="to" value="0.45">s <button id="trim">Trim all</button></div>
   <span class="sp"></span><span id="msg"></span>
   <button id="follow" class="on" title="scroll along with playback">Follow</button>
-  <details class="more"><summary>⋯ More</summary><div class="menu">
-    <button id="saveround" title="save this round as a version">💾 Save this round…</button>
-    <button id="rsil" title="put back every silence that was cut">↺ Restore all silences</button>
-    <button id="rall" title="put back everything that was cut">↺ Restore everything</button>
-    <hr>
-    <button id="notesbtn">📝 Notes</button><button id="movesbtn">⇄ Moves</button><button id="hist">🕘 History</button>
-    <button id="togside">▤ Show / hide side panel</button>
-  </div></details>
+  <button id="morebtn" aria-haspopup="true">⋯ More</button>
   <button id="export" class="primary">⤓ Export WAV</button>
 </header>
+<div id="scrim"></div>
+<div id="menu" role="menu">
+  <div class="mhd">Versions</div>
+  <button class="mi" id="saveround"><span class="mic" style="--c:#6aa8e0">💾</span><span class="mtx"><b>Save this round…</b><i>Name a version you can always come back to</i></span></button>
+  <button class="mi" id="hist"><span class="mic" style="--c:#6aa8e0">🕘</span><span class="mtx"><b>Saved versions</b><i>Browse and restore earlier rounds</i></span><span class="mc" id="mc-hist"></span></button>
+  <div class="mhd">Put things back</div>
+  <button class="mi" id="rsil"><span class="mic" style="--c:#6fb27c">🔈</span><span class="mtx"><b>Restore all silences</b><i>Only the pauses that were cut — words stay cut</i></span></button>
+  <button class="mi danger" id="rall"><span class="mic" style="--c:#e0452c">↺</span><span class="mtx"><b>Restore everything</b><i>Undo every cut (a version is saved first)</i></span></button>
+  <div class="mhd">Panels</div>
+  <button class="mi" id="sugbtn"><span class="mic" style="--c:#f09a3e">✨</span><span class="mtx"><b>Suggestions</b><i>Repeats and long silences to approve</i></span><span class="mc" id="mc-marks"></span></button>
+  <button class="mi" id="movesbtn"><span class="mic" style="--c:#a580ff">⇄</span><span class="mtx"><b>Moved parts</b><i>Everything you have shifted</i></span><span class="mc" id="mc-moves"></span></button>
+  <button class="mi" id="notesbtn"><span class="mic" style="--c:#d8ae52">📝</span><span class="mtx"><b>Notes for the video edit</b><i>Open reminders pinned to the voiceover</i></span><span class="mc" id="mc-notes"></span></button>
+  <button class="mi" id="togside"><span class="mic" style="--c:#948f86">▤</span><span class="mtx"><b>Show / hide side panel</b><i>Give the transcript the whole width</i></span></button>
+</div>
 <div class="app">
 <div class="left">
   <div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
@@ -207,7 +229,7 @@ function nudge(dir){const s=sel;if(!s){say('Select words first');return}
   else{const q=ws.find(w=>w.a>=s[1]-0.001);if(!q){say('Already at the end');return}to=q.b}
   commit(()=>{edl.moves=edl.moves||[];edl.moves.push({id:Math.max(0,...edl.moves.map(x=>x.id))+1,a:s[0],b:s[1],to})},'');say('Nudged '+(dir<0?'earlier':'later')+' · edit '+fmt(edPos(s[0])))}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function renderMoves(){const ms=edl.moves||[];$('b-moves').textContent=ms.length;$('b-moves').classList.toggle('hot',ms.length>0);$('movesbtn').textContent='⇄ Moves ('+ms.length+')';const box=$('movesbox');
+function renderMoves(){const ms=edl.moves||[];$('b-moves').textContent=ms.length;$('b-moves').classList.toggle('hot',ms.length>0);$('mc-moves').textContent=ms.length||'';$('mc-moves').classList.toggle('hot',ms.length>0);const box=$('movesbox');
   box.innerHTML='<div class="hd">The transcript, playback and export all follow the new order (moved words are purple).</div>'+
    (ms.length?ms.map(m=>'<div class="mk-row"><div class="mid go" onclick="goMove('+m.id+')"><span class="t">src '+fmt(m.a)+' → before '+fmt(m.to)+' · now at edit '+fmt(edPos(m.a))+' · '+(m.b-m.a).toFixed(1)+'s</span><span class="n">'+esc(words_in(m.a,m.b))+'</span></div><div class="btns"><button onclick="unMove('+m.id+')">Undo</button></div></div>').join(''):'<div class="empty">Nothing moved yet.<br>Select words, press <kbd>M</kbd>, then click where they should go.</div>')}
 function goMove(id){const m=edl.moves.find(x=>x.id===id);au.currentTime=Math.max(0,m.a-0.3);sel=[m.a,m.b];const s=view.t1-view.t0;view.t0=Math.max(0,m.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();paintTr();draw();upState()}
@@ -238,7 +260,7 @@ function openNote(){noteT=sel?sel[0]:au.currentTime;$('notewhere').textContent='
   $('notebar').style.display='flex';$('notetext').value='';$('notetext').focus()}
 async function saveNote(){const t=$('notetext').value.trim();if(!t)return;const r=await api('/api/note',{op:'add',t:noteT,text:t});notes=r.j;$('notebar').style.display='none';noteChanged();say('Note pinned')}
 function noteChanged(){paintTr();draw();renderNotes()}
-function renderNotes(){const open=notes.filter(n=>!n.done).length;$('b-notes').textContent=open;$('b-notes').classList.toggle('hot',open>0);$('notesbtn').textContent='📝 Notes ('+open+')';const box=$('notesbox');
+function renderNotes(){const open=notes.filter(n=>!n.done).length;$('b-notes').textContent=open;$('b-notes').classList.toggle('hot',open>0);$('mc-notes').textContent=open||'';$('mc-notes').classList.toggle('hot',open>0);const box=$('notesbox');
   box.innerHTML='<div class="hd">Claude reminds you of the open ones while editing and does them as you instruct.</div>'+
    (notes.length?notes.map(n=>'<div class="mk-row"><div class="mid go" onclick="noteGo('+n.id+')"><span class="t">edit '+fmt(edT(n.t))+' · src '+fmt(n.t)+'</span><span class="n" style="'+(n.done?'text-decoration:line-through;color:#8f8b84':'')+'"><b>'+esc(n.text)+'</b></span><span class="t">…'+esc(n.ctx)+'…'+(n.done&&n.how?' · done: '+esc(n.how):'')+'</span></div><div class="btns"><button class="'+(n.done?'':'ok')+'" onclick="noteOp('+n.id+',\''+(n.done?'reopen':'done')+'\')">'+(n.done?'Reopen':'✓')+'</button><button onclick="noteEdit('+n.id+')" title="edit">✎</button><button onclick="noteOp('+n.id+',\'del\')" title="delete">✕</button></div></div>').join(''):'<div class="empty">No notes yet.<br>Press <kbd>N</kbd> where something should happen in the video.</div>')}
 function noteGo(id){const n=notes.find(x=>x.id===id);au.currentTime=Math.max(0,n.t-0.5);const s=view.t1-view.t0;view.t0=Math.max(0,n.t-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
@@ -253,7 +275,7 @@ async function loadNotes(){notes=(await api('/api/notes')).j;noteChanged()}
 // ---------------- history: saved versions + selective restore
 async function snap(label,auto){await api('/api/snapshot',{label,auto})}
 async function showHist(){
-  const box=$('histbox');const h=(await api('/api/history')).j;$('b-hist').textContent=h.length;
+  const box=$('histbox');const h=(await api('/api/history')).j;$('b-hist').textContent=h.length;$('mc-hist').textContent=h.length||'';
   box.innerHTML='<div class="hd">Restoring first saves the current state, so you can always come back.</div>'+
    (h.length?h.map(s=>'<div class="mk-row"><div class="mid"><span class="t">'+new Date(s.time*1000).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · #'+s.id+'</span><span class="n">'+esc(s.label||(s.auto?'(auto-saved)':''))+' <span class="t">'+s.cuts+' cuts · '+s.removed.toFixed(1)+'s removed</span></span></div><div class="btns"><button onclick="restoreVer('+s.id+')">Restore</button></div></div>').join(''):'<div class="empty">No saved versions yet.</div>');
 }
@@ -267,7 +289,7 @@ $('rall').onclick=()=>{if(confirm('Put back everything that was cut?'))restoreKi
 // ---------------- marks = suggestions from Claude (accept / dismiss; nothing is cut until accepted)
 let markFilter='all';
 function renderMarks(){
-  const m=edl.marks||[],box=$('marks');$('b-marks').textContent=m.length;$('b-marks').classList.toggle('hot',m.length>0);
+  const m=edl.marks||[],box=$('marks');$('b-marks').textContent=m.length;$('b-marks').classList.toggle('hot',m.length>0);$('mc-marks').textContent=m.length||'';$('mc-marks').classList.toggle('hot',m.length>0);
   $('marks-acts').style.display=m.length&&!$('c-marks').classList.contains('collapsed')?'flex':'none';
   const tot=m.reduce((s,k)=>s+k.b-k.a,0),nr=m.filter(k=>k.kind==='repeat').length;
   $('marks-stats').textContent=m.length?m.length+' suggestions · saves about '+tot.toFixed(0)+'s · nothing is cut until you accept (A / X at the playhead)':'';
@@ -281,14 +303,21 @@ document.querySelectorAll('#marks-filter button').forEach(b=>b.onclick=()=>{mark
 // ---------------- collapsible cards / side panel / shortcuts (remembered)
 const UI=JSON.parse(localStorage.getItem('voedit_ui')||'{}');const saveUI=()=>localStorage.setItem('voedit_ui',JSON.stringify(UI));
 function toggleCard(id,force){const c=$(id);c.classList.toggle('collapsed',force);UI[id]=c.classList.contains('collapsed');saveUI();if(id==='c-marks')renderMarks();if(id==='c-hist'&&!c.classList.contains('collapsed'))showHist()}
-function openCard(id){document.body.classList.remove('noside');UI.noside=false;saveUI();toggleCard(id,false);$(id).scrollIntoView({behavior:'smooth',block:'nearest'});document.querySelector('details.more').open=false}
+function openCard(id){document.body.classList.remove('noside');UI.noside=false;saveUI();toggleCard(id,false);$(id).scrollIntoView({behavior:'smooth',block:'nearest'});closeMenu()}
 for(const id of ['c-marks','c-moves','c-notes','c-hist'])if(id in UI)$(id).classList.toggle('collapsed',UI[id]);
 if(UI.noside)document.body.classList.add('noside');
-$('togside').onclick=()=>{document.body.classList.toggle('noside');UI.noside=document.body.classList.contains('noside');saveUI();document.querySelector('details.more').open=false;draw()};
+$('togside').onclick=()=>{document.body.classList.toggle('noside');UI.noside=document.body.classList.contains('noside');saveUI();closeMenu();draw()};
 if(UI.help)$('helpbar').classList.add('collapsed');
 $('helptog').onclick=()=>{$('helpbar').classList.toggle('collapsed');UI.help=$('helpbar').classList.contains('collapsed');saveUI();$('helptog').textContent=UI.help?'⌨ Shortcuts ▸':'⌨ Shortcuts ▾'};
 $('helptog').textContent=UI.help?'⌨ Shortcuts ▸':'⌨ Shortcuts ▾';
-addEventListener('click',e=>{const d=document.querySelector('details.more');if(d.open&&!d.contains(e.target))d.open=false});
+// "More" popover: fixed to the viewport and clamped on screen, dimmed backdrop, closes on outside click / Esc / any action
+function openMenu(){const m=$('menu'),b=$('morebtn').getBoundingClientRect();m.classList.add('show');$('scrim').classList.add('show');$('morebtn').classList.add('open');
+  const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(innerWidth-w-8,b.right-w))+'px';m.style.top=Math.min(b.bottom+8,Math.max(8,innerHeight-m.offsetHeight-8))+'px'}
+function closeMenu(){$('menu').classList.remove('show');$('scrim').classList.remove('show');$('morebtn').classList.remove('open')}
+$('morebtn').onclick=e=>{e.stopPropagation();$('menu').classList.contains('show')?closeMenu():openMenu()};
+$('scrim').onclick=closeMenu;$('menu').addEventListener('click',e=>{if(e.target.closest('.mi'))setTimeout(closeMenu,0)});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+$('sugbtn').onclick=()=>openCard('c-marks');
 addEventListener('resize',()=>draw());
 function goMark(i){const k=edl.marks[i];au.currentTime=Math.max(0,k.a-0.8);sel=[k.a,k.b];const s=view.t1-view.t0;view.t0=Math.max(0,k.a-s*.3);view.t1=view.t0+s;peaksKey='';fetchPeaks();
   const n=itemAt(k.a+0.01),el=trEls[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3;paintTr();draw();upState()}
