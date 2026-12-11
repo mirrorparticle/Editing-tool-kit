@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>voedit</title>
+<style>
+:root{--bg:#0f0e0d;--panel:#1a1816;--ink:#ece4d3;--dim:#8f8b84;--red:#c8321e;--gold:#c9a24b;--green:#5e9c6a;--sel:#2c4a73}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Georgia,serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid #000;flex-wrap:wrap;font:13px system-ui}
+button,input{background:#2a2622;color:var(--ink);border:1px solid #3a352f;border-radius:5px;padding:4px 9px;font:13px system-ui;cursor:pointer}
+button:hover{background:#3a342d}button.on{background:var(--gold);color:#000}input{width:52px;cursor:text}
+#time{font:600 14px ui-monospace,monospace;min-width:230px}.sp{flex:1}#msg{color:var(--gold)}
+#wave{padding:6px 12px 0;background:#121110}canvas{display:block;width:100%;background:#0b0a09;border-radius:4px}
+#ov{height:46px;margin-bottom:5px}#main{height:170px}
+#tr{flex:1;overflow:auto;padding:14px 20px 80px;font-size:17px;line-height:2.15;max-width:1100px;margin:0 auto;width:100%;user-select:none}
+.w{padding:2px 1px;border-radius:3px;cursor:pointer}.w:hover{background:#2a2622}.w.cur{background:var(--gold);color:#000}
+.w.cut{color:#6b4a44;text-decoration:line-through;text-decoration-color:var(--red)}.w.sel{background:var(--sel)}
+.sil{display:inline-block;font:11px system-ui;color:var(--dim);border:1px dashed #4a443c;border-radius:9px;padding:0 7px;margin:0 3px;cursor:pointer;vertical-align:middle;line-height:17px}
+.sil.cut{color:#6b4a44;border-color:#6b4a44;text-decoration:line-through}.sil.keep{border:1px solid var(--green);color:var(--green)}.sil.sel{background:var(--sel);color:#fff}
+.sil.long{border-color:var(--red);color:var(--red)}
+#help{font:12px system-ui;color:var(--dim);padding:2px 12px 6px}
+</style></head><body>
+<header>
+  <button id="play">▶ Play</button><span id="time">0:00.00</span>
+  <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+  <span class="sp"></span>
+  <span>Silences over <input id="over" value="1.0">s → <input id="to" value="0.45">s</span><button id="trim">Trim all</button>
+  <button id="dcut">✂ Cut selection</button><button id="dkeep">🛡 Keep silence</button><button id="drest">Restore</button>
+  <button id="follow" class="on">Follow</button><button id="export">Export WAV</button><span id="msg"></span>
+</header>
+<div id="wave"><canvas id="ov"></canvas><canvas id="main"></canvas></div>
+<div id="help">Click a word to jump · drag / shift-click to select · <b>Delete</b> cut · <b>R</b> restore · <b>K</b> keep a silence (protected from Trim all) · <b>T</b> trim a silence · <b>Space</b> play · <b>←/→</b> word · double-click a word to fix its spelling · red dashed = long silence · wheel on waveform = zoom, shift+wheel = scroll</div>
+<div id="tr"></div>
+<audio id="au" src="/audio" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id), au=$('au');
+let P=null, W=[], edl={rev:0,cuts:[],keep:[]}, items=[], sel=null, anchor=null, undo=[], redo=[];
+let view={t0:0,t1:30}, peaks=null, peaksKey='', ovPeaks=null, follow=true, dragSel=null;
+const fmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0')};
+const say=m=>{$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',4000)};
+const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json().then(j=>({s:r.status,j})));
+
+// ---------------- data
+async function load(){
+  const r=await api('/api/project'); P=r.j; W=P.words; edl=P.edl; view.t1=Math.min(P.dur,40);
+  buildItems(); renderTr(); ovPeaks=(await api(`/api/peaks?t0=0&t1=${P.dur}&n=2000`)).j; draw();
+}
+function buildItems(){
+  items=[]; if(W.length&&W[0].t0>=P.sil_min)items.push({k:'sil',a:0,b:W[0].t0,i:-1});
+  W.forEach((w,i)=>{items.push({k:'w',a:w.t0,b:w.t1,i});
+    const n=W[i+1]; if(n&&n.t0-w.t1>=P.sil_min)items.push({k:'sil',a:w.t1,b:n.t0,i});});
+}
+const inCuts=(t,L=edl.cuts)=>L.find(c=>t>=c.a&&t<c.b);
+const cutFrac=(a,b)=>{let s=0;for(const c of edl.cuts){const x=Math.max(a,c.a),y=Math.min(b,c.b);if(y>x)s+=y-x}return s/Math.max(1e-6,b-a)};
+const isKept=(a,b)=>edl.keep.some(k=>k.a<b&&k.b>a);
+function merge(rs){rs=rs.filter(r=>r.b-r.a>1e-4).map(r=>({...r})).sort((x,y)=>x.a-y.a);const o=[];for(const r of rs){if(o.length&&r.a<=o[o.length-1].b+0.002)o[o.length-1].b=Math.max(o[o.length-1].b,r.b);else o.push(r)}return o}
+function sub(rs,a,b){const o=[];for(const r of rs){if(r.b<=a||r.a>=b){o.push(r);continue}if(r.a<a)o.push({...r,b:a});if(r.b>b)o.push({...r,a:b})}return o}
+
+async function commit(mut,label){
+  undo.push(JSON.stringify(edl)); redo=[]; if(undo.length>200)undo.shift();
+  mut(); edl.cuts=merge(edl.cuts); edl.keep=merge(edl.keep); await save(); if(label)say(label);
+}
+async function save(){
+  const r=await api('/api/edl',{base:edl.rev,cuts:edl.cuts,keep:edl.keep});
+  if(r.s===409){edl=r.j;say('Edited elsewhere - reloaded')} else edl=r.j;
+  renderTr(); draw();
+}
+
+// ---------------- transcript
+function renderTr(){
+  const h=[];
+  for(const [n,it] of items.entries()){
+    if(it.k==='w'){const w=W[it.i];h.push(`<span class="w" data-n="${n}">${w.w}</span> `)}
+    else{const d=it.b-it.a;h.push(`<span class="sil" data-n="${n}">${d.toFixed(1)}s</span> `)}
+  }
+  $('tr').innerHTML=h.join(''); paintTr();
+}
+function paintTr(){
+  const els=$('tr').children, ct=au.currentTime||0;
+  items.forEach((it,n)=>{const e=els[n];if(!e)return;let c=it.k==='w'?'w':'sil';
+    const f=cutFrac(it.a,it.b); if(f>0.6)c+=' cut';
+    if(it.k==='sil'){if(isKept(it.a,it.b))c+=' keep';else if(it.b-it.a>=parseFloat($('over').value)&&f<0.6)c+=' long'}
+    if(sel&&it.b>sel[0]&&it.a<sel[1])c+=' sel';
+    if(ct>=it.a&&ct<it.b&&it.k==='w')c+=' cur'; e.className=c;});
+}
+function itemAt(t){return items.findIndex(it=>t>=it.a&&t<it.b)}
+const trEl=$('tr');
+trEl.addEventListener('mousedown',e=>{const el=e.target.closest('[data-n]');if(!el)return;const n=+el.dataset.n,it=items[n];
+  if(e.shiftKey&&anchor!=null){setSel(anchor,n)}else{anchor=n;setSel(n,n);au.currentTime=it.a;dragSel=n}
+  paintTr();upState()});
+trEl.addEventListener('mouseover',e=>{if(dragSel==null)return;const el=e.target.closest('[data-n]');if(el){setSel(dragSel,+el.dataset.n);paintTr()}});
+addEventListener('mouseup',()=>{dragSel=null;upState()});
+trEl.addEventListener('dblclick',async e=>{const el=e.target.closest('.w');if(!el)return;const it=items[+el.dataset.n];
+  const v=prompt('Fix spelling of this word (audio unchanged):',W[it.i].w);if(v!=null&&v.trim()){W[it.i].w=v.trim();await api('/api/word',{i:it.i,w:v.trim()});renderTr()}});
+function setSel(n1,n2){const a=Math.min(n1,n2),b=Math.max(n1,n2);sel=[items[a].a,items[b].b];
+  if(sel[1]-sel[0]<0.06){const m=(sel[0]+sel[1])/2;sel=[m-0.03,m+0.03]}}
+
+// ---------------- waveform
+const ov=$('ov'),mc=$('main');
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}return c.getContext('2d')}
+async function fetchPeaks(){
+  if(!P)return;const n=Math.min(4000,Math.round(mc.getBoundingClientRect().width*(devicePixelRatio||1)));
+  const key=[view.t0.toFixed(2),view.t1.toFixed(2),n].join();if(key===peaksKey)return;peaksKey=key;
+  const r=await api(`/api/peaks?t0=${view.t0}&t1=${view.t1}&n=${n}`);if(peaksKey===key){peaks={...r.j,t0:view.t0,t1:view.t1};draw()}
+}
+function drawWave(c,pk,t0,t1,bars){
+  const x=fit(c),w=c.width,h=c.height,mid=h/2;x.clearRect(0,0,w,h);const X=t=>(t-t0)/(t1-t0)*w;
+  for(const k of edl.keep){x.fillStyle='rgba(94,156,106,.22)';x.fillRect(X(k.a),0,X(k.b)-X(k.a),h)}
+  for(const k of edl.cuts){x.fillStyle='rgba(200,50,30,.35)';x.fillRect(X(k.a),0,Math.max(1,X(k.b)-X(k.a)),h)}
+  if(sel){x.fillStyle='rgba(60,110,190,.35)';x.fillRect(X(sel[0]),0,X(sel[1])-X(sel[0]),h)}
+  if(pk){x.fillStyle='#c9a24b';const n=pk.min.length;for(let i=0;i<n;i++){const y1=mid-pk.max[i]*mid*.95,y2=mid-pk.min[i]*mid*.95;x.fillRect(i*w/n,y1,Math.max(1,w/n),Math.max(1,y2-y1))}}
+  return {x,w,h,X};
+}
+function draw(){
+  if(!P)return;
+  const o=drawWave(ov,ovPeaks,0,P.dur);o.x.fillStyle='rgba(255,255,255,.12)';o.x.fillRect(o.X(view.t0),0,o.X(view.t1)-o.X(view.t0),o.h);
+  o.x.fillStyle='#fff';o.x.fillRect(o.X(au.currentTime),0,2,o.h);
+  const m=drawWave(mc,peaks&&peaks.t0===view.t0&&peaks.t1===view.t1?peaks:null,view.t0,view.t1);
+  // word ticks
+  m.x.fillStyle='rgba(236,228,211,.5)';m.x.font=`${11*(devicePixelRatio||1)}px system-ui`;
+  if(view.t1-view.t0<25)W.forEach(w=>{if(w.t1<view.t0||w.t0>view.t1)return;const xx=m.X(w.t0);m.x.fillRect(xx,0,1,m.h*.06);m.x.fillText(w.w,xx+2,m.h-4)});
+  const px=m.X(au.currentTime);m.x.fillStyle='#fff';m.x.fillRect(px,0,2,m.h);
+}
+function tAt(c,ev){const r=c.getBoundingClientRect();return (ev.clientX-r.left)/r.width}
+ov.addEventListener('mousedown',e=>{const t=tAt(ov,e)*P.dur,s=view.t1-view.t0;view.t0=Math.max(0,Math.min(P.dur-s,t-s/2));view.t1=view.t0+s;au.currentTime=t;fetchPeaks();draw()});
+let wdrag=null;
+mc.addEventListener('mousedown',e=>{const t=view.t0+tAt(mc,e)*(view.t1-view.t0);wdrag={t,moved:false};});
+mc.addEventListener('mousemove',e=>{if(!wdrag)return;const t=view.t0+tAt(mc,e)*(view.t1-view.t0);if(Math.abs(t-wdrag.t)>0.03*(view.t1-view.t0)/30){wdrag.moved=true;sel=[Math.min(t,wdrag.t),Math.max(t,wdrag.t)];paintTr();draw()}});
+addEventListener('mouseup',e=>{if(wdrag&&!wdrag.moved){au.currentTime=wdrag.t;sel=null;paintTr()}wdrag=null;upState()});
+mc.addEventListener('wheel',e=>{e.preventDefault();const s=view.t1-view.t0;
+  if(e.shiftKey){const d=e.deltaY/600*s;view.t0=Math.max(0,Math.min(P.dur-s,view.t0+d));view.t1=view.t0+s}
+  else{const f=tAt(mc,e),tc=view.t0+f*s,ns=Math.max(2,Math.min(P.dur,s*(e.deltaY>0?1.25:0.8)));view.t0=Math.max(0,Math.min(P.dur-ns,tc-f*ns));view.t1=view.t0+ns}
+  follow=false;$('follow').classList.remove('on');fetchPeaks();draw()},{passive:false});
+
+// ---------------- playback (skips cuts live)
+function tick(){
+  if(P){const t=au.currentTime,c=inCuts(t);
+    if(c&&!au.paused){au.currentTime=c.b+0.001}
+    if(follow&&!au.paused){const s=view.t1-view.t0;if(t>view.t1-s*.1||t<view.t0){view.t0=Math.max(0,t-s*.15);view.t1=view.t0+s;fetchPeaks()}}
+    let removed=0;for(const k of edl.cuts){removed+=Math.max(0,Math.min(t,k.b)-k.a)}
+    const total=edl.cuts.reduce((s,k)=>s+k.b-k.a,0);
+    $('time').textContent=`${fmt(t)}  ·  edit ${fmt(t-removed)} / ${fmt(P.dur-total)}`;
+    paintTr();draw();
+    if(!au.paused){const n=itemAt(t),el=trEl.children[n];if(follow&&el){const r=el.getBoundingClientRect(),h=trEl.getBoundingClientRect();if(r.top<h.top+40||r.bottom>h.bottom-60)trEl.scrollTop+=r.top-h.top-h.height/3}}}
+  requestAnimationFrame(tick);
+}
+$('play').onclick=()=>au.paused?au.play():au.pause();
+au.onplay=()=>$('play').textContent='❚❚ Pause';au.onpause=()=>{$('play').textContent='▶ Play';upState()};
+
+// ---------------- actions
+function selOrWord(){if(sel)return sel;const n=itemAt(au.currentTime);return n>=0?[items[n].a,items[n].b]:null}
+function doCut(){const s=selOrWord();if(!s)return;commit(()=>edl.cuts.push({a:s[0],b:s[1],why:'user'}),'Cut '+(s[1]-s[0]).toFixed(2)+'s')}
+function doRestore(){const s=selOrWord();if(!s)return;commit(()=>{edl.cuts=sub(edl.cuts,s[0],s[1])},'Restored')}
+function doKeep(){const s=selOrWord();if(!s)return;const was=isKept(s[0],s[1]);
+  commit(()=>{if(was)edl.keep=sub(edl.keep,s[0],s[1]);else{edl.keep.push({a:s[0],b:s[1]});edl.cuts=sub(edl.cuts,s[0],s[1])}},was?'Unprotected':'Protected - Trim all will leave it alone')}
+function doTrimSel(){const s=selOrWord();if(!s)return;const to=parseFloat($('to').value);const mid=(s[0]+s[1])/2;
+  commit(()=>{const a=s[0]+to/2,b=s[1]-to/2;if(b>a)edl.cuts.push({a,b,why:'trim'})},'Trimmed to '+to+'s')}
+async function trimAll(){
+  const over=parseFloat($('over').value),to=parseFloat($('to').value);let n=0;
+  await commit(()=>{for(const it of items){if(it.k!=='sil')continue;if(it.b-it.a<over||isKept(it.a,it.b)||cutFrac(it.a,it.b)>.5)continue;
+    const a=it.a+to/2,b=it.b-to/2;if(b>a){edl.cuts.push({a,b,why:'silence'});n++}}},'');say(`Trimmed ${n} silences (protected ones left)`);
+  // refine with the server's energy-based export snapping happens at export time
+}
+$('dcut').onclick=doCut;$('drest').onclick=doRestore;$('dkeep').onclick=doKeep;$('trim').onclick=trimAll;
+$('undo').onclick=async()=>{if(!undo.length)return;redo.push(JSON.stringify(edl));const e=JSON.parse(undo.pop());edl.cuts=e.cuts;edl.keep=e.keep;await save()};
+$('redo').onclick=async()=>{if(!redo.length)return;undo.push(JSON.stringify(edl));const e=JSON.parse(redo.pop());edl.cuts=e.cuts;edl.keep=e.keep;await save()};
+$('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow)};
+$('over').oninput=paintTr;
+$('export').onclick=async()=>{say('Exporting...');const r=await api('/api/export',{});say(`Exported ${fmt(r.j.duration)} (from ${fmt(r.j.source)}) -> ${r.j.out}`)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();doCut()}
+  else if(e.key==='r'||e.key==='R')doRestore();else if(e.key==='k'||e.key==='K')doKeep();else if(e.key==='t'||e.key==='T')doTrimSel();
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}else if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Z')){e.preventDefault();$('redo').click()}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();let n=itemAt(au.currentTime);n=Math.max(0,Math.min(items.length-1,n+(e.key==='ArrowRight'?1:-1)));au.currentTime=items[n].a;anchor=n;setSel(n,n);paintTr();draw()}});
+
+// ---------------- sync with Claude (state out, commands in, edl in)
+let lastUp=0;function upState(){const now=Date.now();if(now-lastUp<250)return;lastUp=now;api('/api/state',{t:au.currentTime,playing:!au.paused,sel})}
+setInterval(()=>{if(P&&!au.paused)upState()},800);
+setInterval(async()=>{if(!P)return;
+  const e=(await api('/api/edl')).j;if(e.rev!==edl.rev){edl=e;say('Updated from Claude');renderTr();draw()}
+  const c=(await api('/api/command')).j;if(c.id&&!c.done&&c.id!==window._cid){window._cid=c.id;
+    if(c.seek!=null){au.currentTime=c.seek;const s=1*(view.t1-view.t0);view.t0=Math.max(0,c.seek-s*.3);view.t1=view.t0+s;fetchPeaks()}
+    if(c.select){sel=c.select;const n=itemAt(c.select[0]);if(n>=0){const el=trEl.children[n];if(el)trEl.scrollTop=el.offsetTop-trEl.clientHeight/3}}
+    await api('/api/ack',{id:c.id});paintTr();draw();upState()}},600);
+addEventListener('resize',()=>{peaksKey='';fetchPeaks();draw()});
+au.addEventListener('seeked',()=>upState());
+load().then(()=>{fetchPeaks();tick()});
+</script></body></html>
