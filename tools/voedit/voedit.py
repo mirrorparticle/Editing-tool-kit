@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""voedit - edit a voiceover through its transcript. Waveform + transcript + playback in a browser; cuts are
+non-destructive (edl.json) and exported with quiet-point snapping and tiny fades.
+
+Project folder:  audio.wav  words.json [{"t0","t1","w"}]   (made by `init`)
+  edl.json       {"rev":n,"cuts":[{"a","b","why"}],"keep":[{"a","b"}]}      cuts = removed, keep = protected
+  ui_state.json  where the user is (playhead, selection)   commands.json  Claude -> UI (seek / select)
+
+  python voedit.py init  <dir> <audio>            copy audio in + transcribe (faster-whisper) -> words.json
+  python voedit.py serve <dir> [--port 8765]      open http://localhost:8765
+  python voedit.py read  <dir> [a b]              transcript with times, [[cut]] marks, silences
+  python voedit.py find  <dir> "phrase"           where is it (word index + times)
+  python voedit.py where <dir>                    what the user has selected / is at right now
+  python voedit.py goto  <dir> <sec|word:N|"phrase">   move the user's UI there (and highlight)
+  python voedit.py cut|uncut|keep|unkeep <dir> a b
+  python voedit.py silences <dir> [--min 0.8]
+  python voedit.py trim  <dir> --over 1.0 --to 0.45     shorten long real silences, skips protected ones
+  python voedit.py export <dir> out.wav           renders the edit + out.map.json (source->edited times)
+"""
+import argparse, base64, json, os, re, shutil, struct, sys, threading, time, wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIL_MIN = 0.30          # gaps shorter than this are not shown as silences
+
+
+# ------------------------------------------------------------------ project files
+def P(d, n): return os.path.join(d, n)
+
+def jload(path, default):
+    try:
+        with open(path, encoding="utf-8") as f: return json.load(f)
+    except Exception: return default
+
+def jsave(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(obj, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+def load_edl(d):
+    e = jload(P(d, "edl.json"), {"rev": 0, "cuts": [], "keep": []})
+    e.setdefault("cuts", []); e.setdefault("keep", []); e.setdefault("rev", 0); return e
+
+def merge(rs, eps=0.002):
+    rs = sorted(({"a": float(r["a"]), "b": float(r["b"]), "why": r.get("why", "")} for r in rs if r["b"] - r["a"] > 1e-4), key=lambda r: r["a"])
+    out = []
+    for r in rs:
+        if out and r["a"] <= out[-1]["b"] + eps:
+            out[-1]["b"] = max(out[-1]["b"], r["b"]); out[-1]["why"] = out[-1]["why"] or r["why"]
+        else: out.append(dict(r))
+    return out
+
+def subtract(rs, a, b):
+    out = []
+    for r in rs:
+        if r["b"] <= a or r["a"] >= b: out.append(r); continue
+        if r["a"] < a: out.append({**r, "b": a})
+        if r["b"] > b: out.append({**r, "a": b})
+    return out
+
+def save_edl(d, edl, bump=True):
+    edl["cuts"] = merge(edl["cuts"]); edl["keep"] = merge(edl["keep"])
+    if bump: edl["rev"] = int(edl.get("rev", 0)) + 1
+    jsave(P(d, "edl.json"), edl); return edl
+
+
+# ------------------------------------------------------------------ audio
+class Audio:
+    def __init__(self, path):
+        with wave.open(path, "rb") as w:
+            self.sr, self.ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+            raw = w.readframes(n)
+        assert sw == 2, "audio.wav must be 16-bit PCM"
+        self.x = np.frombuffer(raw, "<i2").reshape(-1, self.ch)
+        self.mono = np.abs(self.x.astype(np.float32) / 32768).max(1)
+        self.dur = len(self.x) / self.sr
+        hop = int(self.sr * 0.005)                                   # 5 ms rms envelope for quiet-point search
+        m = self.x.astype(np.float32).mean(1) / 32768
+        k = len(m) // hop
+        self.env = np.sqrt((m[:k * hop].reshape(k, hop) ** 2).mean(1)); self.hop = hop
+        # gated recordings have exact-zero pauses, so never let the floor be 0
+        self.floor = max(float(np.percentile(self.env, 8)), 0.0006)
+
+    def peaks(self, t0, t1, n):
+        a, b = max(0, int(t0 * self.sr)), min(len(self.x), int(t1 * self.sr))
+        if b - a < 2: return [0] * n, [0] * n
+        seg = self.x[a:b].astype(np.float32).mean(1) / 32768
+        edges = np.linspace(0, len(seg), n + 1).astype(int)
+        mn = [float(seg[edges[i]:max(edges[i] + 1, edges[i + 1])].min()) for i in range(n)]
+        mx = [float(seg[edges[i]:max(edges[i] + 1, edges[i + 1])].max()) for i in range(n)]
+        return [round(v, 3) for v in mn], [round(v, 3) for v in mx]
+
+    def quiet_point(self, t, lo, hi):
+        """sample time of the quietest spot in [lo,hi] (prefers near t): cuts land in valleys, not in speech."""
+        i0, i1 = max(0, int(lo / 0.005)), min(len(self.env) - 1, int(hi / 0.005))
+        if i1 <= i0: return t
+        idx = np.arange(i0, i1 + 1)
+        cost = self.env[i0:i1 + 1] / (self.floor * 4 + 1e-6) + 0.004 * np.abs(idx * 0.005 - t) / 0.005 * 0.1
+        return float(idx[int(np.argmin(cost))] * 0.005 + 0.0025)
+
+
+def refine_words(au, words):
+    """Whisper stretches words across pauses. Pull each word's edges in to where the sound really is
+    (energy above the noise floor), never past its neighbours. Original times kept as o0/o1. Runs once."""
+    if not words or "o0" in words[0]: return words, False
+    thr = au.floor * 3.5; n = len(au.env)
+    i = 0
+    while i < len(words) - 1:                       # Whisper sometimes squeezes a word to ~0 s: pool it with the next
+        if words[i]["t1"] - words[i]["t0"] < 0.06:
+            j = i + 1
+            while j < len(words) - 1 and words[j]["t1"] - words[j]["t0"] < 0.06: j += 1
+            a, b = words[i]["t0"], words[j]["t1"]; ws = words[i:j + 1]
+            tot = sum(len(w["w"]) + 1 for w in ws); t = a
+            for w in ws:
+                d = (b - a) * (len(w["w"]) + 1) / tot; w["t0"], w["t1"] = round(t, 3), round(t + d, 3); t += d
+            i = j + 1
+        else: i += 1
+    for i, w in enumerate(words):
+        w["o0"], w["o1"] = w["t0"], w["t1"]
+        lo, hi = int(max(0, w["t0"]) / 0.005), min(n - 1, int(w["t1"] / 0.005))
+        if hi <= lo: continue
+        loud = np.nonzero(au.env[lo:hi + 1] > thr)[0]
+        if len(loud):
+            w["t0"] = round(max(w["t0"], (lo + loud[0]) * 0.005 - 0.015), 3)
+            w["t1"] = round(min(w["t1"], (lo + loud[-1] + 1) * 0.005 + 0.015), 3)
+    return words, True
+
+
+def snap_cuts(au, cuts, words, spread=0.12):
+    """move each cut edge to the nearest quiet valley (searching +-spread s), never past a neighbouring cut."""
+    out = []
+    for c in cuts:
+        a = au.quiet_point(c["a"], c["a"] - spread, c["a"] + spread)
+        b = au.quiet_point(c["b"], c["b"] - spread, c["b"] + spread)
+        if b - a > 0.01: out.append({**c, "a": a, "b": b})
+    return merge(out)
+
+
+def silence_runs(au, words, g0, g1, thr=None):
+    """the real quiet stretches inside a word gap [g0,g1] (energy-based, so breaths/noise are not 'silence')."""
+    thr = thr or au.floor * 3.5
+    i0, i1 = int(g0 / 0.005), int(g1 / 0.005)
+    q = au.env[i0:i1] < thr; runs = []; s = None
+    for k, v in enumerate(q):
+        if v and s is None: s = k
+        if (not v or k == len(q) - 1) and s is not None:
+            e = k + (1 if v and k == len(q) - 1 else 0)
+            runs.append((g0 + s * 0.005, g0 + e * 0.005)); s = None
+    return runs
+
+
+def gaps(words, au, min_gap=SIL_MIN):
+    out = []
+    for i in range(len(words) - 1):
+        g0, g1 = words[i]["t1"], words[i + 1]["t0"]
+        if g1 - g0 >= min_gap: out.append((i, g0, g1))
+    if words and words[0]["t0"] >= min_gap: out.insert(0, (-1, 0.0, words[0]["t0"]))
+    return out
+
+
+# ------------------------------------------------------------------ export
+def render(d, out, fade=0.008):
+    au = Audio(P(d, "audio.wav")); words = jload(P(d, "words.json"), []); edl = load_edl(d)
+    cuts = snap_cuts(au, edl["cuts"], words)
+    keep, t = [], 0.0
+    for c in cuts:
+        if c["a"] > t: keep.append((t, c["a"]))
+        t = max(t, c["b"])
+    if t < au.dur: keep.append((t, au.dur))
+    pieces, mapping, pos = [], [], 0.0
+    nf = int(fade * au.sr)
+    for (a, b) in keep:
+        seg = au.x[int(a * au.sr):int(b * au.sr)].astype(np.float32)
+        if len(seg) > 2 * nf:
+            if a > 0: seg[:nf] *= np.linspace(0, 1, nf)[:, None]
+            if b < au.dur: seg[-nf:] *= np.linspace(1, 0, nf)[:, None]
+        pieces.append(seg); mapping.append({"src": [round(a, 4), round(b, 4)], "out": [round(pos, 4), round(pos + len(seg) / au.sr, 4)]})
+        pos += len(seg) / au.sr
+    y = np.concatenate(pieces) if pieces else au.x[:0].astype(np.float32)
+    with wave.open(out, "wb") as w:
+        w.setnchannels(au.ch); w.setsampwidth(2); w.setframerate(au.sr)
+        w.writeframes(np.clip(y, -32768, 32767).astype("<i2").tobytes())
+    jsave(os.path.splitext(out)[0] + ".map.json", {"duration": pos, "source_duration": au.dur, "segments": mapping,
+                                                  "cuts": [{"a": round(c["a"], 4), "b": round(c["b"], 4), "why": c["why"]} for c in cuts]})
+    return pos, au.dur, len(cuts)
+
+
+# ------------------------------------------------------------------ server
+class State:
+    def __init__(self, d):
+        self.d = d; self.au = Audio(P(d, "audio.wav")); self.lock = threading.Lock()
+        w, changed = refine_words(self.au, jload(P(d, "words.json"), []))
+        if changed: jsave(P(d, "words.json"), w); print("word times tightened to the actual sound", flush=True)
+
+    def words(self): return jload(P(self.d, "words.json"), [])
+
+
+def make_handler(S):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+
+        def send(self, code, body, ctype="application/json", extra=None):
+            if not isinstance(body, (bytes, bytearray)): body = json.dumps(body).encode()
+            self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (extra or {}).items(): self.send_header(k, v)
+            self.end_headers(); self.wfile.write(body)
+
+        def body(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        def do_GET(self):
+            u = urlparse(self.path); q = parse_qs(u.query)
+            if u.path in ("/", "/index.html"):
+                return self.send(200, open(P(HERE, "ui.html"), "rb").read(), "text/html; charset=utf-8")
+            if u.path == "/api/project":
+                return self.send(200, {"name": os.path.basename(os.path.abspath(S.d)), "dur": S.au.dur, "sr": S.au.sr,
+                                       "words": S.words(), "edl": load_edl(S.d), "floor": S.au.floor, "sil_min": SIL_MIN})
+            if u.path == "/api/edl": return self.send(200, load_edl(S.d))
+            if u.path == "/api/peaks":
+                mn, mx = S.au.peaks(float(q["t0"][0]), float(q["t1"][0]), min(4000, int(q["n"][0])))
+                return self.send(200, {"min": mn, "max": mx})
+            if u.path == "/api/command":
+                c = jload(P(S.d, "commands.json"), {}); return self.send(200, c)
+            if u.path == "/audio":
+                path = P(S.d, "audio.wav"); size = os.path.getsize(path); rng = self.headers.get("Range")
+                a, b = 0, size - 1
+                if rng:
+                    m = re.match(r"bytes=(\d*)-(\d*)", rng)
+                    if m.group(1): a = int(m.group(1))
+                    if m.group(2): b = int(m.group(2))
+                    b = min(b, size - 1)
+                with open(path, "rb") as f:
+                    f.seek(a); data = f.read(b - a + 1)
+                return self.send(206 if rng else 200, data, "audio/wav",
+                                 {"Accept-Ranges": "bytes", "Content-Range": f"bytes {a}-{b}/{size}"})
+            self.send(404, {"error": "not found"})
+
+        def do_POST(self):
+            u = urlparse(self.path); b = self.body()
+            with S.lock:
+                if u.path == "/api/edl":
+                    cur = load_edl(S.d)
+                    if int(b.get("base", -1)) != cur["rev"]: return self.send(409, cur)
+                    cur["cuts"] = b["cuts"]; cur["keep"] = b["keep"]
+                    return self.send(200, save_edl(S.d, cur))
+                if u.path == "/api/state":
+                    b["time"] = time.time(); jsave(P(S.d, "ui_state.json"), b); return self.send(200, {"ok": 1})
+                if u.path == "/api/ack":
+                    c = jload(P(S.d, "commands.json"), {})
+                    if c.get("id") == b.get("id"): c["done"] = True; jsave(P(S.d, "commands.json"), c)
+                    return self.send(200, {"ok": 1})
+                if u.path == "/api/word":
+                    w = S.words(); w[int(b["i"])]["w"] = b["w"]; jsave(P(S.d, "words.json"), w); return self.send(200, {"ok": 1})
+                if u.path == "/api/export":
+                    out = b.get("out") or P(S.d, "voiceover_edited.wav")
+                    dur, src, n = render(S.d, out); return self.send(200, {"out": out, "duration": dur, "source": src, "cuts": n})
+            self.send(404, {"error": "not found"})
+    return H
+
+
+def cmd_serve(a):
+    S = State(a.dir); srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(S))
+    print(f"voedit: http://localhost:{a.port}  ({a.dir})", flush=True); srv.serve_forever()
+
+
+# ------------------------------------------------------------------ CLI helpers (for Claude)
+def norm(s): return re.sub(r"[^a-z0-9' ]", "", s.lower())
+
+def find_phrase(words, phrase):
+    toks = norm(phrase).split(); ws = [norm(w["w"]) for w in words]; hits = []
+    for i in range(len(ws) - len(toks) + 1):
+        if all(ws[i + k] == toks[k] for k in range(len(toks))): hits.append((i, i + len(toks) - 1))
+    return hits
+
+def fmt_t(t): return f"{int(t // 60)}:{t % 60:05.2f}"
+
+def cmd_read(a):
+    words = jload(P(a.dir, "words.json"), []); edl = load_edl(a.dir); cuts = edl["cuts"]
+    lo, hi = (a.a or 0), (a.b if a.b is not None else 1e9)
+    line, t_line, last = [], None, None
+    for i, w in enumerate(words):
+        if w["t1"] < lo or w["t0"] > hi: continue
+        if last is not None and w["t0"] - last >= SIL_MIN:
+            line.append(f"<{w['t0'] - last:.1f}s>")
+        cut = any(c["a"] <= (w["t0"] + w["t1"]) / 2 <= c["b"] for c in cuts)
+        if t_line is None: t_line = w["t0"]
+        line.append(("[[" + w["w"] + "]]") if cut else w["w"]); last = w["t1"]
+        if w["w"][-1:] in ".?!" or len(line) > 28:
+            print(f"{fmt_t(t_line)} #{i - len(line) + 1 if False else i}  " + " ".join(line)); line, t_line = [], None
+    if line: print(f"{fmt_t(t_line)}  " + " ".join(line))
+
+def cmd_find(a):
+    words = jload(P(a.dir, "words.json"), [])
+    for i, j in find_phrase(words, a.phrase):
+        ctx = " ".join(w["w"] for w in words[max(0, i - 4):j + 5])
+        print(f"word {i}-{j}  {fmt_t(words[i]['t0'])}..{fmt_t(words[j]['t1'])}  ({words[i]['t0']:.2f}-{words[j]['t1']:.2f})  ...{ctx}...")
+
+def cmd_where(a):
+    st = jload(P(a.dir, "ui_state.json"), None); words = jload(P(a.dir, "words.json"), [])
+    if not st: print("no UI state yet (open the page)"); return
+    print(f"age {time.time() - st['time']:.0f}s  playhead {st['t']:.2f} ({fmt_t(st['t'])})  playing={st.get('playing')}")
+    def around(t, n=8):
+        k = min(range(len(words)), key=lambda i: abs((words[i]['t0'] + words[i]['t1']) / 2 - t))
+        return k, " ".join(w["w"] for w in words[max(0, k - n):k + n + 1])
+    k, txt = around(st["t"]); print(f"nearest word #{k}: ...{txt}...")
+    if st.get("sel"):
+        s, e = st["sel"]; ws = [i for i, w in enumerate(words) if w["t1"] > s and w["t0"] < e]
+        print(f"selection {s:.2f}-{e:.2f} ({e - s:.2f}s)  words {ws[0] if ws else '-'}..{ws[-1] if ws else '-'}: "
+              + (" ".join(words[i]["w"] for i in ws) if ws else "(silence only)"))
+
+def cmd_goto(a):
+    words = jload(P(a.dir, "words.json"), []); sel = None
+    if a.where.startswith("word:"):
+        i = int(a.where[5:]); t = words[i]["t0"]; sel = [words[i]["t0"], words[i]["t1"]]
+    elif re.fullmatch(r"[\d.]+", a.where): t = float(a.where)
+    else:
+        h = find_phrase(words, a.where)
+        if not h: print("phrase not found"); return
+        i, j = h[0]; t = words[i]["t0"]; sel = [words[i]["t0"], words[j]["t1"]]; print(f"{len(h)} match(es); going to first: word {i}-{j}")
+    jsave(P(a.dir, "commands.json"), {"id": int(time.time() * 1000), "seek": t, "select": sel, "done": False}); print("sent seek", round(t, 2))
+
+def edit_ranges(a, kind):
+    e = load_edl(a.dir)
+    if kind == "cut": e["cuts"].append({"a": a.a, "b": a.b, "why": "claude"})
+    elif kind == "uncut": e["cuts"] = subtract(e["cuts"], a.a, a.b)
+    elif kind == "keep": e["keep"].append({"a": a.a, "b": a.b})
+    elif kind == "unkeep": e["keep"] = subtract(e["keep"], a.a, a.b)
+    save_edl(a.dir, e); print(kind, a.a, a.b, "-> cuts", len(load_edl(a.dir)["cuts"]))
+
+def silence_list(d, min_len):
+    au = Audio(P(d, "audio.wav")); words, ch = refine_words(au, jload(P(d, "words.json"), [])); res = []
+    if ch: jsave(P(d, "words.json"), words)
+    for i, g0, g1 in gaps(words, au, SIL_MIN):
+        for s, e in silence_runs(au, words, g0, g1):
+            if e - s >= min_len: res.append((i, s, e))
+    return au, words, res
+
+def cmd_silences(a):
+    au, words, res = silence_list(a.dir, a.min); edl = load_edl(a.dir)
+    for i, s, e in res:
+        prot = any(k["a"] <= s and e <= k["b"] + 0.01 or (k["a"] < e and k["b"] > s) for k in edl["keep"])
+        before = words[i]["w"] if i >= 0 else "(start)"; after = words[i + 1]["w"] if i + 1 < len(words) else "(end)"
+        print(f"{s:7.2f}-{e:7.2f}  {e - s:4.1f}s  {before} _ {after}" + ("   [protected]" if prot else ""))
+    print(len(res), "silences >=", a.min, "s")
+
+def cmd_trim(a):
+    au, words, res = silence_list(a.dir, a.over); e = load_edl(a.dir); n = 0
+    for i, s, t in res:
+        if any(k["a"] < t and k["b"] > s for k in e["keep"]): continue
+        ca, cb = s + a.to / 2, t - a.to / 2
+        if cb - ca > 0.05: e["cuts"].append({"a": ca, "b": cb, "why": "silence"}); n += 1
+    save_edl(a.dir, e); print("trimmed", n, "silences (protected ones skipped)")
+
+def cmd_export(a):
+    dur, src, n = render(a.dir, a.out); print(f"wrote {a.out}  {dur:.1f}s (from {src:.1f}s, {n} cuts)")
+
+def cmd_init(a):
+    os.makedirs(a.dir, exist_ok=True)
+    dst = P(a.dir, "audio.wav")
+    import subprocess, imageio_ffmpeg
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", a.audio, "-c:a", "pcm_s16le", dst], check=True)
+    from faster_whisper import WhisperModel
+    import subprocess as sp
+    raw = sp.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", dst, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    segs, _ = WhisperModel(a.model, device="cpu", compute_type="int8").transcribe(np.frombuffer(raw, np.float32), language="en",
+              word_timestamps=True, condition_on_previous_text=False, beam_size=5, initial_prompt=a.prompt)
+    words = [{"t0": round(w.start, 3), "t1": round(w.end, 3), "w": w.word.strip()} for s in segs for w in s.words]
+    jsave(P(a.dir, "words.json"), words); print("words", len(words))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    def add(name, fn, *args, **kw):
+        p = sp.add_parser(name); p.add_argument("dir"); p.set_defaults(fn=fn)
+        for x, k in args: p.add_argument(x, **k)
+        return p
+    add("serve", cmd_serve, ("--port", dict(type=int, default=8765)))
+    add("read", cmd_read, ("a", dict(type=float, nargs="?")), ("b", dict(type=float, nargs="?")))
+    add("find", cmd_find, ("phrase", {}))
+    add("where", cmd_where)
+    add("goto", cmd_goto, ("where", {}))
+    for k in ("cut", "uncut", "keep", "unkeep"):
+        add(k, (lambda kk: lambda a: edit_ranges(a, kk))(k), ("a", dict(type=float)), ("b", dict(type=float)))
+    add("silences", cmd_silences, ("--min", dict(type=float, default=0.8)))
+    add("trim", cmd_trim, ("--over", dict(type=float, default=1.0)), ("--to", dict(type=float, default=0.45)))
+    add("export", cmd_export, ("out", {}))
+    add("init", cmd_init, ("audio", {}), ("--model", dict(default="medium")), ("--prompt", dict(default="")))
+    a = ap.parse_args(); a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
