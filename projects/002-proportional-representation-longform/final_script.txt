@@ -1,175 +1,35 @@
-UNKEMPT · 002 · FINAL SCRIPT (as spoken in the video)
-"2.3 Crore Votes. 0 Seats." (now titled "Is India's Voting System Broken? First Past The Post, Explained")
+In 2014, 2 crore, 29 lakh, Indians walked into polling booths and pressed the button next to the elephant. That's more people than the entire population of Sri Lanka. And in parliament, they got 0 MPs, not 2, not 1, 0. In the same election, a party which secured 31% of the votes won a full majority on its own.
 
-Source: word-for-word transcript of the final voiceover (Whisper, spelling corrected by hand where it slipped).
-Times = the upload file (11:33). If you trimmed ~10 s in YouTube Studio, later times shift slightly.
+So I opened the election commission's numbers, a 56 page report by the ADR, Association for Democratic Reforms, and the constituent assembly debates from 1949. And what I found is that this was no accident. This is how our system is designed to work. Somebody argued against it in 1949. And in 1999, India's own law commission recommended a fix.
 
-======================================================================
+But it's still sitting on a shelf. Let's start with how this even happens. It's called First Past the Post. India is cut into 543 constituencies. In each one, whoever gets the most votes wins. Not a majority. Just more than anyone else. Imagine one constituency with five candidates. A gets 35%, B gets 25, C gets 20, D gets 12, E gets 8.
 
+A wins, A goes to the parliament, and the other 65% of the people who voted, their votes elect nobody. They don't carry forward, they don't add up anywhere, and they disappear. Now do that 543 times. A party that comes second, almost everywhere, can win nothing. And a party that wins a lot of close races can end up with a giant majority. Even when most of the country voted for someone else. But how often does this actually happen?
 
---- [0:00] COLD OPEN: 2.3 CRORE VOTES, 0 SEATS ---
+I went looking for the real number. The ADR report on 2014 election has one line on page 3. 331 of the 543 winners won with less than 50% of the votes polled in their own constituency. That's 61% of the parliament. In 2024, it was 263 out of 542, almost exactly half. And it's every party. In 2024, 58% of Congress winners, 86% of Samajwadi party winners, and 31% of BJP winners won without a majority in their own seat. Which means that in half the seats of the Lok Sabha, more people voted against the person who now represents them than for them.
 
-[0:00] In 2014, 2 crore, 29 lakh, Indians walked into polling booths and pressed the button next to the elephant.
+And there's a number in that report that's even worse. Those percentages only count the people who turned up. Count every registered voter in the constituency. And in 2014, only 4 MPs out of 543 had the support of more than half of their voters. Now zoom out to the whole country. 2014, the BJP gets 31% of the votes and 52% of the seats.
 
-[0:08] That's more people than the entire population of Sri Lanka.
+2019, 37% of the votes, 56% of the seats. 2024, roughly the same vote share and the seats fall to 44%. Almost the same votes, a very different power. And this isn't about one party. In 1984, Congress won around 48% of the votes and more than 400 seats, about three quarters of the Lok Sabha.
 
-[0:12] And in parliament, they got 0 MPs, not 2, not 1, 0.
+Every side has been on both ends of this. So the next question is obvious. Who chose this system? The answer is in the constituent assembly debate. A member from Madras, Mahboob Ali Baig, kept moving amendments asking for elections by proportional representation. His argument was simple. In a country this diverse, if only the biggest group in each constituency wins, smaller groups will never get a fair voice.
 
+In January 1949, he told the house he knew it wasn't in favour of the idea. He brought it back anyway. He lost and the reasons he lost were serious. One, literacy. In 1951, fewer than one in five Indians could read and write. A ballot where you rank parties or candidates looked impossible. Two, stability. A newborn country, months after partition, could not afford weak coalition governments falling every year. Three, division. Many members feared that proportional representation would lock politics into religion and caste blocs. The very thing they were trying to move away from. In 1949, those were reasonable fears.
 
---- [0:20] THIS WAS NO ACCIDENT ---
+But here's the part almost nobody mentions. The constituent assembly didn't reject proportional representation. It used it. Rajya Sabha members are elected by proportional representation. So are the president and the vice president. A constitution trusts the system for MLAs and MPs. It didn't trust it for us. And on the 25th of November 1949, in his final speech to the assembly, Dr. B.R. Ambedkar said this. In politics, we will be recognizing the principle of one man, one vote and one value.
 
-[0:20] In the same election, a party which secured 31% of the votes won a full majority on its own.
+One vote, one value. Now go back to those two crore votes for the elephant. What was their value? So what is the alternative? Proportional representation means the share of votes a party gets becomes its share of seats. Get 30% of the votes. Get about 30% of the seats. Nobody's vote is thrown away.
 
-[0:30] So I opened the election commission's numbers, a 56 page report by the ADR, Association for Democratic Reforms, and the constituent assembly debates from 1949.
+Germany and New Zealand do it like this. You get two votes. One for your local MP and one for the party. The party vote then tops up the seats until parliament matches how the country actually voted. You keep your local MP and you get a fair parliament. New Zealand used first past the post system, the same British system we inherited. In 1978 and again in 1981, the Labour Party got more votes than its rival and still lost the election. People were angry enough that in 1993 they voted in a referendum to change the system. Even Britain, where we got the system from, in 2024, Labour won about 34% of the votes and 63% of the seats.
 
-[0:44] And what I found is that this was no accident.
+Reform UK won 14% of the votes and 5 seats. And right next door, Nepal. Nepal elects 165 MPs by first past the post system and 110 by proportional representation. But would it work here? Let's be fair to the people who said no. The biggest risk is instability. Israel and Italy have had governments collapse again and again.
 
-[0:49] This is how our system is designed to work.
+But Germany, the Netherlands and the Nordic countries all use proportional systems and are among the most stable democracies in the world. Germany has a 5% threshold so tiny parties don't get seats and fragment parliament. The literacy argument has changed too. Around 3 in 4 Indians can read today and we vote on EVMs. Nepal already runs a two -part ballot. And remember the fix I mentioned at the start.
 
-[0:54] Somebody argued against it in 1949. And in 1999, India's own law commission recommended a fix.
+In 1999, the Law Commission of India, in its 170th report, recommended adding about 25% more seats to the Lok Sabha and the state assemblies, filled by proportional representation through party lists. A mixed system designed for India. That was more than 25 years ago. Nothing happened. Well, something has happened but not what we are talking about.
 
-[1:03] But it's still sitting on a shelf.
+And maybe the idea doesn't have to stop at parliament. It's just a thought. Switzerland's government is a seven -member federal council and for decades its seats have been shared between the major parties roughly in proportion to their strength. No single party rules alone and Switzerland is one of the most stable countries on earth. That's close to what Mahubali Baig proposed for India in 1949. A cabinet elected by proportional representation.
 
+So here's where we are. In 2014, 2 crore people pressed a button and it elected nobody. In the same parliament, most MPs had more votes against them than for them in their own seats. First Past the Post was chosen for a newborn India with low literacy and a fresh wound from partition. The country has changed. The voting system hasn't. Ambedkar promised one vote, one value.
 
---- [1:05] CHAPTER 1 · FIRST PAST THE POST ---
-
-[1:07] Let's start with how this even happens.
-
-[1:10] It's called First Past the Post.
-
-[1:14] India is cut into 543 constituencies.
-
-[1:18] In each one, whoever gets the most votes wins.
-
-[1:23] Not a majority.
-
-[1:25] Just more than anyone else.
-
-[1:29] Imagine one constituency with five candidates.
-
-[1:33] A gets 35%, B gets 25, C gets 20, D gets 12, E gets 8.
-
-[1:43] A wins, A goes to the parliament, and the other 65% of the people who voted, their votes elect nobody.
-
-[1:53] They don't carry forward, they don't add up anywhere, and they disappear.
-
-[2:01] Now do that 543 times.
-
-[2:04] A party that comes second, almost everywhere, can win nothing. And a party that wins a lot of close races can end up with a giant majority. Even when most of the country voted for someone else. But how often does this actually happen?
-
-[2:24] I went looking for the real number.
-
-
---- [2:27] CHAPTER 2 · THE DATA ---
-
-[2:28] The ADR report on 2014 election has one line on page 3.
-
-[2:36] 331 of the 543 winners won with less than 50% of the votes polled in their own constituency.
-
-[2:48] That's 61% of the parliament.
-
-[2:52] In 2024, it was 263 out of 542, almost exactly half.
-
-[3:00] And it's every party. In 2024, 58% of Congress winners, 86% of Samajwadi party winners, and 31% of BJP winners won without a majority in their own seat. Which means that in half the seats of the Lok Sabha, more people voted against the person who now represents them than for them.
-
-[3:27] And there's a number in that report that's even worse.
-
-[3:31] Those percentages only count the people who turned up. Count every registered voter in the constituency.
-
-[3:40] And in 2014, only 4 MPs out of 543 had the support of more than half of their voters.
-
-[3:52] Now zoom out to the whole country.
-
-
---- [3:55] CHAPTER 3 · VOTES VS SEATS ---
-
-[3:56] 2014, the BJP gets 31% of the votes and 52% of the seats.
-
-[4:04] 2019, 37% of the votes, 56% of the seats.
-
-[4:10] 2024, roughly the same vote share and the seats fall to 44%. Almost the same votes, a very different power.
-
-[4:22] And this isn't about one party.
-
-[4:26] In 1984, Congress won around 48% of the votes and more than 400 seats, about three quarters of the Lok Sabha.
-
-[4:40] Every side has been on both ends of this.
-
-[4:45] So the next question is obvious.
-
-[4:49] Who chose this system?
-
-[4:52] The answer is in the constituent assembly debate. A member from Madras, Mahboob Ali Baig, kept moving amendments asking for elections by proportional representation.
-
-
---- [4:55] CHAPTER 4 · 1949 ---
-
-[5:06] His argument was simple.
-
-[5:09] In a country this diverse, if only the biggest group in each constituency wins, smaller groups will never get a fair voice.
-
-[5:18] In January 1949, he told the house he knew it wasn't in favour of the idea.
-
-[5:25] He brought it back anyway.
-
-[5:28] He lost and the reasons he lost were serious.
-
-[5:32] One, literacy. In 1951, fewer than one in five Indians could read and write. A ballot where you rank parties or candidates looked impossible. Two, stability. A newborn country, months after partition, could not afford weak coalition governments falling every year. Three, division. Many members feared that proportional representation would lock politics into religion and caste blocs. The very thing they were trying to move away from. In 1949, those were reasonable fears.
-
-[6:10] But here's the part almost nobody mentions. The constituent assembly didn't reject proportional representation. It used it. Rajya Sabha members are elected by proportional representation. So are the president and the vice president. A constitution trusts the system for MLAs and MPs. It didn't trust it for us. And on the 25th of November 1949, in his final speech to the assembly, Dr. B.R. Ambedkar said this. In politics, we will be recognizing the principle of one man, one vote and one value.
-
-[6:48] One vote, one value.
-
-[6:51] Now go back to those two crore votes for the elephant. What was their value?
-
-[6:57] So what is the alternative?
-
-
---- [7:00] CHAPTER 5 · THE ALTERNATIVE ---
-
-[7:01] Proportional representation means the share of votes a party gets becomes its share of seats. Get 30% of the votes. Get about 30% of the seats. Nobody's vote is thrown away.
-
-[7:15] Germany and New Zealand do it like this. You get two votes. One for your local MP and one for the party. The party vote then tops up the seats until parliament matches how the country actually voted. You keep your local MP and you get a fair parliament.
-
-[7:33] New Zealand used first past the post system, the same British system we inherited. In 1978 and again in 1981, the Labour Party got more votes than its rival and still lost the election. People were angry enough that in 1993 they voted in a referendum to change the system. Even Britain, where we got the system from, in 2024, Labour won about 34% of the votes and 63% of the seats.
-
-[8:04] Reform UK won 14% of the votes and 5 seats.
-
-[8:09] And right next door, Nepal. Nepal elects 165 MPs by first past the post system and 110 by proportional representation.
-
-
---- [8:22] CHAPTER 6 · WOULD IT WORK HERE? ---
-
-[8:22] But would it work here? Let's be fair to the people who said no. The biggest risk is instability.
-
-[8:30] Israel and Italy have had governments collapse again and again.
-
-[8:35] But Germany, the Netherlands and the Nordic countries all use proportional systems and are among the most stable democracies in the world. Germany has a 5% threshold so tiny parties don't get seats and fragment parliament. The literacy argument has changed too. Around 3 in 4 Indians can read today and we vote on EVMs. Nepal already runs a two -part ballot. And remember the fix I mentioned at the start.
-
-[9:05] In 1999, the Law Commission of India, in its 170th report, recommended adding about 25% more seats to the Lok Sabha and the state assemblies, filled by proportional representation through party lists. A mixed system designed for India. That was more than 25 years ago.
-
-[9:25] Nothing happened. Well, something has happened but not what we are talking about.
-
-[9:55] And maybe the idea doesn't have to stop at parliament.
-
-
---- [9:58] CHAPTER 7 · THE THOUGHT ---
-
-[9:59] It's just a thought.
-
-[10:01] Switzerland's government is a seven -member federal council and for decades its seats have been shared between the major parties roughly in proportion to their strength. No single party rules alone and Switzerland is one of the most stable countries on earth. That's close to what Mahubali Baig proposed for India in 1949. A cabinet elected by proportional representation.
-
-
---- [10:27] SO, WHERE ARE WE? ---
-
-[10:28] So here's where we are. In 2014, 2 crore people pressed a button and it elected nobody. In the same parliament, most MPs had more votes against them than for them in their own seats. First Past the Post was chosen for a newborn India with low literacy and a fresh wound from partition.
-
-[10:53] The country has changed. The voting system hasn't. Ambedkar promised one vote, one value.
-
-[11:02] 75 years later, we are still waiting for that second half of that promise.
-
-[11:10] Should we switch? [check: transcript heard "Showing your switch"]
-
-[11:13] Can we?
-
-[11:16] And how? Tell me in the comments.
+75 years later, we are still waiting for that second half of that promise. Should we switch? Can we? And how? Tell me in the comments.
